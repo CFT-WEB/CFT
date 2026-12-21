@@ -143,7 +143,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a></div></nav>
+<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a></div></nav>
 <header class="hero">
 <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/><rect x="40" y="170" width="90" height="160"/><rect x="870" y="170" width="90" height="160"/><circle cx="250" cy="150" r="6"/><circle cx="250" cy="350" r="6"/><circle cx="750" cy="150" r="6"/><circle cx="750" cy="350" r="6"/></g></svg>
 <div class="wrap">
@@ -153,7 +153,11 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <div class="stats"><div><strong id="s1"></strong><span>tímy</span></div><div><strong>2</strong><span>skupiny</span></div><div><strong>8 min</strong><span>tretina</span></div><div><strong>2 + 1</strong><span>formát hry</span></div></div></div>
 <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="Florbalová loptička, otočíš ju ťahaním"></svg>
 </div></header>
-<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú dva dvojčlenné tímy. Paulech a Tomo sú zatiaľ bez tímu.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">P</span>Paulech</li><li><span class="mono">T</span>Tomo</li></ul></div></div></section>
+<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú dva dvojčlenné tímy. Adam, Matyas a Tomo sú zatiaľ bez tímu.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">A</span>Adam</li><li><span class="mono">M</span>Matyas</li><li><span class="mono">T</span>Tomo</li></ul></div></div></section>
+<section id="hraci"><div class="wrap"><h2>Hráči</h2><p class="lead">Prehľad hráčov turnaja a brankárskej úspešnosti.</p><h3 style="font-size:38px;margin:0 0 18px;color:var(--orange)">Brankári</h3><div class="grid">
+<div class="card" style="border-top:5px solid #35D6C5"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">David</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
+<div class="card" style="border-top:5px solid #C18BFF"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">Simon</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
+</div><h3 style="font-size:38px;margin:32px 0 18px;color:var(--orange)">Všetci hráči</h3><div class="grid" id="all-players"></div><p class="note">Úspešnosť je zatiaľ nastavená na 0 %. Počas turnaja ju možno aktualizovať podľa počtu úspešných zákrokov a striel na bránu.</p></div></section>
 <section id="pravidla"><div class="wrap"><h2>Pravidlá</h2><p class="lead">Všetko, čo treba vedieť pred prvým buly.</p>
 <div class="big"><div><strong>8 min</strong><small>jedna tretina</small></div><div><strong>2 min</strong><small>prestávka</small></div><div><strong>30 s</strong><small>time-out na tím</small></div><div><strong>2 + 1</strong><small>formát hry</small></div></div>
 <div class="grid rules" id="rules"></div></div></section>
@@ -175,12 +179,12 @@ const groups={
   {n:"Roman + Palcut",v:0,pp:0,p:0,gf:0,ga:0}
  ]
 };
-const bezSkupiny=["Paulech","Tomo"];
+const bezSkupiny=["Adam","Matyas","Tomo"];
 // Rozpis zápasov
 const matches=[
  {time:"12:30",no:"1. zápas",a:"Ivan + Daniel",b:"Marko + Richard",group:"Skupina A"},
  {time:"13:10",no:"2. zápas",a:"Roman + Palcut",b:"Lukáš + Šimon",group:"Skupina B"},
- {time:"Čas zatiaľ nie je dostupný",no:"Ďalší zápas",a:"Paulech + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín"}
+ {time:"Čas zatiaľ nie je dostupný",no:"Ďalší zápas",a:"Adam + Matyas + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín"}
 ];
 // hráči: g = góly, a = asistencie, m = trestné minúty
 const players=[
@@ -192,7 +196,8 @@ const players=[
  {n:"Šimon",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
  {n:"Roman",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
  {n:"Palcut",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
- {n:"Paulech",t:"Bez tímu",g:0,a:0,m:0},
+ {n:"Adam",t:"Bez tímu",g:0,a:0,m:0},
+ {n:"Matyas",t:"Bez tímu",g:0,a:0,m:0},
  {n:"Tomo",t:"Bez tímu",g:0,a:0,m:0}
 ];
 const rules=[
@@ -205,6 +210,8 @@ const $=id=>document.getElementById(id);
 const calc=t=>({...t,z:t.v+t.pp+t.p,b:t.v*2+t.pp});
 const sorted=Object.fromEntries(Object.entries(groups).map(([g,ts])=>[g,ts.map(calc).sort((a,b)=>b.b-a.b||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)]));
 $("s1").textContent=Object.values(groups).flat().length;
+// Karty všetkých hráčov vrátane hráčov bez skupiny
+$("all-players").innerHTML=players.map((p,i)=>`<div class="card" style="border-top:4px solid ${i<4?'#35D6C5':i<8?'#C18BFF':'var(--orange)'}"><div style="display:flex;align-items:center;gap:12px"><span class="mono">${p.n.charAt(0)}</span><div><h3 style="font-size:28px;margin:0">${p.n}</h3><span style="color:var(--muted);font-size:15px">${p.t}</span></div></div></div>`).join("");
 $("teams").innerHTML=Object.entries(groups).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><ul class="teams">${ts.map((t,i)=>`<li><span class="mono" style="background:hsl(${(t.n.charCodeAt(0)*47)%360} 60% 42%)">${i+1}</span><span>${t.n}</span></li>`).join("")}</ul></div>`).join("");
 $("rules").innerHTML=rules.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
 $("tables").innerHTML=Object.entries(sorted).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>PP</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?"up":""}${i===0?" first":""}${i===ts.length-1?" last":""}"><td>${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
@@ -233,4 +240,5 @@ rm?draw():tick()})();
 </script>
 </body>
 </html>
+
 
