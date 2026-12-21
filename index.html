@@ -48,8 +48,27 @@ h2::after{content:"";display:block;width:96px;height:7px;background:var(--orange
 .card{position:relative;overflow:hidden;background:var(--surf);border:1px solid var(--line);border-radius:12px;padding:22px;box-shadow:0 12px 30px rgba(0,0,0,.28)}
 .card[data-l]::after{content:attr(data-l);position:absolute;right:16px;top:-24px;font:800 170px/1 "Barlow Condensed",sans-serif;color:#fff;opacity:.07;pointer-events:none}
 .card h3{font-size:30px;margin-bottom:12px;color:#fff}
-.teams{list-style:none;margin:0;padding:0;display:grid;gap:10px}
-.teams li{display:flex;align-items:center;gap:12px;font-weight:600;font-size:20px}
+/* Rozpis zápasov: všetok obsah zostáva vo vnútri karty. */
+.match-card{min-width:0;min-height:235px;display:flex;flex-direction:column;justify-content:center;gap:8px}
+.match-top{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+.match-top .mono{width:auto;height:auto;min-height:34px;padding:5px 12px;border-radius:99px;background:var(--orange);border:0;white-space:nowrap}
+.match-top strong{font:800 30px "Barlow Condensed",sans-serif;color:var(--orange);white-space:nowrap}
+.match-card h3{font-size:clamp(24px,3vw,34px);line-height:1.08;text-align:center;overflow-wrap:anywhere;margin:4px 0}
+.match-vs{text-align:center;color:var(--orange);font-weight:800;letter-spacing:2px;margin:0}
+.match-card .match-group{margin:8px 0 0;padding-top:10px;border-top:1px solid var(--line);color:var(--muted);font-size:15px;text-align:center;overflow-wrap:anywhere}
+.teams{list-style:none;margin:0;padding:0;display:flex;flex-wrap:wrap;gap:12px}
+.teams li{display:inline-flex;align-items:center;gap:10px;font-weight:700;font-size:20px;
+ padding:9px 14px;border-radius:12px;background:rgba(255,255,255,.09);
+ border:1px solid rgba(255,255,255,.18);box-shadow:0 5px 14px rgba(0,0,0,.16)}
+.card[data-l="A"]{border-top:5px solid #35D6C5;background:linear-gradient(145deg,#16458A,#13357F)}
+.card[data-l="A"] .teams li{background:rgba(53,214,197,.13);border-color:rgba(53,214,197,.5)}
+.card[data-l="A"] .mono{background:#087F78!important}
+.card[data-l="B"]{border-top:5px solid #C18BFF;background:linear-gradient(145deg,#3A347F,#13357F)}
+.card[data-l="B"] .teams li{background:rgba(193,139,255,.14);border-color:rgba(193,139,255,.55)}
+.card[data-l="B"] .mono{background:#7542B5!important}
+.unassigned{border-top:5px solid var(--orange);background:linear-gradient(145deg,#68401F,#13357F)}
+.unassigned .teams li{background:rgba(255,122,26,.14);border-color:rgba(255,122,26,.55)}
+.unassigned .mono{background:#B95B13!important}
 .mono{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font:800 21px "Barlow Condensed",sans-serif;color:#fff;border:2px solid rgba(255,255,255,.35)}
 .big{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:14px;margin-bottom:20px}
 .big div{border-left:5px solid var(--orange);background:var(--surf);padding:14px 18px;border-radius:0 10px 10px 0}
@@ -124,52 +143,57 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a><a href="#playoff">Play-off</a></div></nav>
+<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a></div></nav>
 <header class="hero">
 <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/><rect x="40" y="170" width="90" height="160"/><rect x="870" y="170" width="90" height="160"/><circle cx="250" cy="150" r="6"/><circle cx="250" cy="350" r="6"/><circle cx="750" cy="150" r="6"/><circle cx="750" cy="350" r="6"/></g></svg>
 <div class="wrap">
 <div><small>CFT</small><h1>Častkovský florbalový turnaj</h1>
-<p class="tag">Šesť tímov. Dve skupiny. Jeden víťaz.</p>
+<p class="tag">Štyri tímy. Dve skupiny. Jeden víťaz.</p>
 <div class="cta"><a class="b1" href="#zapasy">Najbližší zápas</a><a class="b2" href="#tabulka">Tabuľka</a></div>
-<div class="stats"><div><strong id="s1"></strong><span>tímov</span></div><div><strong>2</strong><span>skupiny</span></div><div><strong>8 min</strong><span>tretina</span></div><div><strong>2 + 1</strong><span>formát hry</span></div></div></div>
+<div class="stats"><div><strong id="s1"></strong><span>tímy</span></div><div><strong>2</strong><span>skupiny</span></div><div><strong>8 min</strong><span>tretina</span></div><div><strong>2 + 1</strong><span>formát hry</span></div></div></div>
 <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="Florbalová loptička, otočíš ju ťahaním"></svg>
 </div></header>
-<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine hrajú traja. Do play-off idú dvaja najlepší.</p><div class="grid" id="teams"></div></div></section>
+<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú dva dvojčlenné tímy. Paulech a Tomo sú zatiaľ bez tímu.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">P</span>Paulech</li><li><span class="mono">T</span>Tomo</li></ul></div></div></section>
 <section id="pravidla"><div class="wrap"><h2>Pravidlá</h2><p class="lead">Všetko, čo treba vedieť pred prvým buly.</p>
 <div class="big"><div><strong>8 min</strong><small>jedna tretina</small></div><div><strong>2 min</strong><small>prestávka</small></div><div><strong>30 s</strong><small>time-out na tím</small></div><div><strong>2 + 1</strong><small>formát hry</small></div></div>
 <div class="grid rules" id="rules"></div></div></section>
-<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Najbližšie zápasy v poradí, v akom sa hrajú. Časy sú zatiaľ ukážkové.</p><div class="grid" id="matches"></div></div></section>
+<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Rozpis zápasov turnaja. Tretí zápas sa určí podľa výsledkov skupín.</p><div class="grid" id="matches"></div></div></section>
 <section id="tabulka"><div class="wrap"><h2>Tabuľka</h2><p class="lead">Výhra dáva 2 body, prehra po predĺžení alebo nájazdoch 1 bod.</p><div class="grid" id="tables"></div>
-<p class="note"><b class="ar g">▲</b> znamená postup do play-off, <b class="ar r">▼</b> koniec v skupine. Zelený riadok je 1. miesto, červený posledné. V skore je zelené číslo dané góly a červené inkasované. Výsledky sú zatiaľ ukážkové.</p></div></section>
+<p class="note">Zelený riadok označuje priebežne najlepšie umiestnený tím. V skóre je zelené číslo počet strelených gólov a červené počet inkasovaných. Výsledky sú zatiaľ nulové.</p></div></section>
 <section id="statistiky"><div class="wrap"><h2>Štatistiky</h2><p class="lead">Kanadské body sú góly plus asistencie. Mená a čísla sú zatiaľ ukážkové.</p><div class="grid" id="stats"></div></div></section>
-<section id="playoff"><div class="wrap"><div class="in"><h2>Play-off</h2>
-<p class="lead">Víťazi semifinále hrajú o titul <b class="ar g">▲</b>, porazení o 3. miesto <b class="ar r">▼</b>.</p>
-<div class="bracket"><div class="s1" id="sf1"></div><div class="s2" id="sf2"></div><div class="conn" aria-hidden="true"></div><div class="fin" id="fin"></div></div>
-<div class="bronze" id="bronze"></div></div></div></section>
+
 <footer><div class="wrap">Častkovský florbalový turnaj</div></footer>
 <script>
 // ÚDAJE: tu prepíš tímy, výsledky a pravidlá
 const groups={
- "Skupina A":[{n:"Vlci",v:2,pp:0,p:0,gf:9,ga:3},{n:"Sokoli",v:1,pp:0,p:1,gf:6,ga:5},{n:"Medvede",v:0,pp:0,p:2,gf:2,ga:9}],
- "Skupina B":[{n:"Orly",v:1,pp:1,p:0,gf:7,ga:5},{n:"Žraloky",v:1,pp:0,p:1,gf:6,ga:6},{n:"Býky",v:1,pp:0,p:1,gf:5,ga:7}]
+ "Skupina A":[
+  {n:"Ivan + Daniel",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Marko + Richard",v:0,pp:0,p:0,gf:0,ga:0}
+ ],
+ "Skupina B":[
+  {n:"Lukáš + Šimon",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Roman + Palcut",v:0,pp:0,p:0,gf:0,ga:0}
+ ]
 };
-// skóre play-off: [domáci, hostia] alebo null
-const score={sf1:null,sf2:null,final:null,bronze:null};
-// najbližšie zápasy v poradí
-const zapasy=[
- {kedy:"Sobota 14:00",faza:"Semifinále 1",a:"Vlci",b:"Žraloky"},
- {kedy:"Sobota 15:00",faza:"Semifinále 2",a:"Orly",b:"Sokoli"},
- {kedy:"Nedeľa 12:00",faza:"O 3. miesto",a:"Porazený SF1",b:"Porazený SF2"},
- {kedy:"Nedeľa 13:00",faza:"Finále",a:"Víťaz SF1",b:"Víťaz SF2"}
+const bezSkupiny=["Paulech","Tomo"];
+// Rozpis zápasov
+const matches=[
+ {time:"12:30",no:"1. zápas",a:"Ivan + Daniel",b:"Marko + Richard",group:"Skupina A"},
+ {time:"13:10",no:"2. zápas",a:"Roman + Palcut",b:"Lukáš + Šimon",group:"Skupina B"},
+ {time:"Čas zatiaľ nie je dostupný",no:"Ďalší zápas",a:"Paulech + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín"}
 ];
 // hráči: g = góly, a = asistencie, m = trestné minúty
 const players=[
- {n:"Matej Kováč",t:"Vlci",g:5,a:3,m:4},{n:"Peter Hudák",t:"Vlci",g:2,a:4,m:2},
- {n:"Samuel Novák",t:"Sokoli",g:4,a:2,m:6},{n:"Jakub Tóth",t:"Sokoli",g:1,a:3,m:0},
- {n:"Adam Varga",t:"Medvede",g:1,a:1,m:8},
- {n:"Filip Marek",t:"Orly",g:4,a:5,m:2},{n:"Tomáš Lukáč",t:"Orly",g:3,a:1,m:4},
- {n:"Dávid Baláž",t:"Žraloky",g:3,a:3,m:10},
- {n:"Michal Horváth",t:"Býky",g:2,a:2,m:6},{n:"Lukáš Sivák",t:"Býky",g:0,a:1,m:12}
+ {n:"Ivan",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
+ {n:"Daniel",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
+ {n:"Marko",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
+ {n:"Richard",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
+ {n:"Lukáš",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
+ {n:"Šimon",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
+ {n:"Roman",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Palcut",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Paulech",t:"Bez tímu",g:0,a:0,m:0},
+ {n:"Tomo",t:"Bez tímu",g:0,a:0,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
@@ -181,18 +205,12 @@ const $=id=>document.getElementById(id);
 const calc=t=>({...t,z:t.v+t.pp+t.p,b:t.v*2+t.pp});
 const sorted=Object.fromEntries(Object.entries(groups).map(([g,ts])=>[g,ts.map(calc).sort((a,b)=>b.b-a.b||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)]));
 $("s1").textContent=Object.values(groups).flat().length;
-$("teams").innerHTML=Object.entries(groups).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><ul class="teams">${ts.map(t=>`<li><span class="mono" style="background:hsl(${(t.n.charCodeAt(0)*47)%360} 60% 42%)">${t.n[0]}</span>${t.n}</li>`).join("")}</ul></div>`).join("");
+$("teams").innerHTML=Object.entries(groups).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><ul class="teams">${ts.map((t,i)=>`<li><span class="mono" style="background:hsl(${(t.n.charCodeAt(0)*47)%360} 60% 42%)">${i+1}</span><span>${t.n}</span></li>`).join("")}</ul></div>`).join("");
 $("rules").innerHTML=rules.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
-$("tables").innerHTML=Object.entries(sorted).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>PP</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?"up":""}${i===0?" first":""}${i===ts.length-1?" last":""}"><td>${i<2?'<b class="ar g">▲</b>':'<b class="ar r">▼</b>'} ${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
+$("tables").innerHTML=Object.entries(sorted).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>PP</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?"up":""}${i===0?" first":""}${i===ts.length-1?" last":""}"><td>${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
 const [gA,gB]=Object.values(sorted);
-const match=(a,b,s,lab,sd=[])=>{const w=s?(s[0]>s[1]?0:s[1]>s[0]?1:-1):-1;const row=(n,i)=>`<div class="${w===i?"w":""}"><span>${w<0?"":w===i?'<b class="ar g">▲</b> ':'<b class="ar r">▼</b> '}${n}${sd[i]?`<small class="sd">${sd[i]}</small>`:""}</span><span>${s?s[i]:"–"}</span></div>`;return `<div class="m"><span class="mh">${lab}</span>${row(a,0)}${row(b,1)}</div>`};
-const sf=[[gA[0].n,gB[1].n],[gB[0].n,gA[1].n]];
-const pick=(k,i)=>{const s=score[k];return s?sf[k==="sf1"?0:1][(s[0]>s[1])===(i===0)?0:1]:null};
-$("sf1").innerHTML=match(...sf[0],score.sf1,"Semifinále 1",["1. v skupine A","2. v skupine B"]);
-$("sf2").innerHTML=match(...sf[1],score.sf2,"Semifinále 2",["1. v skupine B","2. v skupine A"]);
-$("fin").innerHTML=match(pick("sf1",0)||"Víťaz SF1",pick("sf2",0)||"Víťaz SF2",score.final,"Finále");
-$("bronze").innerHTML=match(pick("sf1",1)||"Porazený SF1",pick("sf2",1)||"Porazený SF2",score.bronze,"O 3. miesto");
-$("matches").innerHTML=zapasy.map((z,i)=>`<div class="match${i?"":" next"}">${i?"":'<span class="badge">Najbližší zápas</span>'}<span class="when">${z.kedy}</span><span class="vs">${z.a}<i>vs</i>${z.b}</span><span class="ph">${z.faza}</span></div>`).join("");
+// Zobrazenie rozpisu zápasov
+$("matches").innerHTML=matches.map(m=>`<article class="card match-card"><div class="match-top"><span class="mono">${m.no}</span><strong>${m.time}</strong></div><h3>${m.a}</h3><p class="match-vs">VS</p><h3>${m.b}</h3><p class="match-group">${m.group}</p></article>`).join("");
 players.forEach(p=>p.kb=p.g+p.a);
 const by=k=>[...players].sort((x,y)=>y[k]-x[k]||y.g-x.g);
 const lb=(title,k,unit,n)=>`<div class="card"><h3>${title}</h3><ol class="lb">${by(k).slice(0,n).map((p,i)=>`<li><span>${i+1}.</span><span>${p.n}<br><small>${p.t}${k==="kb"?", "+p.g+" G + "+p.a+" A":""}</small></span><span class="v">${p[k]}${unit}</span></li>`).join("")}</ol></div>`;
@@ -215,3 +233,4 @@ rm?draw():tick()})();
 </script>
 </body>
 </html>
+
