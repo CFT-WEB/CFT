@@ -302,20 +302,29 @@ function drawPickemAdmin(){
  $("pickem-lock-status").textContent=globalLocked?"Pick'em je uzamknutý pre všetkých používateľov.":"Pick'em je otvorený. Hráči môžu meniť svoje tipy.";
  $("pickem-lock-toggle").textContent=globalLocked?"Odomknúť tipovanie pre všetkých":"Uzamknúť tipovanie pre všetkých";
 }
-const loadC=()=>{try{return JSON.parse(ls.get("cft-contests")||"[]")}catch(e){return[]}};
+// Verejné súťaže definované v kóde. Prázdne pole je platné, aj keď zatiaľ nie sú súťaže.
+const sutaze = [];
+const loadC=()=>{
+ try {
+  const value=JSON.parse(localStorage.getItem("cft-contests")||"[]");
+  return Array.isArray(value)?value.filter(c=>c&&typeof c==="object"&&typeof c.t==="string"):[];
+ } catch(e) { return []; }
+};
+const saveC=value=>localStorage.setItem("cft-contests",JSON.stringify(Array.isArray(value)?value:[]));
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
 function drawContests(){
  const box=$("contests"),stored=loadC(),loc=isAdmin()?stored:[];box.replaceChildren();
- const all=[...sutaze.map(c=>({...c,local:false})),...loc.map((c,i)=>({...c,local:true,i}))];
+ const publicContests=Array.isArray(sutaze)?sutaze:[];
+ const all=[...publicContests.filter(c=>c&&typeof c==="object").map(c=>({...c,local:false})),...loc.map((c,i)=>({...c,local:true,i}))];
  if(!all.length)box.append(el("p","res","Zatiaľ nie je vyhlásená žiadna súťaž."));
  all.forEach(c=>{const card=el("div","card pk");card.append(el("span","ph",c.t));if(c.d)card.append(el("span","",c.d));
   if(c.local){card.append(el("span","ctag","Len v tomto prehliadači"),el("span","res","Aby ju videli všetci, pridaj tento riadok do poľa sutaze v kóde:"));
    const code=el("input");code.readOnly=true;code.value=JSON.stringify({t:c.t,d:c.d||""});code.setAttribute("aria-label","Kód do poľa sutaze");card.append(code);
-   const del=el("button","reset","Zmazať");del.type="button";del.onclick=()=>{stored.splice(c.i,1);ls.set("cft-contests",JSON.stringify(stored));drawContests()};card.append(del)}
+   const del=el("button","reset","Zmazať");del.type="button";del.onclick=()=>{stored.splice(c.i,1);saveC(stored);drawContests()};card.append(del)}
   box.append(card)});
  $("cform").hidden=!isAdmin();
 }
-$("cform").addEventListener("submit",e=>{e.preventDefault();if(!isAdmin())return;const t=$("ctt").value.trim(),d=$("ctd").value.trim();if(!t)return;const st=loadC();st.push({t,d});ls.set("cft-contests",JSON.stringify(st));$("ctt").value="";$("ctd").value="";drawContests()});
+$("cform").addEventListener("submit",e=>{e.preventDefault();if(!isAdmin())return;const t=$("ctt").value.trim(),d=$("ctd").value.trim();if(!t)return;const st=loadC();st.push({t,d});saveC(st);$("ctt").value="";$("ctd").value="";drawContests()});
 // Pick'em: všetky tipy sa ukladajú do spoločnej Supabase databázy.
 const pm=matches.map((m,i)=>({k:"m"+i,lab:m.no,a:m.a,b:m.b,s:m.s||null,ok:m.tip!==false})).filter(m=>m.ok);
 const isLocked=m=>!!m.s;
