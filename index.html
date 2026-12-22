@@ -196,7 +196,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <p class="note">Zelený riadok označuje priebežne najlepšie umiestnený tím. V skóre je zelené číslo počet strelených gólov a červené počet inkasovaných. Výsledky sú zatiaľ nulové.</p></div></section>
 <section id="statistiky"><div class="wrap"><h2>Štatistiky</h2><p class="lead">Kanadské body sú góly plus asistencie. Mená a čísla sú zatiaľ ukážkové.</p><div class="grid" id="stats"></div></div></section>
 
-<section id="pickem"><div class="wrap"><h2>Pick'em</h2><p class="lead">Tipni si víťaza každého zápasu. Tvoje tipy sa ukladajú len v tomto prehliadači a vidíš ich iba ty.</p><div class="grid" id="picks"></div><p class="note" id="pscore"></p><button class="reset" id="preset" type="button">Zmazať moje tipy</button>
+<section id="pickem"><div class="wrap"><h2>Pick'em</h2><p class="lead">Tipni si víťaza každého zápasu. Po zadaní výsledku sa tip na daný zápas automaticky uzamkne a zostane uložený.</p><div class="grid" id="picks"></div><p class="note" id="pscore"></p><div id="pickem-admin" class="card" hidden style="margin:18px 0;border:1px solid var(--orange)"><h3>Správa Pick’em</h3><p class="note" id="pickem-lock-status"></p><button class="b1btn" id="pickem-lock-toggle" type="button">Uzamknúť tipovanie pre všetkých</button></div><button class="reset" id="preset" type="button">Zmazať moje tipy</button>
 <h3 class="sub">Tabuľka tipérov</h3><div class="card"><div class="tw" id="ptable"></div></div>
 <p class="note">Za každý správne natipovaný zápas je 1 bod. Tabuľka ukazuje len účty vytvorené na tomto zariadení.</p></div></section>
 <section id="pickem2"><div class="wrap"><h2>Play-off Pick'em</h2><p class="lead">Zatiaľ prázdne.</p></div></section>
@@ -278,6 +278,16 @@ const sutaze=[
  // {t:"Názov súťaže",d:"Popis súťaže"}
 ];
 const isAdmin=()=>!!user&&user.toLowerCase()==="roman";
+// Globálny prepínač Pick'em v tomto prehliadači. Pre synchronizáciu medzi zariadeniami treba serverovú databázu.
+const isPickemGloballyLocked=()=>ls.get("cft-pickem-global-lock")==="1";
+function drawPickemAdmin(){
+ const panel=$("pickem-admin");
+ panel.hidden=!isAdmin();
+ if(!isAdmin())return;
+ const locked=isPickemGloballyLocked();
+ $("pickem-lock-status").textContent=locked?"Pick'em je uzamknutý pre všetkých používateľov tohto prehliadača.":"Pick'em je otvorený. Hráči môžu meniť svoje tipy.";
+ $("pickem-lock-toggle").textContent=locked?"Odomknúť tipovanie pre všetkých":"Uzamknúť tipovanie pre všetkých";
+}
 const loadC=()=>{try{return JSON.parse(ls.get("cft-contests")||"[]")}catch(e){return[]}};
 const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
 function drawContests(){
@@ -292,21 +302,36 @@ function drawContests(){
  $("cform").hidden=!isAdmin();
 }
 $("cform").addEventListener("submit",e=>{e.preventDefault();if(!isAdmin())return;const t=$("ctt").value.trim(),d=$("ctd").value.trim();if(!t)return;const st=loadC();st.push({t,d});ls.set("cft-contests",JSON.stringify(st));$("ctt").value="";$("ctd").value="";drawContests()});
-// Pick'em: tipy sa ukladajú len v prehliadači. Výsledok zápasu zadaj ako s:[góly A,góly B] v rozpise zápasov.
+// Pick'em: tipy sa ukladajú v účte v tomto prehliadači. Po zadaní výsledku zápasu sa tip uzamkne a pri mazaní ostatných tipov zostane zachovaný.
 const pm=matches.map((m,i)=>({k:"m"+i,lab:m.no,a:m.a,b:m.b,s:m.s||null,ok:m.tip!==false})).filter(m=>m.ok);
 let tips=loadTips();
 const saveTips=()=>{if(user)ls.set("cft-tips:"+user.toLowerCase(),JSON.stringify(tips))};
+// Tip na zápas s vyhláseným výsledkom je nemenný.
+const isLocked=m=>!!m.s;
 const winOf=m=>m.s?(m.s[0]>m.s[1]?m.a:m.b):null;
-function drawPicks(){drawBoard();
+function drawPicks(){drawBoard();drawPickemAdmin();
  $("picks").innerHTML=pm.map(m=>{const w=winOf(m),t=tips[m.k];
-  const btn=n=>{let c="opt";if(t===n)c+=w?(w===n?" ok":" bad"):" on";return `<button type="button" class="${c}" data-k="${m.k}" data-n="${n}"${m.ok&&!w&&user?"":" disabled"}>${n}</button>`};
+  const btn=n=>{let c="opt";if(t===n)c+=w?(w===n?" ok":" bad"):" on";return `<button type="button" class="${c}" data-k="${m.k}" data-n="${n}"${m.ok&&!isLocked(m)&&user&&!isPickemGloballyLocked()?"":" disabled"}>${n}</button>`};
   return `<div class="card pk"><span class="ph">${m.lab}</span>${m.ok?`<div class="opts">${btn(m.a)}${btn(m.b)}</div>`:`<div class="res">Tipovať sa dá po skončení skupín.</div>`}${w&&t?`<span class="res">${t===w?"Správne, trafil si víťaza.":"Nesprávne, vyhral "+w+"."}</span>`:""}</div>`}).join("");
  const tippable=pm.filter(m=>m.ok),done=tippable.filter(m=>m.s&&tips[m.k]),hit=done.filter(m=>tips[m.k]===winOf(m)).length;
  if(!user){$("pscore").textContent="Na tipovanie sa musíš prihlásiť.";return}
  $("pscore").textContent="Natipované: "+tippable.filter(m=>tips[m.k]).length+" z "+tippable.length+(done.length?". Správne: "+hit+" z "+done.length+".":".");
 }
-$("picks").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;tips[b.dataset.k]=b.dataset.n;saveTips();drawPicks()});
-$("preset").addEventListener("click",()=>{tips={};saveTips();drawPicks()});
+$("picks").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;const match=pm.find(m=>m.k===b.dataset.k);if(!match||isLocked(match)||isPickemGloballyLocked())return;tips[b.dataset.k]=b.dataset.n;saveTips();drawPicks()});
+$("preset").addEventListener("click",()=>{
+ if(isPickemGloballyLocked())return;
+ // Už vyhodnotené zápasy sú uzamknuté. Zmažú sa iba tipy na zápasy bez výsledku.
+ const locked={};
+ pm.filter(m=>!!m.s).forEach(m=>{if(tips[m.k])locked[m.k]=tips[m.k]});
+ tips=locked;
+ saveTips();
+ drawPicks();
+});
+$("pickem-lock-toggle").addEventListener("click",()=>{
+ if(!isAdmin())return;
+ ls.set("cft-pickem-global-lock",isPickemGloballyLocked()?"0":"1");
+ drawPicks();
+});
 drawPicks();
 const dlg=$("dlg"),msg=$("amsg");let mode="in";
 function updateAuth(){$("auth").textContent=user?user+(isAdmin()?" – správca":"")+" (odhlásiť)":"Prihlásiť sa";drawContests()}
@@ -360,6 +385,5 @@ rm?draw():tick()})();
 </script>
 </body>
 </html>
-
 
 
