@@ -137,13 +137,43 @@ tr:not(.up) td:first-child{box-shadow:inset 4px 0 0 var(--red)}
 .lb li:first-child>span{color:var(--green)}
 .lb li:last-child>span{color:var(--red)}
 .mv strong.g{color:var(--green)}
+.pk{display:grid;gap:10px;align-content:start}
+.pk .ph{color:var(--muted);font:700 22px "Barlow Condensed",sans-serif}
+.opts{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.opt{font:700 24px "Barlow Condensed",sans-serif;color:var(--ink);background:rgba(255,255,255,.06);border:2px solid var(--line);border-radius:10px;padding:16px 10px;cursor:pointer}
+.opt:hover:not(:disabled){border-color:var(--orange)}
+.opt.on{background:var(--orange);border-color:var(--orange);color:#1A0E00}
+.opt:disabled{opacity:.45;cursor:not-allowed}
+.opt.ok{background:var(--green);border-color:var(--green);color:#052B14}
+.opt.bad{background:var(--red);border-color:var(--red);color:#3A0505}
+.opt.ok:disabled,.opt.bad:disabled{opacity:1}
+.res{font-size:16px;color:var(--muted)}
+.reset{margin-top:14px;background:none;border:2px solid var(--line);color:var(--ink);font:600 16px Barlow,sans-serif;padding:8px 16px;border-radius:8px;cursor:pointer}
+.reset:hover{border-color:var(--red);color:var(--red)}
+.authbtn{margin:8px 0 8px auto;white-space:nowrap;background:var(--orange);color:#1A0E00;border:0;border-radius:8px;font:700 18px "Barlow Condensed",sans-serif;padding:8px 16px;cursor:pointer}
+dialog{background:var(--surf);color:var(--ink);border:2px solid var(--line);border-radius:14px;padding:24px;width:min(92vw,380px)}
+dialog::backdrop{background:rgba(5,15,45,.7)}
+#aform{display:grid;gap:12px}
+#aform label{display:grid;gap:4px;font-weight:600}
+#aform input{font:400 18px Barlow,sans-serif;padding:11px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px}
+.tabs button{font:700 20px "Barlow Condensed",sans-serif;padding:10px;border:2px solid var(--line);background:none;color:var(--ink);border-radius:8px;cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--orange);border-color:var(--orange);color:#1A0E00}
+.arow{display:flex;gap:10px;justify-content:space-between;align-items:center}
+.b1btn{font:700 20px "Barlow Condensed",sans-serif;background:var(--orange);color:#1A0E00;border:0;border-radius:8px;padding:10px 22px;cursor:pointer}
+.cf{display:grid;gap:12px;margin-top:18px;max-width:520px}
+.cf[hidden]{display:none}
+.cf label{display:grid;gap:4px;font-weight:600}
+.cf input,.cf textarea,.pk input{font:400 16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
+.ctag{justify-self:start;background:var(--orange);color:#1A0E00;font-weight:700;font-size:14px;padding:2px 10px;border-radius:99px}
+.sub{font-size:34px;margin:36px 0 14px}
 footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (max-width:760px){.hero .wrap{grid-template-columns:1fr}.ball{max-width:230px;order:-1}.stats{grid-template-columns:repeat(2,1fr)}.bracket{grid-template-columns:1fr}.conn{display:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a></div></nav>
+<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a><a href="#pickem">Pick'em</a><a href="#pickem2">Play-off Pick'em</a><a href="#sutaze">Súťaže</a><button class="authbtn" id="auth" type="button">Prihlásiť sa</button></div></nav>
 <header class="hero">
 <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/><rect x="40" y="170" width="90" height="160"/><rect x="870" y="170" width="90" height="160"/><circle cx="250" cy="150" r="6"/><circle cx="250" cy="350" r="6"/><circle cx="750" cy="150" r="6"/><circle cx="750" cy="350" r="6"/></g></svg>
 <div class="wrap">
@@ -161,11 +191,23 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <section id="pravidla"><div class="wrap"><h2>Pravidlá</h2><p class="lead">Všetko, čo treba vedieť pred prvým buly.</p>
 <div class="big"><div><strong>8 min</strong><small>jedna tretina</small></div><div><strong>2 min</strong><small>prestávka</small></div><div><strong>30 s</strong><small>time-out na tím</small></div><div><strong>2 + 1</strong><small>formát hry</small></div></div>
 <div class="grid rules" id="rules"></div></div></section>
-<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Rozpis zápasov turnaja. Tretí zápas sa určí podľa výsledkov skupín.</p><div class="grid" id="matches"></div></div></section>
+<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Rozpis zápasov turnaja. Tretí a štvrtý zápas sa určia podľa výsledkov skupín.</p><div class="grid" id="matches"></div></div></section>
 <section id="tabulka"><div class="wrap"><h2>Tabuľka</h2><p class="lead">Výhra dáva 2 body, prehra po predĺžení alebo nájazdoch 1 bod.</p><div class="grid" id="tables"></div>
 <p class="note">Zelený riadok označuje priebežne najlepšie umiestnený tím. V skóre je zelené číslo počet strelených gólov a červené počet inkasovaných. Výsledky sú zatiaľ nulové.</p></div></section>
 <section id="statistiky"><div class="wrap"><h2>Štatistiky</h2><p class="lead">Kanadské body sú góly plus asistencie. Mená a čísla sú zatiaľ ukážkové.</p><div class="grid" id="stats"></div></div></section>
 
+<section id="pickem"><div class="wrap"><h2>Pick'em</h2><p class="lead">Tipni si víťaza každého zápasu. Tvoje tipy sa ukladajú len v tomto prehliadači a vidíš ich iba ty.</p><div class="grid" id="picks"></div><p class="note" id="pscore"></p><button class="reset" id="preset" type="button">Zmazať moje tipy</button>
+<h3 class="sub">Tabuľka tipérov</h3><div class="card"><div class="tw" id="ptable"></div></div>
+<p class="note">Za každý správne natipovaný zápas je 1 bod. Tabuľka ukazuje len účty vytvorené na tomto zariadení.</p></div></section>
+<section id="pickem2"><div class="wrap"><h2>Play-off Pick'em</h2><p class="lead">Zatiaľ prázdne.</p></div></section>
+<section id="sutaze"><div class="wrap"><h2>Súťaže</h2><p class="lead">Súťaže vyhlásené počas turnaja.</p><div class="grid" id="contests"></div>
+<form id="cform" class="card cf" hidden><h3>Vyhlásiť súťaž</h3><label>Názov<input id="ctt" required maxlength="60"></label><label>Popis<textarea id="ctd" rows="3" maxlength="300"></textarea></label><button class="b1btn" type="submit">Vyhlásiť</button></form></div></section>
+<dialog id="dlg"><form id="aform"><div class="tabs" role="tablist"><button type="button" id="tin" role="tab" aria-selected="true">Prihlásenie</button><button type="button" id="tup" role="tab" aria-selected="false">Registrácia</button></div>
+<label>Meno<input id="anm" required maxlength="20" autocomplete="username"></label>
+<label>Heslo<input id="apw" type="password" required autocomplete="current-password"></label>
+<p id="amsg" class="res" role="alert"></p>
+<div class="arow"><button class="reset" id="aclose" type="button" style="margin:0">Zavrieť</button><button class="b1btn" id="asub" type="submit">Prihlásiť sa</button></div>
+<p class="note" style="margin:0">Účty sa ukladajú len v tomto prehliadači, nie na serveri.</p></form></dialog>
 <footer><div class="wrap">Častkovský florbalový turnaj</div></footer>
 <script>
 // ÚDAJE: tu prepíš tímy, výsledky a pravidlá
@@ -184,7 +226,8 @@ const bezSkupiny=["Adam","Matyas","Tomo"];
 const matches=[
  {time:"12:30",no:"1. zápas",a:"Ivan + Daniel",b:"Marko + Richard",group:"Skupina A"},
  {time:"13:10",no:"2. zápas",a:"Roman + Palcut",b:"Lukáš + Šimon",group:"Skupina B"},
- {time:"Čas zatiaľ nie je dostupný",no:"Ďalší zápas",a:"Adam + Matyas + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín"}
+ {time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Adam + Matyas + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín",tip:false},
+ {time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Víťaz skupiny A",b:"Víťaz skupiny B",group:"Finále, určí sa podľa výsledkov skupín",tip:false}
 ];
 // hráči: g = góly, a = asistencie, m = trestné minúty
 const players=[
@@ -223,6 +266,83 @@ const by=k=>[...players].sort((x,y)=>y[k]-x[k]||y.g-x.g);
 const lb=(title,k,unit,n)=>`<div class="card"><h3>${title}</h3><ol class="lb">${by(k).slice(0,n).map((p,i)=>`<li><span>${i+1}.</span><span>${p.n}<br><small>${p.t}${k==="kb"?", "+p.g+" G + "+p.a+" A":""}</small></span><span class="v">${p[k]}${unit}</span></li>`).join("")}</ol></div>`;
 const best=by("kb")[0];
 $("stats").innerHTML=`<div class="card mvp"><div><small>Najlepší hráč turnaja podľa kanadských bodov</small><h3>${best.n}</h3><span>${best.t}</span></div><div class="mv"><strong class="g">${best.g}</strong><span>gólov</span></div><div class="mv"><strong>${best.a}</strong><span>asistencií</span></div><div class="mv"><strong>${best.kb}</strong><span>kanadských bodov</span></div></div>`+lb("Kanadské body","kb","",players.length)+lb("Najviac gólov","g","",players.length)+lb("Najviac asistencií","a","",players.length)+lb("Najviac trestných minút","m"," min",players.length);
+// Prihlásenie: účty sa ukladajú len v prehliadači (nie na serveri)
+const ls={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+const users=()=>{try{return JSON.parse(ls.get("cft-users")||"{}")}catch(e){return{}}};
+const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
+async function hashPw(pw,salt){const k=await crypto.subtle.importKey("raw",new TextEncoder().encode(pw),"PBKDF2",false,["deriveBits"]);return b64(await crypto.subtle.deriveBits({name:"PBKDF2",salt,iterations:120000,hash:"SHA-256"},k,256))}
+let user=ls.get("cft-session");if(user&&!Object.hasOwn(users(),"u:"+user.toLowerCase()))user=null;
+const loadTips=()=>{if(!user)return{};try{return JSON.parse(ls.get("cft-tips:"+user.toLowerCase())||"{}")}catch(e){return{}}};
+// Súťaže: verejné píš sem, správca (meno Roman) môže pridávať aj priamo na stránke
+const sutaze=[
+ // {t:"Názov súťaže",d:"Popis súťaže"}
+];
+const isAdmin=()=>!!user&&user.toLowerCase()==="roman";
+const loadC=()=>{try{return JSON.parse(ls.get("cft-contests")||"[]")}catch(e){return[]}};
+const el=(tag,cls,txt)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(txt!=null)x.textContent=txt;return x};
+function drawContests(){
+ const box=$("contests"),stored=loadC(),loc=isAdmin()?stored:[];box.replaceChildren();
+ const all=[...sutaze.map(c=>({...c,local:false})),...loc.map((c,i)=>({...c,local:true,i}))];
+ if(!all.length)box.append(el("p","res","Zatiaľ nie je vyhlásená žiadna súťaž."));
+ all.forEach(c=>{const card=el("div","card pk");card.append(el("span","ph",c.t));if(c.d)card.append(el("span","",c.d));
+  if(c.local){card.append(el("span","ctag","Len v tomto prehliadači"),el("span","res","Aby ju videli všetci, pridaj tento riadok do poľa sutaze v kóde:"));
+   const code=el("input");code.readOnly=true;code.value=JSON.stringify({t:c.t,d:c.d||""});code.setAttribute("aria-label","Kód do poľa sutaze");card.append(code);
+   const del=el("button","reset","Zmazať");del.type="button";del.onclick=()=>{stored.splice(c.i,1);ls.set("cft-contests",JSON.stringify(stored));drawContests()};card.append(del)}
+  box.append(card)});
+ $("cform").hidden=!isAdmin();
+}
+$("cform").addEventListener("submit",e=>{e.preventDefault();if(!isAdmin())return;const t=$("ctt").value.trim(),d=$("ctd").value.trim();if(!t)return;const st=loadC();st.push({t,d});ls.set("cft-contests",JSON.stringify(st));$("ctt").value="";$("ctd").value="";drawContests()});
+// Pick'em: tipy sa ukladajú len v prehliadači. Výsledok zápasu zadaj ako s:[góly A,góly B] v rozpise zápasov.
+const pm=matches.map((m,i)=>({k:"m"+i,lab:m.no,a:m.a,b:m.b,s:m.s||null,ok:m.tip!==false})).filter(m=>m.ok);
+let tips=loadTips();
+const saveTips=()=>{if(user)ls.set("cft-tips:"+user.toLowerCase(),JSON.stringify(tips))};
+const winOf=m=>m.s?(m.s[0]>m.s[1]?m.a:m.b):null;
+function drawPicks(){drawBoard();
+ $("picks").innerHTML=pm.map(m=>{const w=winOf(m),t=tips[m.k];
+  const btn=n=>{let c="opt";if(t===n)c+=w?(w===n?" ok":" bad"):" on";return `<button type="button" class="${c}" data-k="${m.k}" data-n="${n}"${m.ok&&!w&&user?"":" disabled"}>${n}</button>`};
+  return `<div class="card pk"><span class="ph">${m.lab}</span>${m.ok?`<div class="opts">${btn(m.a)}${btn(m.b)}</div>`:`<div class="res">Tipovať sa dá po skončení skupín.</div>`}${w&&t?`<span class="res">${t===w?"Správne, trafil si víťaza.":"Nesprávne, vyhral "+w+"."}</span>`:""}</div>`}).join("");
+ const tippable=pm.filter(m=>m.ok),done=tippable.filter(m=>m.s&&tips[m.k]),hit=done.filter(m=>tips[m.k]===winOf(m)).length;
+ if(!user){$("pscore").textContent="Na tipovanie sa musíš prihlásiť.";return}
+ $("pscore").textContent="Natipované: "+tippable.filter(m=>tips[m.k]).length+" z "+tippable.length+(done.length?". Správne: "+hit+" z "+done.length+".":".");
+}
+$("picks").addEventListener("click",e=>{const b=e.target.closest(".opt");if(!b||b.disabled)return;tips[b.dataset.k]=b.dataset.n;saveTips();drawPicks()});
+$("preset").addEventListener("click",()=>{tips={};saveTips();drawPicks()});
+drawPicks();
+const dlg=$("dlg"),msg=$("amsg");let mode="in";
+function updateAuth(){$("auth").textContent=user?user+(isAdmin()?" – správca":"")+" (odhlásiť)":"Prihlásiť sa";drawContests()}
+function setMode(m){mode=m;$("tin").setAttribute("aria-selected",m==="in");$("tup").setAttribute("aria-selected",m==="up");$("asub").textContent=m==="in"?"Prihlásiť sa":"Vytvoriť účet";msg.textContent="";$("apw").autocomplete=m==="in"?"current-password":"new-password"}
+$("auth").addEventListener("click",()=>{if(user){user=null;ls.del("cft-session");tips={};updateAuth();drawPicks()}else{setMode("in");dlg.showModal()}});
+$("tin").addEventListener("click",()=>setMode("in"));$("tup").addEventListener("click",()=>setMode("up"));
+$("aclose").addEventListener("click",()=>dlg.close());
+$("aform").addEventListener("submit",async e=>{e.preventDefault();const name=$("anm").value.trim(),pw=$("apw").value,key="u:"+name.toLowerCase(),us=users();
+ try{
+  if(mode==="up"){
+   if(!/^[\p{L}\p{N} _-]{2,20}$/u.test(name)){msg.textContent="Meno má mať 2 až 20 znakov: písmená, čísla, medzera, _ alebo -.";return}
+   if(pw.length<6){msg.textContent="Heslo musí mať aspoň 6 znakov.";return}
+   if(Object.hasOwn(us,key)){msg.textContent="Také meno už na tomto zariadení existuje.";return}
+   const salt=crypto.getRandomValues(new Uint8Array(16));us[key]={n:name,s:b64(salt),h:await hashPw(pw,salt)};ls.set("cft-users",JSON.stringify(us));user=name;
+  }else{
+   const u=Object.hasOwn(us,key)?us[key]:null;
+   if(!u){msg.textContent="Zlé meno alebo heslo.";return}
+   const salt=Uint8Array.from(atob(u.s),c=>c.charCodeAt(0));
+   if(await hashPw(pw,salt)!==u.h){msg.textContent="Zlé meno alebo heslo.";return}
+   user=u.n;
+  }
+ }catch(err){msg.textContent="V tomto prehliadači sa prihlásenie nepodarilo.";return}
+ ls.set("cft-session",user);$("apw").value="";tips=loadTips();updateAuth();drawPicks();dlg.close()});
+updateAuth();
+function drawBoard(){
+ const rows=Object.values(users()).map(u=>{let t={};try{t=JSON.parse(ls.get("cft-tips:"+u.n.toLowerCase())||"{}")}catch(e){}
+  return{n:u.n,tip:pm.filter(m=>t[m.k]).length,b:pm.filter(m=>m.s&&t[m.k]&&t[m.k]===winOf(m)).length}}).sort((a,b)=>b.b-a.b||b.tip-a.tip||a.n.localeCompare(b.n));
+ const box=$("ptable");box.replaceChildren();
+ if(!rows.length){box.append(el("p","res","Zatiaľ sa nikto neprihlásil."));return}
+ const tb=document.createElement("table"),th=tb.createTHead().insertRow();
+ ["#","Hráč","Tipy","Body"].forEach(h=>th.append(el("th","",h)));
+ const body=tb.createTBody();
+ rows.forEach((r,i)=>{const tr=body.insertRow();if(i===0)tr.className="first";else if(i===rows.length-1)tr.className="last";
+  [i+1,r.n,r.tip,r.b].forEach(v=>tr.insertCell().textContent=v)});
+ box.append(tb);
+}
 // 3D florbalová loptička s 26 dierami
 (()=>{const svg=$("ball"),R=90,hr=.2,P=[];
 for(let x=-1;x<2;x++)for(let y=-1;y<2;y++)for(let z=-1;z<2;z++)if(x||y||z){const l=Math.hypot(x,y,z);P.push([x/l,y/l,z/l])}
