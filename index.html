@@ -178,12 +178,12 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/><rect x="40" y="170" width="90" height="160"/><rect x="870" y="170" width="90" height="160"/><circle cx="250" cy="150" r="6"/><circle cx="250" cy="350" r="6"/><circle cx="750" cy="150" r="6"/><circle cx="750" cy="350" r="6"/></g></svg>
 <div class="wrap">
 <div><small>CFT</small><h1>Častkovský florbalový turnaj</h1>
-<p class="tag">Štyri tímy. Dve skupiny. Jeden víťaz.</p>
+<p class="tag">Šesť tímov. Dve skupiny. Jeden víťaz.</p>
 <div class="cta"><a class="b1" href="#zapasy">Najbližší zápas</a><a class="b2" href="#tabulka">Tabuľka</a></div>
 <div class="stats"><div><strong id="s1"></strong><span>tímy</span></div><div><strong>2</strong><span>skupiny</span></div><div><strong>8 min</strong><span>tretina</span></div><div><strong>2 + 1</strong><span>formát hry</span></div></div></div>
 <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="Florbalová loptička, otočíš ju ťahaním"></svg>
 </div></header>
-<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú dva dvojčlenné tímy. Adam, Matyas a Tomo sú zatiaľ bez tímu.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">A</span>Adam</li><li><span class="mono">M</span>Matyas</li><li><span class="mono">T</span>Tomo</li></ul></div></div></section>
+<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú tri dvojčlenné tímy.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">A</span>Adam</li><li><span class="mono">M</span>Matyas</li></ul></div></div></section>
 <section id="hraci"><div class="wrap"><h2>Hráči</h2><p class="lead">Prehľad hráčov turnaja a brankárskej úspešnosti.</p><h3 style="font-size:38px;margin:0 0 18px;color:var(--orange)">Brankári</h3><div class="grid">
 <div class="card" style="border-top:5px solid #35D6C5"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">David</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
 <div class="card" style="border-top:5px solid #C18BFF"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">Simon</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
@@ -191,7 +191,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <section id="pravidla"><div class="wrap"><h2>Pravidlá</h2><p class="lead">Všetko, čo treba vedieť pred prvým buly.</p>
 <div class="big"><div><strong>8 min</strong><small>jedna tretina</small></div><div><strong>2 min</strong><small>prestávka</small></div><div><strong>30 s</strong><small>time-out na tím</small></div><div><strong>2 + 1</strong><small>formát hry</small></div></div>
 <div class="grid rules" id="rules"></div></div></section>
-<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Rozpis zápasov turnaja. Tretí a štvrtý zápas sa určia podľa výsledkov skupín.</p><div class="grid" id="matches"></div></div></section>
+<section id="zapasy"><div class="wrap"><h2>Zápasy</h2><p class="lead">Rozpis zápasov v skupinách. Časy budú doplnené.</p><div class="grid" id="matches"></div></div></section>
 <section id="tabulka"><div class="wrap"><h2>Tabuľka</h2><p class="lead">Výhra dáva 2 body, prehra po predĺžení alebo nájazdoch 1 bod.</p><div class="grid" id="tables"></div>
 <p class="note">Zelený riadok označuje priebežne najlepšie umiestnený tím. V skóre je zelené číslo počet strelených gólov a červené počet inkasovaných. Výsledky sú zatiaľ nulové.</p></div></section>
 <section id="statistiky"><div class="wrap"><h2>Štatistiky</h2><p class="lead">Kanadské body sú góly plus asistencie. Mená a čísla sú zatiaľ ukážkové.</p><div class="grid" id="stats"></div></div></section>
@@ -214,35 +214,42 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 // ÚDAJE: tu prepíš tímy, výsledky a pravidlá
 const groups={
  "Skupina A":[
-  {n:"Ivan + Daniel",v:0,pp:0,p:0,gf:0,ga:0},
-  {n:"Marko + Richard",v:0,pp:0,p:0,gf:0,ga:0}
+  {n:"Šimon + Elias",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Ivan + Tomo",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Roman + Richard",v:0,pp:0,p:0,gf:0,ga:0}
  ],
  "Skupina B":[
-  {n:"Lukáš + Šimon",v:0,pp:0,p:0,gf:0,ga:0},
-  {n:"Roman + Palcut",v:0,pp:0,p:0,gf:0,ga:0}
+  {n:"Kata + Palcut",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Buco + Marko",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Lukas + Dano",v:0,pp:0,p:0,gf:0,ga:0}
  ]
 };
-const bezSkupiny=["Adam","Matyas","Tomo"];
-// Rozpis zápasov
+const bezSkupiny=["Adam","Matyas"];
+// Rozpis skupinových zápasov; časy zatiaľ nie sú dostupné.
 const matches=[
- {time:"12:30",no:"1. zápas",a:"Ivan + Daniel",b:"Marko + Richard",group:"Skupina A"},
- {time:"13:10",no:"2. zápas",a:"Roman + Palcut",b:"Lukáš + Šimon",group:"Skupina B"},
- {time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Adam + Matyas + Tomo",b:"Porazení zo skupiny A a B",group:"Dvojica súperov sa rozhodne podľa výsledkov skupín",tip:false},
- {time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Víťaz skupiny A",b:"Víťaz skupiny B",group:"Finále, určí sa podľa výsledkov skupín",tip:false}
+ {time:"Čas zatiaľ nie je dostupný",no:"1. zápas",a:"Šimon + Elias",b:"Ivan + Tomo",group:"Skupina A"},
+ {time:"Čas zatiaľ nie je dostupný",no:"2. zápas",a:"Ivan + Tomo",b:"Roman + Richard",group:"Skupina A"},
+ {time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Roman + Richard",b:"Šimon + Elias",group:"Skupina A"},
+ {time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Kata + Palcut",b:"Buco + Marko",group:"Skupina B"},
+ {time:"Čas zatiaľ nie je dostupný",no:"5. zápas",a:"Buco + Marko",b:"Lukas + Dano",group:"Skupina B"},
+ {time:"Čas zatiaľ nie je dostupný",no:"6. zápas",a:"Lukas + Dano",b:"Kata + Palcut",group:"Skupina B"}
 ];
 // hráči: g = góly, a = asistencie, m = trestné minúty
 const players=[
- {n:"Ivan",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
- {n:"Daniel",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
- {n:"Marko",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
- {n:"Richard",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
- {n:"Lukáš",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
- {n:"Šimon",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
- {n:"Roman",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
- {n:"Palcut",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Šimon",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
+ {n:"Elias",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
+ {n:"Ivan",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
+ {n:"Tomo",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
+ {n:"Roman",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
+ {n:"Richard",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
+ {n:"Kata",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
+ {n:"Palcut",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
+ {n:"Buco",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Marko",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Lukas",t:"Tím 3 · Skupina B",g:0,a:0,m:0},
+ {n:"Dano",t:"Tím 3 · Skupina B",g:0,a:0,m:0},
  {n:"Adam",t:"Bez tímu",g:0,a:0,m:0},
- {n:"Matyas",t:"Bez tímu",g:0,a:0,m:0},
- {n:"Tomo",t:"Bez tímu",g:0,a:0,m:0}
+ {n:"Matyas",t:"Bez tímu",g:0,a:0,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
