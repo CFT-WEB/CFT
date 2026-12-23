@@ -1,34 +1,4 @@
-Upravil som súbor tak, aby **Roman (správca)** mohol nielen zadávať výsledky existujúcich zápasov, ale aj **priamo vyhlasovať nové zápasy do Pick’emu**, spravovať ich stav (otvorené/uzamknuté tipovanie, zrušenie výsledku, zmazanie vlastného zápasu) a automaticky prepočítavať body v tabuľke tipérov[cite: 1].
 
-### Čo je upravené
-* **Vyhlasovanie zápasov priamo v Pick’eme (`#pickem-matches-admin`):** Správca môže pridať nový zápas (názov/číslo, Tím A, Tím B, Skupina A / Skupina B / Play-off, čas), zapnúť/vypnúť tipovanie na konkrétnom zápase, vyhlásiť alebo vrátiť výsledok a zmazať dodatočne pridaný zápas.
-* **Synchronizácia cez Supabase + záloha:** Nové zápasy sa ukladajú do tabuľky `cft_pickem_matches` (ak tabuľka ešte v Supabase neexistuje, aplikácia automaticky použije `localStorage` v prehliadači a upozorní na to).
-* **Výpočet bodov v tabuľke tipérov:** `drawBoard()` teraz počíta správne tipy podľa `matchResults` (a načíta `pickem_picks` aj pre neprihlásených návštevníkov, ak to dovoľujú RLS pravidlá).
-* **Podpora Play-off v Pick’eme:** Okrem Skupiny A a B sa v tipovaní zobrazujú aj prípadné vyhlásené zápasy `Play-off`.
-
-### SQL pre Supabase (ak ešte nemáš tabuľku pre vyhlásené zápasy)
-Spusti v Supabase SQL editore, aby sa nové zápasy synchronizovali všetkým:
-
-```sql
-create table if not exists public.cft_pickem_matches (
-  match_key text primary key,
-  no text not null,
-  team_a text not null,
-  team_b text not null,
-  group_name text not null default 'Skupina A',
-  match_time text not null default 'Čas bude doplnený',
-  tip_open boolean not null default true,
-  is_custom boolean not null default true,
-  created_at timestamptz not null default now()
-);
-
--- Skontroluj, či má Roman v pickem_settings nastavené svoje admin_user_id:
--- update public.pickem_settings set admin_user_id = '<ROMANOV_AUTH_UUID>' where id = 1;
-```
-
-### Upravený HTML (`CFT-opravene.html`)
-
-```html
 <!DOCTYPE html>
 <html lang="sk">
 <head>
