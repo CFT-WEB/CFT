@@ -167,13 +167,16 @@ dialog::backdrop{background:rgba(5,15,45,.7)}
 .cf input,.cf textarea,.cf select,.pk input{font:400 16px Barlow,sans-serif;padding:10px 12px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink);width:100%}
 .ctag{justify-self:start;background:var(--orange);color:#1A0E00;font-weight:700;font-size:14px;padding:2px 10px;border-radius:99px}
 .sub{font-size:34px;margin:36px 0 14px}
+.ni{width:100%;min-width:64px;font:400 16px Barlow,sans-serif;padding:7px 8px;border-radius:6px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#sprava td,#sprava th{width:auto!important;text-align:left;font-weight:400}
+#sprava td:last-child{font:inherit;color:var(--ink)}
 footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 :focus-visible{outline:3px solid var(--orange);outline-offset:2px}
 @media (max-width:760px){.hero .wrap{grid-template-columns:1fr}.ball{max-width:230px;order:-1}.stats{grid-template-columns:repeat(2,1fr)}.bracket{grid-template-columns:1fr}.conn{display:none}}
 </style>
 </head>
 <body>
-<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a><a href="#pickem">Pick'em</a><a href="#pickem2">Play-off Pick'em</a><a href="#sutaze">Súťaže</a><button class="authbtn" id="auth" type="button">Prihlásiť sa</button></div></nav>
+<nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a><a href="#pickem">Pick'em</a><a href="#pickem2">Play-off Pick'em</a><a href="#sutaze">Súťaže</a><a href="#sprava" id="navsprava" hidden>Správa</a><button class="authbtn" id="auth" type="button">Prihlásiť sa</button></div></nav>
 <header class="hero">
 <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/><rect x="40" y="170" width="90" height="160"/><rect x="870" y="170" width="90" height="160"/><circle cx="250" cy="150" r="6"/><circle cx="250" cy="350" r="6"/><circle cx="750" cy="150" r="6"/><circle cx="750" cy="350" r="6"/></g></svg>
 <div class="wrap">
@@ -204,6 +207,9 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <section id="pickem2"><div class="wrap"><h2>Play-off Pick'em</h2><p class="lead">Správne natipovaný zápas v play-off dáva 2 body.</p><div class="grid" id="picks2"></div></div></section>
 <section id="sutaze"><div class="wrap"><h2>Súťaže</h2><p class="lead">Súťaže vyhlásené počas turnaja.</p><div class="grid" id="contests"></div>
 <form id="cform" class="card cf" hidden><h3>Vyhlásiť súťaž</h3><label>Názov<input id="ctt" required maxlength="60"></label><label>Popis<textarea id="ctd" rows="3" maxlength="300"></textarea></label><button class="b1btn" type="submit">Vyhlásiť</button></form></div></section>
+<section id="sprava" hidden><div class="wrap"><h2>Správa turnaja</h2><p class="lead">Vidí ju len správca. Zmeny sa uložia do databázy a hneď ich uvidia všetci. Tabuľka skupín sa prepočíta zo skóre zápasov.</p>
+<div class="card"><h3>Zápasy a výsledky</h3><div class="tw" id="adm-games"></div><p class="res" id="adm-gmsg"></p></div>
+<div class="card" style="margin-top:18px"><h3>Hráčske štatistiky</h3><div class="tw" id="adm-stats"></div><p class="res" id="adm-smsg"></p></div></div></section>
 <dialog id="dlg"><form id="aform"><div class="tabs" role="tablist"><button type="button" id="tin" role="tab" aria-selected="true">Prihlásenie</button><button type="button" id="tup" role="tab" aria-selected="false">Registrácia</button></div>
 <label>Meno<input id="anm" required maxlength="20" autocomplete="username"></label>
 <label>Heslo<input id="apw" type="password" required autocomplete="current-password"></label>
@@ -260,22 +266,29 @@ const rules=[
  ["Súboje, hokejka a loptička",["Hra do tela je povolená","Loptičku možno chytiť do ruky, ale treba ju hneď položiť na zem","Zakázané uvoľnenie platí, ak loptička prejde cez všetky čiary","Vysoká hokejka je vedená nad pásom","Získanie loptičky nadvihnutím súperovej hokejky je povolené, seknutie alebo klepnutie po nej je faul","Ak pri zdvihnutí hokejky nikomu neublížiš, nejde o vylúčenie, ale nasleduje buly vo tvojom obrannom pásme","Ak loptička skončí na sieti, vhadzuje sa buly z miesta, odkiaľ bola vystrelená"]]
 ];
 const $=id=>document.getElementById(id);
+const escH=x=>String(x??"").replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const calc=t=>({...t,z:t.v+t.pp+t.p,b:t.v*2+t.pp});
-const sorted=Object.fromEntries(Object.entries(groups).map(([g,ts])=>[g,ts.map(calc).sort((a,b)=>b.b-a.b||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)]));
+let sorted;const sortGroups=()=>{sorted=Object.fromEntries(Object.entries(groups).map(([g,ts])=>[g,ts.map(calc).sort((a,b)=>b.b-a.b||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)]))};sortGroups();
+function recomputeGroups(){Object.entries(groups).forEach(([g,ts])=>{ts.forEach(t=>Object.assign(t,{v:0,pp:0,p:0,gf:0,ga:0}));matches.filter(m=>m.group===g&&m.s).forEach(m=>{const A=ts.find(t=>t.n===m.a),B=ts.find(t=>t.n===m.b);if(!A||!B)return;const [x,y]=m.s;A.gf+=x;A.ga+=y;B.gf+=y;B.ga+=x;const w=x>y?A:B,l=x>y?B:A;w.v++;if(m.ot)l.pp++;else l.p++})})}
 $("s1").textContent=Object.values(groups).flat().length;
 // Karty všetkých hráčov vrátane hráčov bez skupiny
-$("all-players").innerHTML=players.map((p,i)=>`<div class="card" style="border-top:4px solid ${i<4?'#35D6C5':i<8?'#C18BFF':'var(--orange)'}"><div style="display:flex;align-items:center;gap:12px"><span class="mono">${p.n.charAt(0)}</span><div><h3 style="font-size:28px;margin:0">${p.n}</h3><span style="color:var(--muted);font-size:15px">${p.t}</span></div></div></div>`).join("");
+function renderPlayers(){$("all-players").innerHTML=players.map((p,i)=>`<div class="card" style="border-top:4px solid ${i<4?'#35D6C5':i<8?'#C18BFF':'var(--orange)'}"><div style="display:flex;align-items:center;gap:12px"><span class="mono">${p.n.charAt(0)}</span><div><h3 style="font-size:28px;margin:0">${p.n}</h3><span style="color:var(--muted);font-size:15px">${escH(p.t)}</span></div></div></div>`).join("")}
+renderPlayers();
 $("teams").innerHTML=Object.entries(groups).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><ul class="teams">${ts.map((t,i)=>`<li><span class="mono" style="background:hsl(${(t.n.charCodeAt(0)*47)%360} 60% 42%)">${i+1}</span><span>${t.n}</span></li>`).join("")}</ul></div>`).join("");
 $("rules").innerHTML=rules.map(([h,l])=>`<div class="card"><h3>${h}</h3><ul>${l.map(x=>`<li>${x}</li>`).join("")}</ul></div>`).join("");
-$("tables").innerHTML=Object.entries(sorted).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>PP</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?"up":""}${i===0?" first":""}${i===ts.length-1?" last":""}"><td>${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join("")}</tbody></table></div></div>`).join("");
+function renderTables(){recomputeGroups();sortGroups();$("tables").innerHTML=Object.entries(sorted).map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>PP</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?"up":""}${i===0?" first":""}${i===ts.length-1?" last":""}"><td>${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join("")}</tbody></table></div></div>`).join("")}
+renderTables();
 const [gA,gB]=Object.values(sorted);
 // Zobrazenie rozpisu zápasov
-$("matches").innerHTML=matches.map(m=>`<article class="card match-card"><div class="match-top"><span class="mono">${m.no}</span><strong>${m.time}</strong></div><h3>${m.a}</h3><p class="match-vs">VS</p><h3>${m.b}</h3><p class="match-group">${m.group}</p></article>`).join("");
-players.forEach(p=>p.kb=p.g+p.a);
+function renderMatches(){$("matches").innerHTML=matches.map(m=>`<article class="card match-card"><div class="match-top"><span class="mono">${m.no}</span><strong>${m.time}</strong></div><h3>${escH(m.a)}</h3><p class="match-vs">${m.s?m.s[0]+" : "+m.s[1]+(m.ot?" (po predĺžení)":""):"VS"}</p><h3>${escH(m.b)}</h3><p class="match-group">${escH(m.group)}</p></article>`).join("")}
+renderMatches();
+function renderStats(){players.forEach(p=>p.kb=p.g+p.a);
 const by=k=>[...players].sort((x,y)=>y[k]-x[k]||y.g-x.g);
 const lb=(title,k,unit,n)=>`<div class="card"><h3>${title}</h3><ol class="lb">${by(k).slice(0,n).map((p,i)=>`<li><span>${i+1}.</span><span>${p.n}<br><small>${p.t}${k==="kb"?", "+p.g+" G + "+p.a+" A":""}</small></span><span class="v">${p[k]}${unit}</span></li>`).join("")}</ol></div>`;
 const best=by("kb")[0];
 $("stats").innerHTML=`<div class="card mvp"><div><small>Najlepší hráč turnaja podľa kanadských bodov</small><h3>${best.n}</h3><span>${best.t}</span></div><div class="mv"><strong class="g">${best.g}</strong><span>gólov</span></div><div class="mv"><strong>${best.a}</strong><span>asistencií</span></div><div class="mv"><strong>${best.kb}</strong><span>kanadských bodov</span></div></div>`+lb("Kanadské body","kb","",players.length)+lb("Najviac gólov","g","",players.length)+lb("Najviac asistencií","a","",players.length)+lb("Najviac trestných minút","m"," min",players.length);
+renderPlayers()}
+renderStats();
 // Supabase: účty a Pick'em sa synchronizujú medzi všetkými zariadeniami.
 const SUPABASE_URL="https://bxitwiqavetnfpihbzkh.supabase.co";
 const SUPABASE_KEY="sb_publishable_NmilTqc79zCtCpCKekuiPA__Nia3lrv";
@@ -304,7 +317,7 @@ async function loadTipsFromServer(){
  allPicks=data||[];
  tips=Object.fromEntries(allPicks.filter(x=>x.user_id===userId).map(x=>[x.match_key,x.pick]));
 }
-async function refreshSharedData(){await loadSettings();await loadProfiles();await loadRounds();if(userId)await loadTipsFromServer();drawPicks()}
+async function refreshSharedData(){await loadSettings();await loadProfiles();await loadPublic();if(userId)await loadTipsFromServer();drawPicks()}
 function drawPickemAdmin(){
  const panel=$("pickem-admin");panel.hidden=!isAdmin();
  if(!isAdmin())return;
@@ -336,6 +349,57 @@ function drawContests(){
 $("cform").addEventListener("submit",e=>{e.preventDefault();if(!isAdmin())return;const t=$("ctt").value.trim(),d=$("ctd").value.trim();if(!t)return;const st=loadC();st.push({t,d});saveC(st);$("ctt").value="";$("ctd").value="";drawContests()});
 // Pick'em: všetky tipy sa ukladajú do spoločnej Supabase databázy.
 const pm=matches.map((m,i)=>({k:"m"+i,lab:m.no,a:m.a,b:m.b,s:m.s||null,ok:m.tip!==false})).filter(m=>m.ok);
+const staticMatches=matches.map(m=>({...m})),staticPlayers=players.map(p=>({...p}));
+async function loadPublic(){await loadRounds();await loadGames();await loadStats()}
+function syncMatchPm(){pm.filter(m=>!m.r).forEach(m=>{const x=matches[+m.k.slice(1)];if(x){m.a=x.a;m.b=x.b;m.s=x.s||null;m.lab=x.no}})}
+async function loadGames(){
+ const {data,error}=await sb.from("cft_games").select("no,kedy,a,b,grp,sa,sb,ot").order("no");
+ matches.length=0;staticMatches.forEach(m=>matches.push({...m}));
+ (error?[]:data||[]).forEach(r=>{let m=matches.find(x=>x.no===r.no);
+  if(!m){m={no:r.no,time:"",a:r.a,b:r.b,group:r.grp||"Play-off",tip:false};matches.push(m)}
+  if(r.kedy)m.time=r.kedy;if(r.a)m.a=r.a;if(r.b)m.b=r.b;if(r.grp)m.group=r.grp;
+  if(r.sa!=null&&r.sb!=null){m.s=[r.sa,r.sb];m.ot=!!r.ot}});
+ syncMatchPm();renderTables();renderMatches();drawAdmin();
+}
+async function loadStats(){
+ const {data,error}=await sb.from("cft_stats").select("player,team,g,a,m");
+ players.length=0;staticPlayers.forEach(p=>players.push({...p}));
+ (error?[]:data||[]).forEach(r=>{let p=players.find(x=>x.n===r.player);if(!p){p={n:r.player,t:r.team||"Bez tímu",g:0,a:0,m:0};players.push(p)}
+  p.g=r.g||0;p.a=r.a||0;p.m=r.m||0;if(r.team)p.t=r.team});
+ renderStats();drawAdmin();
+}
+function drawAdmin(){
+ const on=isAdmin();$("sprava").hidden=!on;$("navsprava").hidden=!on;if(!on)return;
+ const num=v=>`<input class="ni" type="number" min="0" max="99" value="${v}">`;
+ $("adm-games").innerHTML=`<table><thead><tr><th>Zápas</th><th>Čas</th><th>Tímy</th><th>Skóre A</th><th>Skóre B</th><th>Po pred.</th><th></th></tr></thead><tbody>`
+  +matches.map(m=>`<tr data-no="${escH(m.no)}"><td>${escH(m.no)}</td><td><input class="ni gt" maxlength="30" value="${escH(m.time||"")}"></td><td>${escH(m.a)} – ${escH(m.b)}</td><td>${num(m.s?m.s[0]:"").replace('class="ni"','class="ni gsa"')}</td><td>${num(m.s?m.s[1]:"").replace('class="ni"','class="ni gsb"')}</td><td><input class="got" type="checkbox"${m.ot?" checked":""}></td><td><button type="button" class="reset gsave">Uložiť</button></td></tr>`).join("")
+  +`<tr data-new="1"><td><input class="ni gno" maxlength="20" placeholder="napr. 7. zápas"></td><td><input class="ni gt" maxlength="30" placeholder="čas"></td><td><input class="ni ga" maxlength="40" placeholder="Tím A"><input class="ni gb" maxlength="40" placeholder="Tím B" style="margin-top:6px"></td><td><input class="ni gsa" type="number" min="0" max="99"></td><td><input class="ni gsb" type="number" min="0" max="99"></td><td><select class="ni ggr"><option>Skupina A</option><option>Skupina B</option><option selected>Play-off</option></select></td><td><button type="button" class="reset gsave">Pridať</button></td></tr></tbody></table>`;
+ $("adm-stats").innerHTML=`<table><thead><tr><th>Hráč</th><th>Tím</th><th>Góly</th><th>Asistencie</th><th>Tr. minúty</th></tr></thead><tbody>`
+  +players.map(p=>`<tr data-p="${escH(p.n)}"><td>${escH(p.n)}</td><td>${escH(p.t)}</td><td><input class="ni sg" type="number" min="0" max="99" value="${p.g}"></td><td><input class="ni sa" type="number" min="0" max="99" value="${p.a}"></td><td><input class="ni sm" type="number" min="0" max="999" value="${p.m}"></td></tr>`).join("")
+  +`<tr data-newp="1"><td><input class="ni pn" maxlength="30" placeholder="Nový hráč"></td><td><input class="ni pt" maxlength="40" placeholder="Tím"></td><td colspan="3"></td></tr></tbody></table><button type="button" class="b1btn" id="ssave" style="margin-top:14px">Uložiť štatistiky</button>`;
+}
+$("adm-games").addEventListener("click",async e=>{
+ const b=e.target.closest(".gsave");if(!b||!isAdmin())return;
+ const tr=b.closest("tr"),isNew=tr.dataset.new==="1",q=c=>tr.querySelector(c),msg=$("adm-gmsg");
+ const no=isNew?q(".gno").value.trim():tr.dataset.no,m=isNew?null:matches.find(x=>x.no===no);
+ const a=isNew?q(".ga").value.trim():m.a,bb=isNew?q(".gb").value.trim():m.b,grp=isNew?q(".ggr").value:m.group;
+ const sa=q(".gsa").value,sb2=q(".gsb").value;
+ if(!no||!a||!bb){msg.textContent="Vyplň názov zápasu a oba tímy.";return}
+ if(sa!==""||sb2!==""){if(sa===""||sb2===""||+sa===+sb2){msg.textContent="Zadaj góly oboch tímov. Nemôžu byť rovnaké, o víťazovi rozhodne predĺženie alebo nájazdy.";return}}
+ const row={no,kedy:q(".gt").value.trim(),a,b:bb,grp,sa:sa===""?null:+sa,sb:sb2===""?null:+sb2,ot:q(".got")?q(".got").checked:false};
+ const {error}=await sb.from("cft_games").upsert(row,{onConflict:"no"});
+ if(error){msg.textContent="Nepodarilo sa uložiť: "+error.message;return}
+ msg.textContent="Uložené.";await loadGames();
+});
+$("adm-stats").addEventListener("click",async e=>{
+ if(!e.target.closest("#ssave")||!isAdmin())return;const msg=$("adm-smsg");
+ const rows=[...$("adm-stats").querySelectorAll("tr[data-p]")].map(tr=>{const p=players.find(x=>x.n===tr.dataset.p);return{player:tr.dataset.p,team:p?p.t:null,g:+tr.querySelector(".sg").value||0,a:+tr.querySelector(".sa").value||0,m:+tr.querySelector(".sm").value||0}});
+ const np=$("adm-stats").querySelector("tr[data-newp]"),nn=np.querySelector(".pn").value.trim();
+ if(nn)rows.push({player:nn,team:np.querySelector(".pt").value.trim()||"Bez tímu",g:0,a:0,m:0});
+ const {error}=await sb.from("cft_stats").upsert(rows,{onConflict:"player"});
+ if(error){msg.textContent="Nepodarilo sa uložiť: "+error.message;return}
+ msg.textContent="Uložené.";await loadStats();
+});
 let rounds=[];
 async function loadRounds(){
  let q=await sb.from("pickem_rounds").select("id,title,a,b,winner,points").order("id");
@@ -402,7 +466,7 @@ $("pickem-lock-toggle").addEventListener("click",async()=>{
  globalLocked=next;drawPicks();
 });
 const dlg=$("dlg"),msg=$("amsg");let mode="in";
-function updateAuth(){$("auth").textContent=user?user+(isAdmin()?" – správca":"")+" (odhlásiť)":"Prihlásiť sa";drawContests()}
+function updateAuth(){drawAdmin();$("auth").textContent=user?user+(isAdmin()?" – správca":"")+" (odhlásiť)":"Prihlásiť sa";drawContests()}
 function setMode(m){mode=m;$("tin").setAttribute("aria-selected",m==="in");$("tup").setAttribute("aria-selected",m==="up");$("asub").textContent=m==="in"?"Prihlásiť sa":"Vytvoriť účet";msg.textContent="";$("apw").autocomplete=m==="in"?"current-password":"new-password"}
 async function finishLogin(auth){
  authUser=auth;userId=auth.id;
@@ -449,7 +513,7 @@ async function drawBoard(){
 }
 async function startApp(){
  const {data:{session}}=await sb.auth.getSession();
- if(session)await finishLogin(session.user);else{await loadSettings();await loadProfiles();updateAuth();drawPicks()}
+ if(session)await finishLogin(session.user);else{await loadSettings();await loadProfiles();await loadPublic();updateAuth();drawPicks()}
 }
 sb.auth.onAuthStateChange((_event,session)=>{
  if(!session&&userId){user=null;userId=null;authUser=null;tips={};allPicks=[];updateAuth();drawPicks()}
