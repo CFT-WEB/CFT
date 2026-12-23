@@ -196,11 +196,12 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <p class="note">Zelený riadok označuje priebežne najlepšie umiestnený tím. V skóre je zelené číslo počet strelených gólov a červené počet inkasovaných. Výsledky sú zatiaľ nulové.</p></div></section>
 <section id="statistiky"><div class="wrap"><h2>Štatistiky</h2><p class="lead">Kanadské body sú góly plus asistencie. Mená a čísla sú zatiaľ ukážkové.</p><div class="grid" id="stats"></div></div></section>
 
-<section id="pickem"><div class="wrap"><h2>Pick'em</h2><p class="lead">Tipni si víťaza každého zápasu. Po zadaní výsledku sa tip na daný zápas automaticky uzamkne a zostane uložený.</p><div class="grid" id="picks"></div><p class="note" id="pscore"></p><div id="pickem-admin" class="card" hidden style="margin:18px 0;border:1px solid var(--orange)"><h3>Správa Pick’em</h3><p class="note" id="pickem-lock-status"></p><button class="b1btn" id="pickem-lock-toggle" type="button">Uzamknúť tipovanie pre všetkých</button></div><button class="reset" id="preset" type="button">Zmazať moje tipy</button>
+<section id="pickem"><div class="wrap"><h2>Pick'em</h2><p class="lead">Tipni si víťaza každého zápasu. Po zadaní výsledku sa tip na daný zápas automaticky uzamkne a zostane uložený.</p><div class="grid" id="picks"></div><p class="note" id="pscore"></p>
+<form id="p2form" class="card cf" hidden><h3>Vyhlásiť Pick'em</h3><label>Zápas alebo otázka<input id="p2t" required maxlength="60"></label><label>Možnosť A<input id="p2a" required maxlength="40"></label><label>Možnosť B<input id="p2b" required maxlength="40"></label><button class="b1btn" type="submit">Vyhlásiť</button><p class="res" id="p2msg"></p></form>
+<p class="note" id="p2lead"></p><div id="pickem-admin" class="card" hidden style="margin:18px 0;border:1px solid var(--orange)"><h3>Správa Pick’em</h3><p class="note" id="pickem-lock-status"></p><button class="b1btn" id="pickem-lock-toggle" type="button">Uzamknúť tipovanie pre všetkých</button></div><button class="reset" id="preset" type="button">Zmazať moje tipy</button>
 <h3 class="sub">Tabuľka tipérov</h3><div class="card"><div class="tw" id="ptable"></div></div>
 <p class="note">Za každý správne natipovaný zápas je 1 bod. Tabuľka zobrazuje účty a tipy uložené v spoločnej databáze.</p></div></section>
-<section id="pickem2"><div class="wrap"><h2>Play-off Pick'em</h2><p class="lead" id="p2lead">Zatiaľ nie je vyhlásený žiadny Pick'em.</p><div class="grid" id="picks2"></div>
-<form id="p2form" class="card cf" hidden><h3>Vyhlásiť Pick'em</h3><label>Zápas alebo otázka<input id="p2t" required maxlength="60"></label><label>Možnosť A<input id="p2a" required maxlength="40"></label><label>Možnosť B<input id="p2b" required maxlength="40"></label><button class="b1btn" type="submit">Vyhlásiť</button><p class="res" id="p2msg"></p></form></div></section>
+<section id="pickem2"><div class="wrap"><h2>Play-off Pick'em</h2><p class="lead">Zatiaľ prázdne.</p></div></section>
 <section id="sutaze"><div class="wrap"><h2>Súťaže</h2><p class="lead">Súťaže vyhlásené počas turnaja.</p><div class="grid" id="contests"></div>
 <form id="cform" class="card cf" hidden><h3>Vyhlásiť súťaž</h3><label>Názov<input id="ctt" required maxlength="60"></label><label>Popis<textarea id="ctd" rows="3" maxlength="300"></textarea></label><button class="b1btn" type="submit">Vyhlásiť</button></form></div></section>
 <dialog id="dlg"><form id="aform"><div class="tabs" role="tablist"><button type="button" id="tin" role="tab" aria-selected="true">Prihlásenie</button><button type="button" id="tup" role="tab" aria-selected="false">Registrácia</button></div>
@@ -338,8 +339,8 @@ const pm=matches.map((m,i)=>({k:"m"+i,lab:m.no,a:m.a,b:m.b,s:m.s||null,ok:m.tip!
 let rounds=[];
 async function loadRounds(){
  const {data,error}=await sb.from("pickem_rounds").select("id,title,a,b,winner").order("id");
- if(error){console.error(error);rounds=[];$("p2lead").textContent="Play-off Pick'em sa zatiaľ nedá načítať. V databáze chýba tabuľka pickem_rounds."}
- else{rounds=data||[];$("p2lead").textContent=rounds.length?"Tipni si víťaza. Pick'em vyhlasuje správca.":"Zatiaľ nie je vyhlásený žiadny Pick'em."}
+ if(error){console.error(error);rounds=[];$("p2lead").textContent="Vyhlásené Pick'emy sa nedajú načítať. V databáze chýba tabuľka pickem_rounds."}
+ else{rounds=data||[];$("p2lead").textContent=""}
  for(let i=pm.length-1;i>=0;i--)if(pm[i].r)pm.splice(i,1);
  rounds.forEach(r=>pm.push({k:"c"+r.id,r:r.id,lab:r.title,a:r.a,b:r.b,s:r.winner?(r.winner===r.a?[1,0]:[0,1]):null,ok:true}));
 }
@@ -350,7 +351,7 @@ $("p2form").addEventListener("submit",async e=>{e.preventDefault();if(!isAdmin()
  if(error){$("p2msg").textContent="Nepodarilo sa vyhlásiť: "+error.message;return}
  $("p2msg").textContent="";["p2t","p2a","p2b"].forEach(i=>$(i).value="");await loadRounds();drawPicks();
 });
-$("picks2").addEventListener("click",async e=>{
+$("picks").addEventListener("click",async e=>{
  const w=e.target.closest("[data-win]"),d=e.target.closest("[data-del]");if(!isAdmin()||(!w&&!d))return;
  let r;
  if(w){const x=rounds.find(q=>String(q.id)===w.dataset.win);if(!x)return;r=await sb.from("pickem_rounds").update({winner:w.dataset.side==="a"?x.a:x.b}).eq("id",x.id)}
@@ -366,7 +367,7 @@ async function drawPicks(){
  const card=m=>{const w=winOf(m),t=tips[m.k];
   const btn=n=>{let c="opt";if(t===n)c+=w?(w===n?" ok":" bad"):" on";return `<button type="button" class="${c}" data-k="${m.k}" data-n="${esc(n)}"${m.ok&&!isLocked(m)&&user&&!globalLocked?"":" disabled"}>${esc(n)}</button>`};
   return `<div class="card pk"><span class="ph">${esc(m.lab)}</span><div class="opts">${btn(m.a)}${btn(m.b)}</div>${m.r&&w?`<span class="res">Víťaz: ${esc(w)}</span>`:""}${m.r&&isAdmin()?`<div class="opts"><button type="button" class="reset" data-win="${m.r}" data-side="a">Víťaz: ${esc(m.a)}</button><button type="button" class="reset" data-win="${m.r}" data-side="b">Víťaz: ${esc(m.b)}</button></div><button type="button" class="reset" data-del="${m.r}">Zmazať</button>`:""}${w&&t?`<span class="res">${t===w?"Správne, trafil si víťaza.":"Nesprávne, vyhral "+esc(w)+"."}</span>`:""}</div>`};
- $("picks").innerHTML=pm.filter(m=>!m.r).map(card).join("");$("picks2").innerHTML=pm.filter(m=>m.r).map(card).join("");$("p2form").hidden=!isAdmin();
+ $("picks").innerHTML=pm.map(card).join("");$("p2form").hidden=!isAdmin();
  const tippable=pm.filter(m=>m.ok),done=tippable.filter(m=>m.s&&tips[m.k]),hit=done.filter(m=>tips[m.k]===winOf(m)).length;
  $("pscore").textContent=!user?"Na tipovanie sa musíš prihlásiť.":"Natipované: "+tippable.filter(m=>tips[m.k]).length+" z "+tippable.length+(done.length?". Správne: "+hit+" z "+done.length+".":".");
  drawBoard();
@@ -381,7 +382,7 @@ const onPick=async e=>{
  if(row)row.pick=b.dataset.n;else allPicks.push({user_id:userId,match_key:match.k,pick:b.dataset.n});
  drawPicks();
 };
-$("picks").addEventListener("click",onPick);$("picks2").addEventListener("click",onPick);
+$("picks").addEventListener("click",onPick);
 $("preset").addEventListener("click",async()=>{
  if(globalLocked||!userId)return;
  const unlocked=pm.filter(m=>!m.s).map(m=>m.k);
