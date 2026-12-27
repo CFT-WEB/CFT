@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1297,7 +1296,17 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
 const $=id=>document.getElementById(id),K=[1,2,3,4,5];
 $("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tabuľka tipérov</h3><ol class="lb" id="tb"></ol></div></div></div></section>');
 const f=$("tf");
-K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>dirty=true;l.append(i+".",s);f.append(l)});
+const syncOptions=()=>{
+ const chosen=new Set(K.map(i=>$("t5-"+i).value).filter(Boolean));
+ K.forEach(i=>{
+  const s=$("t5-"+i);
+  [...s.options].forEach(o=>{
+   if(!o.value)return;
+   o.disabled=o.value!==s.value&&chosen.has(o.value);
+  });
+ });
+};
+K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>{dirty=true;syncOptions()};l.append(i+".",s);f.append(l)});
 f.insertAdjacentHTML("beforeend",'<button class="b1btn" id="t5-ok">Uložiť tip</button><p class="note" id="t5-msg" role="status"></p>');
 let dirty=false,owner=null;
 const locked=()=>Date.now()>=new Date("2026-12-31T10:30:00+01:00")||globalLocked;
@@ -1305,6 +1314,7 @@ const msg=t=>$("t5-msg").textContent=t;
 function draw(){
  if(owner!==userId){owner=userId;dirty=false;msg("");K.forEach(i=>$("t5-"+i).value="")}
  K.forEach(i=>{const s=$("t5-"+i),mine=allPicks.find(x=>x.user_id===userId&&x.match_key==="top"+i);if(!dirty&&userId&&mine)s.value=mine.pick;s.disabled=!userId||locked()});
+ syncOptions();
  $("t5-ok").disabled=!userId||locked();
  if(!userId)msg("Na tipovanie sa musíš prihlásiť.");else if(locked())msg("Tipovanie je uzamknuté.");
  const top=players.filter(p=>p.g>0).sort((a,b)=>b.g-a.g||b.a-a.a).slice(0,5).map(p=>p.n);
