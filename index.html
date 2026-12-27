@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -10,7 +9,7 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@600;700;800&family=Barlow:wght@400;600&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#0A2158;--band:#0D2B70;--surf:#13357F;--ink:#F4F7FF;--muted:#A9BBE3;--line:#2C4C9A;--orange:#FF7A1A;--tint:#1D449E;--red:#FF5A5A;--green:#3DDC84;color-scheme:dark;
+:root{--bg:#0A2158;--band:#0D2B70;--surf:#13357F;--ink:#F4F7FF;--muted:#A9BBE3;--line:#2C4C9A;--orange:#6FF0E0;--tint:#1D449E;--red:#FF5A5A;--green:#3DDC84;color-scheme:dark;
 box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
 html{scroll-behavior:smooth;scroll-padding-top:64px}
@@ -155,6 +154,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 .scoreline{font-weight:800;color:var(--green)}
 @media(max-width:760px){.admin-match{grid-template-columns:1fr 1fr}.admin-match strong{grid-column:1/-1}}
 </style>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
 </head>
 <body>
 <nav><div class="wrap"><b>CFT</b><a href="#timy">Tímy</a><a href="#hraci">Hráči</a><a href="#pravidla">Pravidlá</a><a href="#zapasy">Zápasy</a><a href="#tabulka">Tabuľka</a><a href="#statistiky">Štatistiky</a><a href="#pickem">Pick'em</a><a href="#pickem2">Play-off Pick'em</a><a href="#sutaze">Súťaže</a><button class="authbtn" id="auth" type="button">Prihlásiť sa</button></div></nav>
@@ -673,22 +673,48 @@ rm?draw():tick()})();
 </script>
 <!-- CFT doplnok: odpočet, play-off, správa, mobil, Vianoce + Silvester. Patrí tesne pred </body>. -->
 <style>
-:root{--bg:#0B1B3A;--band:#10264D;--surf:#17325F;--orange:#FFC93C;--line:#3A5688}
+:root{--bg:#0B1B3A;--band:#10264D;--surf:#17325F;--orange:#6FF0E0;--line:#3A5688}
 nav{border-bottom:4px dashed #D7263D}
 .hero{background:radial-gradient(circle at 75% 30%,#8E1B2C,transparent 55%),#0B1B3A}
 h2::after{background:repeating-linear-gradient(45deg,#D7263D 0 10px,#fff 10px 20px)}
 .lights{display:flex;justify-content:space-around;height:18px;overflow:hidden}
 .lights i{width:10px;height:16px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 10px currentColor;color:#FF4D5E;animation:bl 1.8s infinite}
 .lights i:nth-child(3n+2){background:#3DDC84;color:#3DDC84;animation-delay:.6s}
-.lights i:nth-child(3n){background:#FFC93C;color:#FFC93C;animation-delay:1.2s}
+.lights i:nth-child(3n){background:#6FF0E0;color:#6FF0E0;animation-delay:1.2s}
 @keyframes bl{50%{opacity:.35}}
 #sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
 .cd{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
 .cd div{min-width:74px;padding:10px;text-align:center;border-radius:12px;background:#0006;border:1px solid var(--line)}
 .cd b{display:block;font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--orange)}
 .mcd{text-align:center;font:800 26px "Barlow Condensed",sans-serif;color:var(--green);margin:6px 0 0}
-.br{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;text-align:center}
-.br .fin{border:3px solid var(--orange);box-shadow:0 0 40px #FFC93C66}
+#playoff{font-family:Exo 2,Barlow,sans-serif;background:radial-gradient(circle at 50% 0,#12558A,transparent 60%),#050D22;overflow:auto}
+#playoff h2,#playoff button,#playoff select,#playoff strong,#playoff b,#playoff time{font-family:"Exo 2",sans-serif}
+#playoff h2::after{background:linear-gradient(90deg,#4DE3FF,#FF3D6E)}
+.ptabs{display:flex;gap:8px;overflow-x:auto;margin-bottom:24px;padding:4px}
+.ptabs button{white-space:nowrap;padding:10px 18px;border-radius:99px;border:1px solid #2E6C99;background:#0B1D3D;color:#fff;font-weight:700;cursor:pointer}
+.ptabs [aria-selected=true]{background:#4DE3FF;color:#04111F}
+.tree{display:grid;grid-template-columns:1fr 60px 1fr;align-items:center}
+.col{display:grid;gap:26px;min-width:0}
+.link{height:50%;border:3px solid #4DE3FF;border-left:0;border-radius:0 18px 18px 0;width:50%;box-shadow:6px 0 18px #4DE3FF55;position:relative}
+.duel{background:#0C2148e6;border:1px solid #2E6C99;border-radius:18px;padding:14px;box-shadow:0 14px 40px #0008}
+.duel.final{border:2px solid #FF3D6E;box-shadow:0 0 50px #FF3D6E66;padding:22px}
+.duel header{display:flex;justify-content:space-between;margin-bottom:8px;font-size:20px;color:#9FEFFF}
+.tm{display:flex;justify-content:space-between;gap:10px;width:100%;margin-top:8px;padding:14px;border-radius:12px;border:2px solid transparent;background:#ffffff12;color:#fff;font-size:19px;font-weight:700;text-align:left;cursor:pointer}
+.tm:disabled{color:#A9BBE3;cursor:default;font-weight:400}
+.tm.win{background:linear-gradient(90deg,#0E7FA8,#12558A)}
+.tm.hi{border-color:#FF3D6E;box-shadow:0 0 18px #FF3D6E88}
+#playoff .mcd{color:#4DE3FF;font-family:"Exo 2",sans-serif;font-size:20px}
+.champ{text-align:center;font-size:54px;padding:20px;margin-bottom:20px;border-radius:18px;background:linear-gradient(120deg,#12558A,#8E1B4C)}
+.champ strong{display:block}
+.hint{text-align:center;color:#A9BBE3}
+.line{list-style:none;padding:0;margin:0}
+.line li{display:grid;grid-template-columns:80px 1fr auto;gap:12px;padding:14px;border-left:4px solid #4DE3FF;background:#ffffff0d;margin-bottom:8px;border-radius:0 12px 12px 0}
+.line li.done{border-color:#FF3D6E}
+.line span{display:block;color:#A9BBE3;font-size:14px}
+#po-team{padding:12px;font-size:17px;border-radius:10px;background:#0B1D3D;color:#fff;width:100%}
+.sum{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:14px 0;text-align:center}
+.sum b{display:block;font-size:40px;color:#4DE3FF}
+@media(max-width:760px){.tree{grid-template-columns:1fr;gap:18px}.link{display:none}}
 #results-admin,#pickem-admin{display:none!important}
 #adm-open{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6}
 #adm{width:min(94vw,520px);max-height:88vh;overflow:auto}
@@ -724,16 +750,50 @@ requestAnimationFrame(f)})(0);
 
 /* odpočet a play-off */
 document.querySelector(".hero .cta").insertAdjacentHTML("beforebegin",'<div class="cd" id="cd-main"></div>');
-q("tabulka").insertAdjacentHTML("afterend",'<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div class="br" id="br"></div></div></section>');
+q("tabulka").insertAdjacentHTML("afterend",'<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div id="br"></div></div></section>');
 document.querySelector('nav a[href="#tabulka"]').insertAdjacentHTML("afterend",'<a href="#playoff">Play-off</a>');
 START.forEach((t,i)=>baseMatches[i].time="31. 12. o "+t);
-function bracket(){
- const g=[...document.querySelectorAll("#tables .card")].map(k=>{const r=[...k.querySelectorAll("tbody tr")];return r.every(y=>+y.cells[2].textContent>=2)?r.map(y=>y.cells[1].textContent):null});
- q("br").innerHTML=PO.map(([k,n,t,a,b],i)=>{
-  const m=customMatches.find(y=>y.key===k),r=matchResults[k];
-  if(g[0]&&g[1]&&i<2){a=g[i][0];b=g[1-i][1]}
-  return `<div class="card ${i==2?"fin":""}"><h3>${n}</h3><div>${t}</div><p class="mcd" data-t="${at(t)}">${left(at(t))}</p><h3>${m?m.a:a}</h3><div>${r?.completed?r.home_score+" : "+r.away_score:"vs"}</div><h3>${m?m.b:b}</h3></div>`}).join("");
+let tab="pavuk",sim=[],team="";
+try{sim=JSON.parse(localStorage.getItem("cft-sim"))||[]}catch(_){}
+const groupRank=()=>[...document.querySelectorAll("#tables .card")].map(k=>{const r=[...k.querySelectorAll("tbody tr")];return r.every(y=>+y.cells[2].textContent>=2)?r.map(y=>y.cells[1].textContent):null});
+function duel(i){
+ const [k,n,t,a,b]=PO[i],m=customMatches.find(y=>y.key===k),g=groupRank(),r=matchResults[k];
+ let A=m?.a,B=m?.b;
+ if(!m&&i<2&&g[0]&&g[1]){A=g[i][0];B=g[1-i][1]}
+ if(!m&&i==2){A=duel(0).win;B=duel(1).win}
+ const done=!!r?.completed&&r.home_score!==r.away_score;
+ return{k,n,t,A,B,a,b,r:r?.completed?r:null,win:done&&A&&B?(r.home_score>r.away_score?A:B):null};
 }
+function box(i,play){
+ const d=duel(i);let A=d.A,B=d.B;
+ if(play&&i==2){A=A||sim[0];B=B||sim[1]}
+ const row=(nm,ph,sc)=>{const on=play?sim[i]===nm:d.win===nm;
+  return `<button type="button" class="tm${nm&&on?" win":""}${nm&&team===nm?" hi":""}" ${nm?`data-team="${nm}"`:"disabled"}><span>${nm||ph}</span><b>${play?(on?"✓":""):sc??"–"}</b></button>`};
+ return `<article class="duel${i==2?" final":""}"><header><strong>${i==2?"🏆 ":""}${d.n}</strong><span>${d.t}</span></header>${row(A,d.a,d.r?.home_score)}${row(B,d.b,d.r?.away_score)}${play?"":`<p class="mcd" data-t="${at(d.t)}">${left(at(d.t))}</p>`}</article>`;
+}
+const tree=play=>`<div class="tree"><div class="col">${box(0,play)}${box(1,play)}</div><div class="link" aria-hidden="true"></div><div class="col">${box(2,play)}</div></div>`;
+function bracket(){
+ const champ=duel(2).win;let h="";
+ if(tab=="pavuk")h=(champ?`<div class="champ">🏆<strong>${champ}</strong>Víťaz CFT 2026</div>`:"")+tree(false)+'<p class="hint">Ťukni na tím a zvýrazní sa jeho cesta.</p>';
+ if(tab=="tip")h=tree(true)+`<p class="hint">${sim[2]?"Tvoj šampión: <strong>"+sim[2]+"</strong> 🎉":"Vyber víťazov semifinále a potom finále."}</p><button type="button" class="b2btn" data-reset>Začať odznova</button>`;
+ if(tab=="program")h='<ol class="line">'+getAllMatches().map(m=>{const r=matchResults[m.key],tm=(m.time.match(/\d{1,2}:\d{2}/)||[])[0];return `<li class="${r?.completed?"done":""}"><time>${tm||"?"}</time><div><strong>${m.a} vs ${m.b}</strong><span>${m.no}, ${m.group}</span></div><b>${r?.completed?r.home_score+" : "+r.away_score:""}</b></li>`}).join("")+"</ol>";
+ if(tab=="tim"){team=team||allTeams[0].n;const ms=getAllMatches().filter(m=>m.a===team||m.b===team);let w=0,f=0,o=0;
+  const li=ms.map(m=>{const r=matchResults[m.key],home=m.a===team;let res=m.time;if(r?.completed){const x=home?r.home_score:r.away_score,y=home?r.away_score:r.home_score;f+=x;o+=y;w+=x>y;res=x+" : "+y}return `<li><time>${m.no}</time><div><strong>${home?m.b:m.a}</strong><span>súper</span></div><b>${res}</b></li>`}).join("");
+  h=`<select id="po-team">${allTeams.map(t=>`<option${t.n===team?" selected":""}>${t.n}</option>`).join("")}</select><div class="sum"><div><b>${w}</b>výhry</div><div><b>${f}</b>góly dali</div><div><b>${o}</b>góly dostali</div></div><ol class="line">${li}</ol>`}
+ const tabs=[["pavuk","Pavúk"],["tip","Môj tip"],["program","Program"],["tim","Cesta tímu"]];
+ q("br").innerHTML=`<div class="ptabs" role="tablist">${tabs.map(([k,n])=>`<button type="button" role="tab" aria-selected="${tab==k}" data-tab="${k}">${n}</button>`).join("")}<button type="button" data-full>⛶ Celá obrazovka</button></div>${h}`;
+}
+document.getElementById("playoff").addEventListener("click",e=>{
+ const b=e.target.closest("button");if(!b)return;
+ if(b.dataset.tab){tab=b.dataset.tab;team=""}
+ else if("full" in b.dataset){document.fullscreenElement?document.exitFullscreen():q("playoff").requestFullscreen?.();return}
+ else if("reset" in b.dataset)sim=[];
+ else if(b.dataset.team){const n=b.dataset.team,i=[...b.closest(".tree").querySelectorAll(".duel")].indexOf(b.closest(".duel"));
+  if(tab=="tip"){sim[i]=n;if(i<2&&sim[2]!==sim[0]&&sim[2]!==sim[1])sim[2]=null}else team=team===n?"":n}
+ try{localStorage.setItem("cft-sim",JSON.stringify(sim))}catch(_){}
+ bracket();
+});
+document.getElementById("playoff").addEventListener("change",e=>{if(e.target.id=="po-team"){team=e.target.value;bracket()}});
 function clock(){
  const d=Math.max(0,at(START[0])-Date.now())/1000|0;
  q("cd-main").innerHTML=d?[[d/86400|0,"dni"],[d/3600%24|0,"hodiny"],[d/60%60|0,"minúty"],[d%60,"sekundy"]].map(v=>`<div><b>${p(v[0])}</b>${v[1]}</div>`).join(""):"<div><b>Hráme!</b></div>";
@@ -814,6 +874,53 @@ q("adm").addEventListener("click",async e=>{
 const ua=updateAuth;updateAuth=function(){ua();q("adm-open").hidden=!isAdmin()};
 updateAuth();draw();load();
 setInterval(async()=>{if(q("adm").open)return;await loadCustomMatches();await loadTournamentData();load()},30000);
+})();
+</script>
+<style>
+/* nové farby: vianočná zelená, ľadovo-modrá, červená */
+:root{--bg:#07163A!important;--band:#0B1F4D!important;--surf:#122C66!important;--line:#2B4E9C!important;--orange:#6FE8FF!important;--muted:#B3C6EE!important;--tint:#1D4696!important}
+body{background:var(--bg)}
+nav{background:var(--bg)}
+footer{background:var(--bg)}
+.hero{background:radial-gradient(circle at 75% 30%,#B51E3A,transparent 55%),var(--bg)}
+#playoff{background:radial-gradient(circle at 50% 0,var(--tint),transparent 60%),var(--bg)}
+.duel,.ptabs button,#po-team{background:var(--surf)}
+.ptabs [aria-selected=true]{background:#6FF0E0}
+.pick-group.b h3,.pick-group.a h3{color:#6FF0E0}
+.unassigned,.card[data-l="A"],.card[data-l="B"]{background:linear-gradient(145deg,var(--surf),var(--surf))}
+#adm{background:var(--surf)}
+/* veľká tabuľka */
+#tables{grid-template-columns:1fr;gap:28px}
+#tables .card{padding:26px 18px;border-radius:20px;border-top:6px solid #FF3D6E;box-shadow:0 18px 50px #0007}
+#tables h3{font-size:44px}
+#tables table{border-collapse:separate;border-spacing:0 10px;font-size:22px}
+#tables th{font-size:16px;border:0}
+#tables td{padding:18px 10px;border:0;background:#ffffff12}
+#tables tr.up td{background:var(--tint)}
+#tables td:first-child{border-radius:14px 0 0 14px;font:800 30px "Barlow Condensed",sans-serif;color:#fff}
+#tables tr:nth-child(1) td:first-child::before{content:"🥇 "}
+#tables tr:nth-child(2) td:first-child::before{content:"🥈 "}
+#tables tr:nth-child(3) td:first-child::before{content:"🥉 "}
+#tables td:last-child{border-radius:0 14px 14px 0;font-size:40px;color:#6FF0E0}
+#tables tr.first td:nth-child(2){color:#fff}
+#tables .g{color:#7CFFB0}#tables .r{color:#FF9AA8}
+@media(max-width:760px){#tables .card{padding:18px 8px}#tables table{font-size:16px}#tables th,#tables td{padding:12px 3px}#tables td:first-child{font-size:18px}#tables td:last-child{font-size:28px}}
+#themes{display:flex;justify-content:flex-end;align-items:center;gap:8px;padding:8px 16px;background:var(--bg);font-size:15px;color:var(--muted)}
+#themes button{width:30px;height:30px;border-radius:50%;border:2px solid #ffffff66;cursor:pointer}
+#themes button[aria-pressed=true]{border:3px solid #fff;transform:scale(1.15)}
+</style>
+<script>
+(()=>{
+const T=[["Tmavomodrá","#07163A","#0B1F4D","#122C66","#2B4E9C","#1D4696"],["Vínová","#2A0712","#3B0C1B","#551428","#8C2E47","#7A1D36"],["Fialová","#170A35","#22104A","#321866","#5B3AA0","#4A2590"],["Čierna","#07090F","#10141D","#1A202E","#343D52","#2A344A"],["Zelená","#062A24","#0A3930","#0F4A3E","#24705F","#17675A"]];
+const V=["--bg","--band","--surf","--line","--tint"],bar=document.createElement("div");
+bar.id="themes";bar.append("Farba stránky:");
+function set(i){V.forEach((v,k)=>document.documentElement.style.setProperty(v,T[i][k+1],"important"));
+ bar.querySelectorAll("button").forEach((b,k)=>b.setAttribute("aria-pressed",k===i));
+ try{localStorage.setItem("cft-theme",i)}catch(_){}}
+T.forEach((t,i)=>{const b=document.createElement("button");b.type="button";b.title=t[0];b.setAttribute("aria-label",t[0]);b.style.background=t[4];b.onclick=()=>set(i);bar.append(b)});
+document.querySelector("nav").after(bar);
+let n=0;try{n=+localStorage.getItem("cft-theme")||0}catch(_){}
+set(T[n]?n:0);
 })();
 </script>
 </body>
