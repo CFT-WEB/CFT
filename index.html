@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1003,6 +1004,69 @@ q("more").onclick=()=>sheet.hidden=!sheet.hidden;
 document.addEventListener("click",e=>{if(!e.target.closest("#more"))sheet.hidden=true});
 const mark=()=>links.forEach(a=>{const r=document.querySelector(a.getAttribute("href")).getBoundingClientRect();a.classList.toggle("on",r.top<innerHeight/2&&r.bottom>innerHeight/2)});
 addEventListener("scroll",mark,{passive:true});mark()})();
+</script>
+<!-- Simulácia -->
+<style>
+#simdlg{width:min(94vw,520px);max-height:88vh;overflow:auto;padding:20px;border:1px solid #4DE3FF;border-radius:18px;background:#07142E;color:#fff}
+#simdlg::backdrop{background:rgba(0,0,0,.7)}
+#simdlg h3{margin:18px 0 8px}#simdlg select{width:100%;margin:4px 0;padding:10px;border-radius:10px;background:#0D2148;color:#fff;border:1px solid #2b4a7d;font:inherit}
+.simbtn{margin:8px 0;padding:12px 18px;border:0;border-radius:12px;background:#4DE3FF;color:#050D22;font:700 16px inherit;cursor:pointer}
+.simrow{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
+.simbar{height:9px;border-radius:9px;background:#4DE3FF;margin-top:4px}
+</style>
+<dialog id="simdlg" aria-label="Simulácia">
+ <button type="button" class="simbtn" id="sim-x">Zavrieť</button>
+ <h3>Simulácia zápasu</h3><select id="sim-a" aria-label="Prvý tím"></select><select id="sim-b" aria-label="Druhý tím"></select><div id="sim-duel"></div>
+ <h3>Simulácia celého turnaja</h3><button type="button" class="simbtn" id="sim-run">Odsimulovať turnaj</button><div id="sim-out"></div>
+ <p><small>Percentá sú odhad z tipov v Pick'eme a z odohraných zápasov. Bez tipov a výsledkov má každý rovnakú šancu.</small></p>
+</dialog>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),done=k=>{const r=matchResults[k];return r?.completed&&r.home_score!==r.away_score?r:null};
+const teams=()=>[...new Set(baseMatches.flatMap(m=>[m.a,m.b]))];
+function power(t){
+ let good=1,all=2;
+ getAllMatches().filter(m=>m.a===t||m.b===t).forEach(m=>{
+  allPicks.forEach(p=>{if(p.match_key===m.key&&(p.pick===m.a||p.pick===m.b)){all++;if(p.pick===t)good++}});
+  const r=done(m.key);if(r){all+=3;if((r.home_score>r.away_score?m.a:m.b)===t)good+=3}
+ });
+ return good/all;
+}
+const chance=(a,b,s)=>{const x=s[a]*(1-s[b]),y=s[b]*(1-s[a]);return x/(x+y)};
+const strengths=()=>Object.fromEntries(teams().map(t=>[t,power(t)]));
+const row=(n,p)=>`<div class="simrow"><span>${n}</span><b>${p.toFixed(1)} %</b></div><div class="simbar" style="width:${p}%"></div>`;
+function duel(){
+ const a=$("sim-a").value,b=$("sim-b").value;
+ if(a===b){$("sim-duel").textContent="Vyber dva rôzne tímy.";return}
+ const p=chance(a,b,strengths())*100;
+ $("sim-duel").innerHTML=row(a,p)+row(b,100-p);
+}
+function tournament(){
+ const s=strengths(),N=10000,win={},fin={};
+ teams().forEach(t=>win[t]=fin[t]=0);
+ const play=(a,b,key)=>{const r=key&&done(key),m=key&&getAllMatches().find(x=>x.key===key);
+  if(r&&m&&[a,b].includes(m.a)&&[a,b].includes(m.b))return r.home_score>r.away_score?m.a:m.b;
+  return Math.random()<chance(a,b,s)?a:b};
+ const table=(g,pts)=>teams().filter(t=>baseMatches.some(m=>m.group===g&&(m.a===t||m.b===t))).map(t=>[t,(pts[t]||0)+Math.random()/10]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
+ const po=(k,a,b)=>{const m=customMatches.find(x=>x.key===k);return play(m?.a||a,m?.b||b,k)};
+ for(let i=0;i<N;i++){
+  const pts={};
+  baseMatches.forEach(m=>{const w=play(m.a,m.b,m.key);pts[w]=(pts[w]||0)+2});
+  const A=table("Skupina A",pts),B=table("Skupina B",pts);
+  const f1=po("po_sf1",A[0],B[1]),f2=po("po_sf2",B[0],A[1]),c=po("po_fin",f1,f2);
+  fin[f1]++;fin[f2]++;win[c]++;
+ }
+ $("sim-out").innerHTML=teams().sort((a,b)=>win[b]-win[a]).map(t=>row(t,win[t]/N*100)+`<small>do finále ${(fin[t]/N*100).toFixed(1)} %</small>`).join("");
+}
+function open(){
+ const o=teams().map(t=>`<option>${t}</option>`).join("");
+ $("sim-a").innerHTML=o;$("sim-b").innerHTML=o;$("sim-b").selectedIndex=1;$("sim-out").innerHTML="";
+ duel();$("simdlg").showModal();
+}
+["#zapasy .lead","#playoff .lead"].forEach(q=>document.querySelector(q)?.insertAdjacentHTML("afterend",'<button type="button" class="simbtn" data-sim>🎲 Simulácia</button>'));
+document.addEventListener("click",e=>{if(e.target.closest("[data-sim]"))open()});
+$("sim-a").onchange=$("sim-b").onchange=duel;$("sim-run").onclick=tournament;$("sim-x").onclick=()=>$("simdlg").close();
+})();
 </script>
 </body>
 </html>
