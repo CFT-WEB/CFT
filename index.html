@@ -1007,25 +1007,27 @@ addEventListener("scroll",mark,{passive:true});mark()})();
 </script>
 <!-- Simulácia -->
 <style>
-#simdlg{width:min(94vw,520px);max-height:88vh;overflow:auto;padding:20px;border:1px solid #4DE3FF;border-radius:18px;background:#07142E;color:#fff}
-#simdlg::backdrop{background:rgba(0,0,0,.7)}
-#simdlg h3{margin:18px 0 8px}#simdlg select{width:100%;margin:4px 0;padding:10px;border-radius:10px;background:#0D2148;color:#fff;border:1px solid #2b4a7d;font:inherit}
-.simbtn{margin:8px 0;padding:12px 18px;border:0;border-radius:12px;background:#4DE3FF;color:#050D22;font:700 16px inherit;cursor:pointer}
-.simrow{display:flex;justify-content:space-between;gap:10px;margin-top:10px}
-.simbar{height:9px;border-radius:9px;background:#4DE3FF;margin-top:4px}
+#simulacia .sbtn{padding:14px 22px;border:0;border-radius:12px;background:#4DE3FF;color:#050D22;font:700 17px inherit;cursor:pointer;margin:0 8px 16px 0}
+.scols{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-bottom:14px}
+.sbox{padding:14px;border:1px solid var(--line);border-radius:16px;background:rgba(255,255,255,.04)}
+.sbox h3{margin:0 0 8px;font-size:22px}.sbox h4{margin:14px 0 4px}
+.sm{display:grid;grid-template-columns:1fr auto 1fr;gap:8px;padding:6px 0;border-bottom:1px solid var(--line);font-size:14px}.sm span:last-child{text-align:right}
+.sbox table{width:100%;font-size:14px;border-collapse:collapse}.sbox td,.sbox th{padding:5px 3px;text-align:center}.sbox td:first-child,.sbox th:first-child{text-align:left}
+.sbox tr.q{background:rgba(61,220,132,.18)}
+.st{display:flex;justify-content:space-between;gap:10px;padding:10px;margin-top:6px;border-radius:10px;border:1px solid var(--line)}
+.st.w{background:#3DDC84;color:#04210F;font-weight:700}
+.schamp{text-align:center;padding:22px;margin-bottom:14px;border:2px solid #FFD24D;border-radius:18px;font-size:30px;font-weight:700}
+.sbar{height:9px;border-radius:9px;background:#4DE3FF;margin-top:4px}.srow{display:flex;justify-content:space-between;margin-top:12px}
+#simulacia select{padding:10px;margin:4px 0;width:100%;border-radius:10px;background:#0D2148;color:#fff;font:inherit}
+#simulacia summary{cursor:pointer;font-weight:700;margin-top:18px}
 </style>
-<dialog id="simdlg" aria-label="Simulácia">
- <button type="button" class="simbtn" id="sim-x">Zavrieť</button>
- <h3>Simulácia zápasu</h3><select id="sim-a" aria-label="Prvý tím"></select><select id="sim-b" aria-label="Druhý tím"></select><div id="sim-duel"></div>
- <h3>Simulácia celého turnaja</h3><button type="button" class="simbtn" id="sim-run">Odsimulovať turnaj</button><div id="sim-out"></div>
- <p><small>Percentá sú odhad z tipov v Pick'eme a z odohraných zápasov. Bez tipov a výsledkov má každý rovnakú šancu.</small></p>
-</dialog>
 <script>
 (()=>{
 const $=id=>document.getElementById(id),done=k=>{const r=matchResults[k];return r?.completed&&r.home_score!==r.away_score?r:null};
 const teams=()=>[...new Set(baseMatches.flatMap(m=>[m.a,m.b]))];
 function power(t){
- let good=1,all=2;
+ const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.02,"Kata + Palcut":0.09,"Buco + Marko":0.12};
+ let all=6,good=all*(BASE[t]??0.5);
  getAllMatches().filter(m=>m.a===t||m.b===t).forEach(m=>{
   allPicks.forEach(p=>{if(p.match_key===m.key&&(p.pick===m.a||p.pick===m.b)){all++;if(p.pick===t)good++}});
   const r=done(m.key);if(r){all+=3;if((r.home_score>r.away_score?m.a:m.b)===t)good+=3}
@@ -1034,38 +1036,53 @@ function power(t){
 }
 const chance=(a,b,s)=>{const x=s[a]*(1-s[b]),y=s[b]*(1-s[a]);return x/(x+y)};
 const strengths=()=>Object.fromEntries(teams().map(t=>[t,power(t)]));
-const row=(n,p)=>`<div class="simrow"><span>${n}</span><b>${p.toFixed(1)} %</b></div><div class="simbar" style="width:${p}%"></div>`;
+const pct=(a,b,s)=>Math.round(chance(a,b,s)*100);
+const names=g=>teams().filter(t=>baseMatches.some(m=>m.group===g&&(m.a===t||m.b===t)));
+function game(a,b,key,s){
+ const m=key&&getAllMatches().find(x=>x.key===key),r=key&&done(key);
+ if(r&&m&&[a,b].includes(m.a)&&[a,b].includes(m.b)){const x=m.a===a?r.home_score:r.away_score,y=m.a===a?r.away_score:r.home_score;return{a,b,x,y,w:x>y?a:b,real:true}}
+ const aw=Math.random()<chance(a,b,s),l=Math.floor(Math.random()*4),h=l+1+Math.floor(Math.random()*3);
+ return{a,b,x:aw?h:l,y:aw?l:h,w:aw?a:b};
+}
+function run(s){
+ const gm=baseMatches.map(m=>({...game(m.a,m.b,m.key,s),g:m.group}));
+ const table=g=>names(g).map(t=>{const r={t,v:0,p:0,f:0,o:0,x:Math.random()};
+  gm.filter(m=>m.a===t||m.b===t).forEach(m=>{const h=m.a===t;r.f+=h?m.x:m.y;r.o+=h?m.y:m.x;m.w===t?r.v++:r.p++});return r})
+  .sort((a,b)=>b.v-a.v||(b.f-b.o)-(a.f-a.o)||b.f-a.f||a.x-b.x);
+ const A=table("Skupina A"),B=table("Skupina B");
+ const po=(k,a,b)=>{const m=customMatches.find(x=>x.key===k);return game(m?.a||a,m?.b||b,k,s)};
+ const s1=po("po_sf1",A[0].t,B[1].t),s2=po("po_sf2",B[0].t,A[1].t),f=po("po_fin",s1.w,s2.w);
+ return{gm,A,B,s1,s2,f};
+}
+const group=(n,r,T)=>`<div class="sbox"><h3>Skupina ${n}</h3>${r.gm.filter(m=>m.g==="Skupina "+n).map(m=>`<div class="sm"><span>${m.a}</span><b>${m.x} : ${m.y}</b><span>${m.b}</span></div>`).join("")}<h4>Tabuľka</h4><table><tr><th>Tím</th><th>V</th><th>P</th><th>Skóre</th><th>Body</th></tr>${T.map((t,i)=>`<tr class="${i<2?"q":""}"><td>${i+1}. ${t.t}</td><td>${t.v}</td><td>${t.p}</td><td>${t.f}:${t.o}</td><td>${t.v*2}</td></tr>`).join("")}</table></div>`;
+const duelBox=(title,g,s)=>{const q=pct(g.a,g.b,s);return `<div class="sbox"><h3>${title}</h3>${[[g.a,g.x,q],[g.b,g.y,100-q]].map(([t,sc,c])=>`<div class="st${g.w===t?" w":""}"><span>${t} <small>${g.real?"skutočný výsledok":"šanca "+c+" %"}</small></span><b>${sc}</b></div>`).join("")}</div>`};
+let timers=[];
+function show(){
+ const s=strengths(),r=run(s);
+ const parts=[`<div class="scols">${group("A",r,r.A)}${group("B",r,r.B)}</div>`,
+  `<div class="scols">${duelBox("Semifinále 1",r.s1,s)}${duelBox("Semifinále 2",r.s2,s)}</div>`,
+  duelBox("Finále",r.f,s),
+  `<div class="schamp" style="margin-top:14px">🏆 Víťaz simulácie: ${r.f.w}</div>`];
+ timers.forEach(clearTimeout);$("sim-out").innerHTML="";
+ const wait=matchMedia("(prefers-reduced-motion:reduce)").matches?0:900;
+ timers=parts.map((h,i)=>setTimeout(()=>$("sim-out").insertAdjacentHTML("beforeend",h),i*wait));
+ odds(s);
+}
+function odds(s){
+ const N=10000,win={};teams().forEach(t=>win[t]=0);
+ for(let i=0;i<N;i++)win[run(s).f.w]++;
+ $("sim-odds").innerHTML='<div class="sbox"><h3>Šanca na titul</h3><small>Z 10 000 simulácií, nie len z tej jednej hore.</small>'+teams().sort((a,b)=>win[b]-win[a]).map(t=>{const q=(win[t]/N*100).toFixed(1);return `<div class="srow"><span>${t}</span><b>${q} %</b></div><div class="sbar" style="width:${q}%"></div>`}).join("")+'</div>';
+}
 function duel(){
  const a=$("sim-a").value,b=$("sim-b").value;
  if(a===b){$("sim-duel").textContent="Vyber dva rôzne tímy.";return}
- const p=chance(a,b,strengths())*100;
- $("sim-duel").innerHTML=row(a,p)+row(b,100-p);
+ const q=pct(a,b,strengths());$("sim-duel").textContent=`${a} ${q} % : ${100-q} % ${b}`;
 }
-function tournament(){
- const s=strengths(),N=10000,win={},fin={};
- teams().forEach(t=>win[t]=fin[t]=0);
- const play=(a,b,key)=>{const r=key&&done(key),m=key&&getAllMatches().find(x=>x.key===key);
-  if(r&&m&&[a,b].includes(m.a)&&[a,b].includes(m.b))return r.home_score>r.away_score?m.a:m.b;
-  return Math.random()<chance(a,b,s)?a:b};
- const table=(g,pts)=>teams().filter(t=>baseMatches.some(m=>m.group===g&&(m.a===t||m.b===t))).map(t=>[t,(pts[t]||0)+Math.random()/10]).sort((x,y)=>y[1]-x[1]).map(x=>x[0]);
- const po=(k,a,b)=>{const m=customMatches.find(x=>x.key===k);return play(m?.a||a,m?.b||b,k)};
- for(let i=0;i<N;i++){
-  const pts={};
-  baseMatches.forEach(m=>{const w=play(m.a,m.b,m.key);pts[w]=(pts[w]||0)+2});
-  const A=table("Skupina A",pts),B=table("Skupina B",pts);
-  const f1=po("po_sf1",A[0],B[1]),f2=po("po_sf2",B[0],A[1]),c=po("po_fin",f1,f2);
-  fin[f1]++;fin[f2]++;win[c]++;
- }
- $("sim-out").innerHTML=teams().sort((a,b)=>win[b]-win[a]).map(t=>row(t,win[t]/N*100)+`<small>do finále ${(fin[t]/N*100).toFixed(1)} %</small>`).join("");
-}
-function open(){
- const o=teams().map(t=>`<option>${t}</option>`).join("");
- $("sim-a").innerHTML=o;$("sim-b").innerHTML=o;$("sim-b").selectedIndex=1;$("sim-out").innerHTML="";
- duel();$("simdlg").showModal();
-}
-["#zapasy .lead","#playoff .lead"].forEach(q=>document.querySelector(q)?.insertAdjacentHTML("afterend",'<button type="button" class="simbtn" data-sim>🎲 Simulácia</button>'));
-document.addEventListener("click",e=>{if(e.target.closest("[data-sim]"))open()});
-$("sim-a").onchange=$("sim-b").onchange=duel;$("sim-run").onclick=tournament;$("sim-x").onclick=()=>$("simdlg").close();
+document.querySelector("#playoff").insertAdjacentHTML("afterend",'<section id="simulacia"><div class="wrap"><h2>Simulácia</h2><p class="lead">Odsimuluj celý turnaj od skupín až po víťaza.</p><button type="button" class="sbtn" id="sim-run">🎲 Odsimulovať turnaj</button><div id="sim-out" aria-live="polite"></div><div id="sim-odds"></div><details id="sim-cmp"><summary>Porovnať dva tímy</summary><select id="sim-a" aria-label="Prvý tím"></select><select id="sim-b" aria-label="Druhý tím"></select><p id="sim-duel"></p></details><p><small>Odhad podľa favoritov organizátora, tipov v Pick\'eme a zadaných výsledkov.</small></p></div></section>');
+document.querySelector('nav a[href="#playoff"]')?.insertAdjacentHTML("afterend",'<a href="#simulacia">Simulácia</a>');
+$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#simulacia">🎲 Simulácia</a>');
+const o=teams().map(t=>`<option>${t}</option>`).join("");$("sim-a").innerHTML=o;$("sim-b").innerHTML=o;$("sim-b").selectedIndex=1;
+$("sim-run").onclick=show;$("sim-a").onchange=$("sim-b").onchange=duel;$("sim-cmp").ontoggle=duel;
 })();
 </script>
 </body>
