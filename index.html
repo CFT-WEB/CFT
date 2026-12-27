@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -670,6 +669,62 @@ svg.addEventListener("pointermove",e=>{if(!drag)return;a+=(e.clientX-drag[0])*.0
 const end=()=>{drag=null};svg.addEventListener("pointerup",end);svg.addEventListener("pointercancel",end);
 function tick(){if(!drag)a+=.008;draw();requestAnimationFrame(tick)}
 rm?draw():tick()})();
+</script>
+<!-- CFT: odpočty + play-off. Vlož celé tesne pred </body> (za posledný </script>). -->
+<style>
+.cd{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
+.cd div{min-width:78px;padding:10px 8px;text-align:center;border-radius:12px;background:rgba(5,15,45,.55);border:1px solid var(--line)}
+.cd b{display:block;font:800 46px/1 "Barlow Condensed",sans-serif;color:var(--orange)}
+.cd span{font-size:14px;color:var(--muted)}
+#cd-main{justify-content:flex-start;margin-top:22px}
+.mcd{margin:6px 0 0;text-align:center;font:800 28px "Barlow Condensed",sans-serif;color:var(--green);font-variant-numeric:tabular-nums}
+#playoff{background:radial-gradient(ellipse at 50% 100%,#2358C9,transparent 65%),#071847}
+.br{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center}
+.br .sf{display:grid;gap:28px}
+.po{padding:20px;border-radius:16px;background:var(--surf);border:2px solid var(--red);text-align:center;box-shadow:0 0 28px rgba(255,90,90,.3)}
+.po h3{font-size:30px}
+.po .t{font:800 60px/1 "Barlow Condensed",sans-serif;margin:8px 0}
+.po .who{font-weight:600;margin:8px 0}
+.po.fin{border:3px solid #FFC93C;box-shadow:0 0 50px rgba(255,201,60,.5);background:linear-gradient(160deg,#5A4410,#13357F)}
+.po.fin h3,.po.fin .t{color:#FFC93C}
+.join{align-self:stretch;margin:22% 0;border:3px solid var(--green);border-left:0;border-radius:0 14px 14px 0;width:50%}
+@media(max-width:760px){.br{grid-template-columns:1fr;gap:28px}.join{display:none}}
+</style>
+<script>
+(()=>{
+const at=h=>new Date("2026-12-31T"+h+":00+01:00").getTime();
+const LEN=28*60000, p=n=>String(n).padStart(2,"0");
+const parts=ms=>{const s=Math.floor(ms/1000);return[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
+const short=t=>{const d=t-Date.now();if(d>0){const[a,b,c,e]=parts(d);return"Začína o "+a+" d "+p(b)+":"+p(c)+":"+p(e)}return d>-LEN?"Práve sa hrá":"Odohrané"};
+const boxes=t=>{const d=t-Date.now();if(d<=0)return"<div><b>Turnaj sa začal!</b></div>";return parts(d).map((v,i)=>`<div><b>${p(v)}</b><span>${["dni","hodiny","minúty","sekundy"][i]}</span></div>`).join("")};
+
+document.querySelector(".hero .cta").insertAdjacentHTML("beforebegin",'<div class="cd" id="cd-main" aria-label="Odpočet do začiatku turnaja"></div>');
+
+const po=(cls,name,time,id,who)=>`<div class="po ${cls}"><h3>${name}</h3><div class="t">${time}</div><p class="who" id="${id}">${who}</p><p class="mcd" data-t="${at(time)}"></p></div>`;
+document.getElementById("tabulka").insertAdjacentHTML("afterend",`<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div class="br"><div class="sf">${po("","Semifinále 1","16:48","sf1","1. zo skupiny A vs 2. zo skupiny B")}${po("","Semifinále 2","17:21","sf2","1. zo skupiny B vs 2. zo skupiny A")}</div><div class="join"></div>${po("fin","Finále","17:54","fin","Víťaz SF1 vs víťaz SF2")}</div></div></section>`);
+document.querySelector('nav a[href="#tabulka"]').insertAdjacentHTML("afterend",'<a href="#playoff">Play-off</a>');
+
+function cards(){
+ const all=getAllMatches();
+ document.querySelectorAll("#matches .match-card").forEach((c,i)=>{
+  const h=(all[i]?.time||"").match(/\b([01]?\d|2[0-3]):[0-5]\d/);
+  if(h&&!c.querySelector(".mcd"))c.insertAdjacentHTML("beforeend",`<p class="mcd" data-t="${at(h[0].padStart(5,"0"))}"></p>`);
+ });
+ tick();
+}
+function names(){
+ const g=[...document.querySelectorAll("#tables .card")].map(c=>{const r=[...c.querySelectorAll("tbody tr")];return r.length&&r.every(x=>x.cells[2].textContent==="2")?r.map(x=>x.cells[1].textContent):null});
+ if(g[0]&&g[1]){document.getElementById("sf1").textContent=g[0][0]+" vs "+g[1][1];document.getElementById("sf2").textContent=g[1][0]+" vs "+g[0][1]}
+}
+function tick(){
+ document.getElementById("cd-main").innerHTML=boxes(at("13:30"));
+ document.querySelectorAll(".mcd").forEach(e=>e.textContent=short(+e.dataset.t));
+}
+["13:30","14:03","14:36","15:09","15:42","16:15"].forEach((t,i)=>baseMatches[i].time="31. 12. o "+t);
+new MutationObserver(cards).observe(document.getElementById("matches"),{childList:true});
+new MutationObserver(names).observe(document.getElementById("tables"),{childList:true});
+drawMatches();cards();names();setInterval(tick,1000);
+})();
 </script>
 </body>
 </html>
