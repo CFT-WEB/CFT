@@ -248,7 +248,7 @@ const groups={
  "Skupina B":[
   {n:"Kata + Palcut",v:0,pp:0,p:0,gf:0,ga:0},
   {n:"Buco + Marko",v:0,pp:0,p:0,gf:0,ga:0},
-  {n:"Lukas + Dano",v:0,pp:0,p:0,gf:0,ga:0}
+  {n:"Lukaš + Dano",v:0,pp:0,p:0,gf:0,ga:0}
  ]
 };
 const baseMatches=[
@@ -256,8 +256,8 @@ const baseMatches=[
  {key:"m1",time:"Čas zatiaľ nie je dostupný",no:"2. zápas",a:"Ivan + Tomo",b:"Roman + Richard",group:"Skupina A",tipOpen:true,custom:false},
  {key:"m2",time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Roman + Richard",b:"Šimon + Elias",group:"Skupina A",tipOpen:true,custom:false},
  {key:"m3",time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Kata + Palcut",b:"Buco + Marko",group:"Skupina B",tipOpen:true,custom:false},
- {key:"m4",time:"Čas zatiaľ nie je dostupný",no:"5. zápas",a:"Buco + Marko",b:"Lukas + Dano",group:"Skupina B",tipOpen:true,custom:false},
- {key:"m5",time:"Čas zatiaľ nie je dostupný",no:"6. zápas",a:"Lukas + Dano",b:"Kata + Palcut",group:"Skupina B",tipOpen:true,custom:false}
+ {key:"m4",time:"Čas zatiaľ nie je dostupný",no:"5. zápas",a:"Buco + Marko",b:"Lukaš + Dano",group:"Skupina B",tipOpen:true,custom:false},
+ {key:"m5",time:"Čas zatiaľ nie je dostupný",no:"6. zápas",a:"Lukaš + Dano",b:"Kata + Palcut",group:"Skupina B",tipOpen:true,custom:false}
 ];
 let customMatches=[];
 const PO_TIMES={po_sf1:"14:18",po_sf2:"14:51",po_fin:"15:24"};
@@ -269,7 +269,7 @@ const players=[
  {n:"Roman",t:"Tím 3 · Skupina A",g:0,a:0,m:0},{n:"Richard",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
  {n:"Kata",t:"Tím 1 · Skupina B",g:0,a:0,m:0},{n:"Palcut",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
  {n:"Buco",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Marko",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
- {n:"Lukas",t:"Tím 3 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 3 · Skupina B",g:0,a:0,m:0}
+ {n:"Lukaš",t:"Tím 3 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 3 · Skupina B",g:0,a:0,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
@@ -1024,7 +1024,7 @@ addEventListener("scroll",mark,{passive:true});mark()})();
 const $=id=>document.getElementById(id),done=k=>{const r=matchResults[k];return r?.completed&&r.home_score!==r.away_score?r:null};
 const teams=()=>[...new Set(baseMatches.flatMap(m=>[m.a,m.b]))];
 function power(t){
- const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.1};
+ const BASE={"Roman + Richard":0.75,"Lukaš + Dano":0.75,"Ivan + Tomo":0.1};
  let all=6,good=all*(BASE[t]??0.5);
  getAllMatches().filter(m=>m.a===t||m.b===t).forEach(m=>{
   allPicks.forEach(p=>{if(p.match_key===m.key&&(p.pick===m.a||p.pick===m.b)){all++;if(p.pick===t)good++}});
@@ -1129,7 +1129,7 @@ h1{background:linear-gradient(#fff 45%,#8FD8FF);-webkit-background-clip:text;bac
 </style>
 <script>
 (()=>{
-const C={"Šimon + Elias":"#FF4D6D","Ivan + Tomo":"#FFB52E","Roman + Richard":"#3DDC84","Kata + Palcut":"#B77BFF","Buco + Marko":"#36C5FF","Lukas + Dano":"#FF7A2F"};
+const C={"Šimon + Elias":"#FF4D6D","Ivan + Tomo":"#FFB52E","Roman + Richard":"#3DDC84","Kata + Palcut":"#B77BFF","Buco + Marko":"#36C5FF","Lukaš + Dano":"#FF7A2F"};
 const paint=(e,n)=>{if(C[n])e.style.setProperty("--c",C[n])};
 const all=s=>document.querySelectorAll(s);
 const tick=document.createElement("div");tick.id="tick";tick.setAttribute("aria-label","Zápasy a výsledky");
@@ -1302,7 +1302,18 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
 const $=id=>document.getElementById(id),K=[1,2,3,4,5];
 $("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tabuľka tipérov</h3><ol class="lb" id="tb"></ol></div><div class="card" style="grid-column:1/-1"><h3>Koho tipujú na top strelca (%)</h3><p class="note" id="t5-pct-note" style="margin:0 0 12px"></p><ul class="t5-pct" id="t5-pct"></ul></div></div></div></section>');
 const f=$("tf");
-K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>dirty=true;l.append(i+".",s);f.append(l)});
+function syncOptions(){
+ const chosen=new Set(K.map(j=>$("t5-"+j)?.value).filter(Boolean));
+ K.forEach(j=>{
+  const sel=$("t5-"+j);if(!sel)return;
+  const cur=sel.value;
+  [...sel.options].forEach(opt=>{
+   if(!opt.value)return;
+   opt.disabled=chosen.has(opt.value)&&opt.value!==cur;
+  });
+ });
+}
+K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>{dirty=true;syncOptions()};l.append(i+".",s);f.append(l)});
 f.insertAdjacentHTML("beforeend",'<button class="b1btn" id="t5-ok">Uložiť tip</button><p class="note" id="t5-msg" role="status"></p>');
 let dirty=false,owner=null;
 const locked=()=>Date.now()>=new Date("2026-12-31T10:30:00+01:00")||globalLocked;
@@ -1310,9 +1321,7 @@ const msg=t=>$("t5-msg").textContent=t;
 function draw(){
  if(owner!==userId){owner=userId;dirty=false;msg("");K.forEach(i=>$("t5-"+i).value="")}
  K.forEach(i=>{const s=$("t5-"+i),mine=allPicks.find(x=>x.user_id===userId&&x.match_key==="top"+i);if(!dirty&&userId&&mine)s.value=mine.pick;s.disabled=!userId||locked()});
+ syncOptions();
  $("t5-ok").disabled=!userId||locked();
  if(!userId)msg("Na tipovanie sa musíš prihlásiť.");else if(locked())msg("Tipovanie je uzamknuté.");
- const top=players.filter(p=>p.g>0).sort((a,b)=>b.g-a.g||b.a-a.a).slice(0,5).map(p=>p.n);
- const rows=Object.entries(profileNames).map(([id,n])=>{const t=allPicks.filter(x=>x.user_id===id&&x.match_key.startsWith("top"));
-  return{n,c:t.length,b:t.reduce((s,x)=>s+(top[+x.match_key.slice(3)-1]===x.pick?2:top.includes(x.pick)?1:0),0)}}).filter(r=>r.c).sort((a,b)=>b.b-a.b||a.n.localeCompare(b.n));
- $("tb").replaceC
+ const top=players.filter(p=>p.g>0).sort((a,b)=>b.g-a.g||b.a-a.a).slice(0,5).map(p=>
