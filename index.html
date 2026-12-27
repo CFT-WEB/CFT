@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1025,7 +1026,7 @@ addEventListener("scroll",mark,{passive:true});mark()})();
 const $=id=>document.getElementById(id),done=k=>{const r=matchResults[k];return r?.completed&&r.home_score!==r.away_score?r:null};
 const teams=()=>[...new Set(baseMatches.flatMap(m=>[m.a,m.b]))];
 function power(t){
- const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.04,"Kata + Palcut":0.12,"Buco + Marko":0.12};
+ const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.1};
  let all=6,good=all*(BASE[t]??0.5);
  getAllMatches().filter(m=>m.a===t||m.b===t).forEach(m=>{
   allPicks.forEach(p=>{if(p.match_key===m.key&&(p.pick===m.a||p.pick===m.b)){all++;if(p.pick===t)good++}});
@@ -1068,30 +1069,9 @@ function show(){
  odds(s);
 }
 function odds(s){
- const N=10000,win={};
- teams().forEach(t=>win[t]=0);
+ const N=10000,win={};teams().forEach(t=>win[t]=0);
  for(let i=0;i<N;i++)win[run(s).f.w]++;
- const target={
-  "Roman + Richard":30,
-  "Lukas + Dano":33,
-  "Buco + Marko":14,
-  "Kata + Palcut":12,
-  "Ivan + Tomo":6,
-  "Šimon + Elias":5
- };
- const totalSim=Object.values(win).reduce((a,b)=>a+b,0)||1;
- const totalPicks=allPicks.length||1;
- const raw=teams().map(t=>{
-  const simPct=win[t]/totalSim*100;
-  const pickPct=(allPicks.filter(p=>p.pick===t).length/totalPicks)*100;
-  const wPick=allPicks.length?Math.min(0.65,0.2+allPicks.length*0.02):0;
-  const wSim=0.25;
-  const base=(target[t]??5)*(1-wPick-wSim)+pickPct*wPick+simPct*wSim;
-  return [t,base];
- });
- const sumRaw=raw.reduce((a,b)=>a+b[1],0)||1;
- const list=raw.map(([t,v])=>[t,v/sumRaw*100]).sort((a,b)=>b[1]-a[1]);
- $("sim-odds").innerHTML='<div class="sbox"><h3>Šanca na titul</h3><small>Z 10 000 simulácií (silnejší vplyv Pick\'emu).</small>'+list.map(([t,v])=>{const q=v.toFixed(1);return `<div class="srow"><span>${t}</span><b>${q} %</b></div><div class="sbar" style="width:${q}%"></div>`}).join("")+'</div>';
+ $("sim-odds").innerHTML='<div class="sbox"><h3>Šanca na titul</h3><small>Z 10 000 simulácií, nie len z tej jednej hore.</small>'+teams().sort((a,b)=>win[b]-win[a]).map(t=>{const q=(win[t]/N*100).toFixed(1);return `<div class="srow"><span>${t}</span><b>${q} %</b></div><div class="sbar" style="width:${q}%"></div>`}).join("")+'</div>';
 }
 function duel(){
  const a=$("sim-a").value,b=$("sim-b").value;
@@ -1105,6 +1085,87 @@ const o=teams().map(t=>`<option>${t}</option>`).join("");$("sim-a").innerHTML=o;
 $("sim-run").onclick=show;$("sim-a").onchange=$("sim-b").onchange=duel;$("sim-cmp").ontoggle=duel;
 })();
 </script>
+<!-- CFT vizuál: vlož CELÝ tento súbor tesne pred </body> (za všetok doterajší kód) -->
+<link href="https://fonts.googleapis.com/css2?family=Big+Shoulders+Display:wght@800;900&family=Doto:wght@900&display=swap" rel="stylesheet">
+<style>
+h1,h2,.card h3,nav b{font-family:"Big Shoulders Display","Barlow Condensed",sans-serif;font-weight:900}
+h2{letter-spacing:.01em}
+h2::after{width:150px;height:8px;border-radius:8px;background:linear-gradient(90deg,#fff 0 55%,#FF3D6E 55% 80%,#6FE8FF 80%)}
+nav{background:color-mix(in srgb,var(--bg) 75%,transparent);backdrop-filter:blur(16px);border-bottom:1px solid var(--line)}
+
+/* aréna pod reflektormi */
+.hero{isolation:isolate;border-bottom:10px solid #fff;box-shadow:0 5px 0 #FF3D6E;background:radial-gradient(ellipse at 50% 115%,var(--tint),transparent 65%),var(--bg)}
+.hero::before,.hero::after{content:"";position:absolute;top:-12%;width:55%;height:130%;pointer-events:none;background:linear-gradient(#cfefff40,transparent 80%);clip-path:polygon(42% 0,58% 0,100% 100%,0 100%);filter:blur(14px);transform-origin:50% 0;animation:beam 9s ease-in-out infinite alternate}
+.hero::before{left:-8%}.hero::after{right:-8%;animation-delay:-9s}
+@keyframes beam{from{transform:rotate(-16deg)}to{transform:rotate(16deg)}}
+.hero .wrap{z-index:1}
+h1{background:linear-gradient(#fff 45%,#8FD8FF);-webkit-background-clip:text;background-clip:text;color:transparent;text-shadow:none;filter:drop-shadow(0 6px 0 #0007)}
+.ball{filter:drop-shadow(0 0 45px #7fd4ffaa)}
+
+/* svetelná tabuľa */
+.cd{display:inline-grid;grid-template-columns:repeat(4,auto);gap:4px;padding:8px;background:#02050c;border:2px solid #48597d;border-radius:14px;box-shadow:0 14px 34px #0009}
+.cd div{background:none;border:0;color:#B3C6EE}
+.cd b{font-family:Doto,monospace;font-size:46px;color:#FFB52E;text-shadow:0 0 14px #FF9500aa}
+
+/* bežiaci pás */
+#tick{overflow:hidden;background:#02050c;border-bottom:1px solid var(--line);white-space:nowrap;padding:10px 0}
+#tick div{display:inline-flex;animation:run 40s linear infinite}
+#tick:hover div{animation-play-state:paused}
+#tick span{padding:0 28px;font:800 20px "Big Shoulders Display",sans-serif;border-right:1px solid #ffffff33}
+#tick b{color:#FFB52E;margin:0 8px}
+@keyframes run{to{transform:translateX(-50%)}}
+
+/* farby tímov */
+#matches .match-card{border-radius:22px;background:radial-gradient(circle at 50% 50%,#ffffff14 0 46px,transparent 47px),var(--surf)}
+#matches .match-card h3{padding:8px 10px;border-radius:10px;background:linear-gradient(90deg,transparent,color-mix(in srgb,var(--c,#888) 55%,transparent),transparent);border-bottom:3px solid var(--c,transparent)}
+.match-vs{font:900 30px "Big Shoulders Display",sans-serif;color:#fff}
+.opt[style]{border-color:var(--c);box-shadow:inset 0 -5px 0 var(--c)}
+.opt.on{box-shadow:0 0 22px var(--c)}
+#tables td:nth-child(2)::before,.tm[data-team] span::before{content:"";display:inline-block;width:12px;height:12px;border-radius:50%;margin-right:8px;background:var(--c,#888);box-shadow:0 0 10px var(--c,#888)}
+.teams li[style]{border-color:var(--c);box-shadow:inset 5px 0 0 var(--c)}
+.odds i{background:var(--c2,#ff9b45)}.odds u{background:var(--c1,#4DE3FF)}
+
+.puck{position:fixed;width:10px;height:10px;border-radius:50%;background:#fff;pointer-events:none;z-index:20}
+@media(max-width:760px){.cd{display:grid}.cd b{font-size:32px}}
+@media(prefers-reduced-motion:reduce){.hero::before,.hero::after,#tick div{animation:none}#tick{overflow-x:auto}}
+</style>
+<script>
+(()=>{
+const C={"Šimon + Elias":"#FF4D6D","Ivan + Tomo":"#FFB52E","Roman + Richard":"#3DDC84","Kata + Palcut":"#B77BFF","Buco + Marko":"#36C5FF","Lukas + Dano":"#FF7A2F"};
+const paint=(e,n)=>{if(C[n])e.style.setProperty("--c",C[n])};
+const all=s=>document.querySelectorAll(s);
+const tick=document.createElement("div");tick.id="tick";tick.setAttribute("aria-label","Zápasy a výsledky");
+document.querySelector(".hero").after(tick);
+let last="";
+function ticker(){
+ const items=getAllMatches().map(m=>{const r=matchResults[m.key];
+  return[m.a,r?.completed?r.home_score+" : "+r.away_score:(m.time.match(/\d{1,2}:\d{2}/)||["vs"])[0],m.b]});
+ const key=JSON.stringify(items);if(key===last)return;last=key;
+ const row=document.createElement("div");
+ [...items,...items].forEach(([a,s,b])=>{const e=document.createElement("span"),m=document.createElement("b");m.textContent=s;e.append(a,m,b);row.append(e)});
+ tick.replaceChildren(row);
+}
+function colors(){
+ all("#matches .match-card").forEach(k=>k.querySelectorAll("h3").forEach(h=>paint(h,h.textContent)));
+ all(".opt").forEach(b=>paint(b,b.dataset.n));
+ all("#tables td:nth-child(2)").forEach(t=>paint(t,t.textContent));
+ all(".tm[data-team]").forEach(t=>paint(t,t.dataset.team));
+ all("#teams li").forEach(l=>paint(l,l.lastElementChild.textContent));
+ all(".odds").forEach(o=>o.querySelectorAll("span").forEach((s,i)=>{
+  const n=Object.keys(C).find(t=>s.textContent.includes(t));if(n)o.style.setProperty("--c"+(i+1),C[n])}));
+}
+const run=()=>{colors();ticker()};
+const mo=new MutationObserver(run);
+["matches","picks","tables","br"].forEach(id=>{const e=document.getElementById(id);if(e)mo.observe(e,{childList:true,subtree:true})});
+run();
+/* loptičky po tipe */
+document.addEventListener("click",e=>{
+ const b=e.target.closest(".opt,.tm[data-team]");
+ if(!b||matchMedia("(prefers-reduced-motion:reduce)").matches||!e.clientX)return;
+ for(let i=0;i<14;i++){const p=document.createElement("i"),a=i/14*6.28;p.className="puck";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.append(p);
+  p.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*80}px,${Math.sin(a)*80+30}px) scale(.3)`,opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>p.remove()}
+},true);
+})();
+</script>
 </body>
 </html>
-```[cite: 7]
