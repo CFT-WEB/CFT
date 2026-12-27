@@ -646,7 +646,7 @@ $("aform").addEventListener("submit",async e=>{
 async function drawBoard(){
  const box=$("ptable");box.replaceChildren();
  const byUser={};
- allPicks.forEach(x=>{if(!byUser[x.user_id])byUser[x.user_id]=[];byUser[x.user_id].push(x)});
+ allPicks.filter(x=>!x.match_key.startsWith("top")).forEach(x=>{if(!byUser[x.user_id])byUser[x.user_id]=[];byUser[x.user_id].push(x)});
  const matchMap=Object.fromEntries(getAllMatches().map(m=>[m.key,m]));
  const rows=Object.entries(profileNames).map(([id,n])=>{
   const p=byUser[id]||[];
@@ -1284,6 +1284,47 @@ function rating(){
 rating();setInterval(rating,3000);
 document.querySelector('nav a[href="#sutaze"]')?.insertAdjacentHTML("afterend",'<a href="#rating">Rating</a>');
 $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
+})();
+</script>
+<!-- CFT top 5 strelcov -->
+<style>
+.t5{display:grid;gap:10px;max-width:460px}
+.t5 label{display:grid;grid-template-columns:44px 1fr;align-items:center;font:900 30px "Big Shoulders Display",sans-serif}
+.t5 select{padding:12px;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:#fff;font:600 17px Barlow,sans-serif}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),K=[1,2,3,4,5];
+$("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tabuľka tipérov</h3><ol class="lb" id="tb"></ol></div></div></div></section>');
+const f=$("tf");
+K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>dirty=true;l.append(i+".",s);f.append(l)});
+f.insertAdjacentHTML("beforeend",'<button class="b1btn" id="t5-ok">Uložiť tip</button><p class="note" id="t5-msg" role="status"></p>');
+let dirty=false,owner=null;
+const locked=()=>Date.now()>=new Date("2026-12-31T10:30:00+01:00")||globalLocked;
+const msg=t=>$("t5-msg").textContent=t;
+function draw(){
+ if(owner!==userId){owner=userId;dirty=false;msg("");K.forEach(i=>$("t5-"+i).value="")}
+ K.forEach(i=>{const s=$("t5-"+i),mine=allPicks.find(x=>x.user_id===userId&&x.match_key==="top"+i);if(!dirty&&userId&&mine)s.value=mine.pick;s.disabled=!userId||locked()});
+ $("t5-ok").disabled=!userId||locked();
+ if(!userId)msg("Na tipovanie sa musíš prihlásiť.");else if(locked())msg("Tipovanie je uzamknuté.");
+ const top=players.filter(p=>p.g>0).sort((a,b)=>b.g-a.g||b.a-a.a).slice(0,5).map(p=>p.n);
+ const rows=Object.entries(profileNames).map(([id,n])=>{const t=allPicks.filter(x=>x.user_id===id&&x.match_key.startsWith("top"));
+  return{n,c:t.length,b:t.reduce((s,x)=>s+(top[+x.match_key.slice(3)-1]===x.pick?2:top.includes(x.pick)?1:0),0)}}).filter(r=>r.c).sort((a,b)=>b.b-a.b||a.n.localeCompare(b.n));
+ $("tb").replaceChildren(...rows.map((r,i)=>{const li=document.createElement("li");[i+1+".",r.n,r.b+" b"].forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;if(k==2)s.className="v";li.append(s)});return li}));
+ if(!rows.length)$("tb").textContent="Zatiaľ nikto netipoval.";
+}
+f.onsubmit=async e=>{
+ e.preventDefault();if(!userId||locked())return;
+ const v=K.map(i=>$("t5-"+i).value);
+ if(v.includes("")||new Set(v).size<5)return msg("Vyber 5 rôznych hráčov.");
+ const rows=v.map((pick,i)=>({user_id:userId,match_key:"top"+(i+1),pick,updated_at:new Date().toISOString()}));
+ const {error}=await sb.from("pickem_picks").upsert(rows,{onConflict:"user_id,match_key"});
+ if(error)return msg("Neuložilo sa: "+error.message);
+ await loadTipsFromServer();dirty=false;draw();msg("Tip je uložený ✔");
+};
+draw();setInterval(draw,3000);
+document.querySelector('nav a[href="#pickem2"]')?.insertAdjacentHTML("afterend",'<a href="#strelci">Top 5</a>');
+$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#strelci">🥅 Top 5 strelcov</a>');
 })();
 </script>
 </body>
