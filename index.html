@@ -170,7 +170,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="Florbalová loptička, otočíš ju ťahaním"></svg>
 </div></header>
 
-<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú tri dvojčlenné tímy.</p><div class="grid" id="teams"></div><div class="card unassigned" style="margin-top:18px"><h3>Bez skupiny</h3><ul class="teams"><li><span class="mono">A</span>Adam</li><li><span class="mono">M</span>Matyas</li></ul></div></div></section>
+<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">V každej skupine sú tri dvojčlenné tímy.</p><div class="grid" id="teams"></div></div></section>
 
 <section id="hraci"><div class="wrap"><h2>Hráči</h2><p class="lead">Prehľad hráčov turnaja a brankárskej úspešnosti.</p><h3 style="font-size:38px;margin:0 0 18px;color:var(--orange)">Brankári</h3><div class="grid">
 <div class="card" style="border-top:5px solid #35D6C5"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">David</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
@@ -270,8 +270,7 @@ const players=[
  {n:"Roman",t:"Tím 3 · Skupina A",g:0,a:0,m:0},{n:"Richard",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
  {n:"Kata",t:"Tím 1 · Skupina B",g:0,a:0,m:0},{n:"Palcut",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
  {n:"Buco",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Marko",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
- {n:"Lukas",t:"Tím 3 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 3 · Skupina B",g:0,a:0,m:0},
- {n:"Adam",t:"Bez tímu",g:0,a:0,m:0},{n:"Matyas",t:"Bez tímu",g:0,a:0,m:0}
+ {n:"Lukas",t:"Tím 3 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 3 · Skupina B",g:0,a:0,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
@@ -1165,6 +1164,126 @@ document.addEventListener("click",e=>{
  for(let i=0;i<14;i++){const p=document.createElement("i"),a=i/14*6.28;p.className="puck";p.style.left=e.clientX+"px";p.style.top=e.clientY+"px";document.body.append(p);
   p.animate([{transform:"none",opacity:1},{transform:`translate(${Math.cos(a)*80}px,${Math.sin(a)*80+30}px) scale(.3)`,opacity:0}],{duration:650,easing:"ease-out"}).onfinish=()=>p.remove()}
 },true);
+})();
+</script>
+<!-- CFT nové sekcie -->
+<style>
+#pc{width:100%;max-width:320px;border-radius:20px;display:block;margin-top:14px}
+#card-s select{width:100%;max-width:320px;padding:12px;border-radius:10px;background:var(--surf);color:#fff;font:inherit;display:block;margin-bottom:10px}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id),foot=document.querySelector("footer");
+const sec=(id,title,lead,body)=>foot.insertAdjacentHTML("beforebegin",`<section id="${id}"><div class="wrap"><h2>${title}</h2><p class="lead">${lead}</p>${body}</div></section>`);
+sec("card-s","Tvoja hráčska karta","Vyber si hráča a stiahni si kartu.",'<select id="ps" aria-label="Hráč"></select><button type="button" class="b1btn" id="pd">Stiahnuť kartu</button><canvas id="pc" width="600" height="840"></canvas>');
+
+/* hráčska karta */
+const COL=["#FF4D6D","#FFB52E","#3DDC84","#B77BFF","#36C5FF","#FF7A2F","#6FE8FF"];
+$("ps").append(...players.map((p,i)=>new Option(p.n,i)));
+function card(){
+ const i=+$("ps").value,p=players[i],c=$("pc"),x=c.getContext("2d"),col=COL[Math.min(i/2|0,6)];
+ const g=x.createLinearGradient(0,0,600,840);g.addColorStop(0,col);g.addColorStop(.7,"#07163A");x.fillStyle=g;x.fillRect(0,0,600,840);
+ x.strokeStyle="#fff";x.lineWidth=8;x.strokeRect(24,24,552,792);
+ x.textAlign="center";x.fillStyle="#fff";
+ const text=(t,y,s)=>{x.font=`900 ${s}px "Big Shoulders Display",sans-serif`;x.fillText(t,300,y,520)};
+ text("CFT 2026",110,56);text(p.n.charAt(0),440,300);text(p.n.toUpperCase(),590,110);text(p.t,650,36);
+ text(`${p.g} G   ${p.a} A   ${p.m} MIN`,750,54);
+}
+$("ps").onchange=card;document.fonts.ready.then(card);card();
+$("pd").onclick=()=>{card();const a=document.createElement("a");a.download="cft-karta-"+players[+$("ps").value].n+".png";a.href=$("pc").toDataURL();a.click()};
+
+document.querySelector('nav a[href="#sutaze"]')?.insertAdjacentHTML("afterend",'<a href="#card-s">Karta</a>');
+$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#card-s">🪪 Karta</a>');
+})();
+</script>
+<!-- CFT pexeso a stopky -->
+<style>
+.pg{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;max-width:360px;margin:12px auto}
+.pb{min-height:70px;font-size:28px;border-radius:12px;border:2px solid var(--line);background:#ffffff10;color:#fff;cursor:pointer}
+.mg{text-align:center}
+#rx{width:100%;min-height:240px;margin:12px 0;border:0;border-radius:18px;font:800 28px Barlow,sans-serif;color:#fff;background:var(--tint);cursor:pointer;touch-action:manipulation}
+</style>
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+document.querySelector("footer").insertAdjacentHTML("beforebegin",'<section id="hry"><div class="wrap"><h2>Minihry</h2><p class="lead">Prihlás sa, aby bol tvoj rekord v tabuľke.</p><div class="grid"><div class="card mg"><h3>🃏 Pexeso</h3><p id="pt" style="font:900 40px Doto,monospace;color:#FFB52E;margin:0">0.0 s</p><p id="pm" aria-live="polite"></p><div class="pg" id="pg"></div><button type="button" class="b2btn" id="pn">Nová hra</button><h3 style="margin-top:22px">Tabuľka</h3><ol class="lb" id="tp"></ol></div><div class="card mg"><h3>🟢 Reakcia</h3><p>Keď sa plocha zmení na zelenú, ťukni čo najrýchlejšie.</p><button type="button" id="rx">Štart</button><p id="rm" aria-live="polite"></p><h3 style="margin-top:22px">Tabuľka</h3><ol class="lb" id="tr"></ol></div></div><p class="note" id="rn"></p></div></section>');
+
+/* rekordy: Supabase, inak len toto zariadenie */
+let online=false,best={pexeso:{},reakcia:{}};
+const local=()=>{try{return{pexeso:{},reakcia:{},...JSON.parse(localStorage.getItem("cft-hry"))}}catch(_){return{pexeso:{},reakcia:{}}}};
+const fmt=(g,ms)=>g==="pexeso"?(ms/1000).toFixed(1)+" s":ms+" ms";
+function tables(){
+ [["pexeso","tp"],["reakcia","tr"]].forEach(([g,id])=>{
+  const rows=Object.entries(best[g]).sort((a,b)=>a[1]-b[1]);
+  $(id).replaceChildren(...rows.map(([n,v],i)=>{const li=document.createElement("li");[i+1+".",n,fmt(g,v)].forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;if(k==2)s.className="v";li.append(s)});return li}));
+  if(!rows.length)$(id).textContent="Zatiaľ žiadny rekord.";
+ });
+ $("rn").textContent=online?"Rekordy sú spoločné pre všetkých.":"Rekordy sa zatiaľ ukladajú len v tomto zariadení.";
+}
+async function load(){
+ const {data,error}=await sb.from("cft_records").select("username,game,ms");
+ online=!error;
+ if(online){best={pexeso:{},reakcia:{}};data.forEach(r=>{if(best[r.game])best[r.game][r.username]=r.ms})}else best=local();
+ tables();
+}
+async function save(g,ms){
+ if(online&&!userId)return"Prihlás sa, aby sa rekord uložil.";
+ const n=userId?user:"Hosť",old=best[g][n];
+ if(old&&old<=ms)return"Tvoj rekord: "+fmt(g,old);
+ best[g][n]=ms;tables();
+ if(online){const {error}=await sb.from("cft_records").upsert({user_id:userId,username:user,game:g,ms},{onConflict:"user_id,game"});if(error)return"Neuložilo sa: "+error.message}
+ else try{localStorage.setItem("cft-hry",JSON.stringify(best))}catch(_){}
+ return"Nový rekord! 🏆";
+}
+
+/* pexeso */
+let tm,iv,t0=0;
+function pexeso(){
+ clearTimeout(tm);clearInterval(iv);t0=0;$("pt").textContent="0.0 s";
+ const e=["🏑","🏆","⚪","🧤","🎄","🎆","🥇","⭐"],v=[...e,...e].map(x=>[Math.random(),x]).sort((a,b)=>a[0]-b[0]).map(x=>x[1]);
+ let open=[],found=0,tries=0;$("pm").textContent="Čas sa spustí prvou kartou.";
+ const c=v.map((x,i)=>{const b=document.createElement("button");b.type="button";b.className="pb";b.onclick=async()=>{
+  if(open.length>1||b.textContent)return;b.textContent=x;open.push(i);
+  if(!t0){t0=performance.now();iv=setInterval(()=>$("pt").textContent=((performance.now()-t0)/1000).toFixed(1)+" s",100)}
+  if(open.length<2)return;const [p,q]=open;$("pm").textContent="Pokusy: "+ ++tries;
+  if(v[p]!==v[q]){tm=setTimeout(()=>{c[p].textContent=c[q].textContent="";open=[]},700);return}
+  open=[];if(++found<8)return;
+  clearInterval(iv);const ms=Math.round(performance.now()-t0);$("pt").textContent=fmt("pexeso",ms);
+  $("pm").textContent=`Hotovo na ${tries} pokusov! `+await save("pexeso",ms)};return b});
+ $("pg").replaceChildren(...c);
+}
+$("pn").onclick=pexeso;pexeso();
+
+/* reakcia */
+const rx=$("rx");let st=0,start=0,wait;
+const set=(s,t,bg)=>{st=s;rx.textContent=t;rx.style.background=bg||""};
+async function tap(){
+ if(st===0){$("rm").textContent="";set(1,"Čakaj…","#8E1B2C");wait=setTimeout(()=>{set(2,"TERAZ!","#12A150");start=performance.now()},1500+Math.random()*3000)}
+ else if(st===1){clearTimeout(wait);set(0,"Príliš skoro! Skús znova.")}
+ else{const ms=Math.round(performance.now()-start);set(0,ms+" ms · Znova");$("rm").textContent=await save("reakcia",ms)}
+}
+rx.onpointerdown=tap;rx.onclick=e=>{if(!e.detail)tap()};
+
+load();setInterval(load,60000);
+document.querySelector('nav a[href="#sutaze"]')?.insertAdjacentHTML("afterend",'<a href="#hry">Minihry</a>');
+$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#hry">🎮 Minihry</a>');
+})();
+</script>
+<!-- CFT rating -->
+<script>
+(()=>{
+const $=id=>document.getElementById(id);
+document.querySelector("footer").insertAdjacentHTML("beforebegin",'<section id="rating"><div class="wrap"><h2>Rating hráčov</h2><p class="lead">Počíta sa automaticky z gólov, asistencií, trestov a výsledkov tímu.</p><div class="card"><ol class="lb" id="rl"></ol></div><p class="note">Štart 0. Gól +3, asistencia +2, výhra tímu +5, remíza +2, prehra −2, trestná minúta −1. Najviac 99, najmenej 0.</p></div></section>');
+function rating(){
+ const list=players.map((p,i)=>{const t=i<12?allTeams[i>>1].n:null;let r=3*p.g+2*p.a-p.m;
+  getAllMatches().forEach(m=>{const x=matchResults[m.key];if(!t||!x?.completed||(m.a!==t&&m.b!==t))return;
+   const d=(x.home_score-x.away_score)*(m.a===t?1:-1);r+=d>0?5:d<0?-2:2});
+  return{n:p.n,t:t||"Bez tímu",r:Math.max(0,Math.min(99,r))}}).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n));
+ $("rl").innerHTML=list.map((p,i)=>`<li><span>${i+1}.</span><span>${p.n}<br><small>${p.t}</small></span><span class="v">${p.r}</span></li>`).join("");
+}
+rating();setInterval(rating,3000);
+document.querySelector('nav a[href="#sutaze"]')?.insertAdjacentHTML("afterend",'<a href="#rating">Rating</a>');
+$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
 })();
 </script>
 </body>
