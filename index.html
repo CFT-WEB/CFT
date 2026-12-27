@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -154,6 +153,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 .points-form,.announce-form{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px;margin-top:12px}
 .scoreline{font-weight:800;color:var(--green)}
 @media(max-width:760px){.admin-match{grid-template-columns:1fr 1fr}.admin-match strong{grid-column:1/-1}}
+.odds{margin-top:12px;font-size:14px}.odds small{display:block;opacity:.7}.odds div{display:flex;justify-content:space-between;gap:10px;margin:6px 0}.odds span:last-child{text-align:right}.odds i{display:block;height:8px;border-radius:8px;background:#ff9b45;overflow:hidden}.odds u{display:block;height:100%;background:#4DE3FF}.brk{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:6px;text-align:center;margin-bottom:14px}.brk strong{font-size:28px}#matches .brk{margin:0;flex:0 0 70%;scroll-snap-align:center}
 </style>
 <link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
 </head>
@@ -260,7 +260,8 @@ const baseMatches=[
  {key:"m5",time:"Čas zatiaľ nie je dostupný",no:"6. zápas",a:"Lukas + Dano",b:"Kata + Palcut",group:"Skupina B",tipOpen:true,custom:false}
 ];
 let customMatches=[];
-const getAllMatches=()=>[...baseMatches,...customMatches];
+const PO_TIMES={po_sf1:"14:18",po_sf2:"14:51",po_fin:"15:24"};
+const getAllMatches=()=>[...baseMatches,...customMatches.map(m=>PO_TIMES[m.key]?{...m,time:"31. 12. o "+PO_TIMES[m.key]}:m)];
 
 const players=[
  {n:"Šimon",t:"Tím 1 · Skupina A",g:0,a:0,m:0},{n:"Elias",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
@@ -301,10 +302,18 @@ function drawTables(){
  const out=Object.entries(stats).map(([g,ts])=>[g,ts.sort((a,b)=>b.b-a.b||(b.gf-b.ga)-(a.gf-a.ga)||b.gf-a.gf)]);
  $('tables').innerHTML=out.map(([g,ts])=>`<div class="card" data-l="${g.slice(-1)}"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t,i)=>`<tr class="${i<2?'up':''}${i===0?' first':''}${i===ts.length-1?' last':''}"><td>${i+1}</td><td>${t.n}</td><td>${t.z}</td><td>${t.v}</td><td>${t.pp}</td><td>${t.p}</td><td><span class="g">${t.gf}</span>:<span class="r">${t.ga}</span></td><td>${t.b}</td></tr>`).join('')}</tbody></table></div></div>`).join('');
 }
+var allPicks=[];
+function pickPct(m){
+ const v=allPicks.filter(x=>x.match_key===m.key&&(x.pick===m.a||x.pick===m.b));
+ if(!v.length)return '<div class="odds"><small>Šanca podľa pickemov: zatiaľ nikto netipoval</small></div>';
+ const a=Math.round(v.filter(x=>x.pick===m.a).length/v.length*100),b=100-a;
+ return `<div class="odds"><small>Šanca na výhru podľa pickemov (tipov: ${v.length})</small><div><span>${m.a} <b>${a} %</b></span><span><b>${b} %</b> ${m.b}</span></div><i><u style="width:${a}%"></u></i></div>`;
+}
+const BREAK_HTML='<div class="card brk"><strong>Prestávka</strong><span>13:45 – 14:15</span><small>medzi základnou časťou a play-off</small></div>';
 function drawMatches(){
- $('matches').innerHTML=getAllMatches().map(m=>{
+ $('matches').innerHTML=getAllMatches().map((m,i)=>{
   const r=matchResults[m.key];
-  return `<article class="card match-card"><div class="match-top"><span class="mono">${m.no}</span><strong>${m.time}</strong></div><h3>${m.a}</h3><p class="match-vs">VS</p><h3>${m.b}</h3><p class="match-group">${m.group}</p>${r?.completed?`<p class="scoreline">Výsledok ${r.home_score} : ${r.away_score}</p>`:'<p class="note">Výsledok zatiaľ nie je zadaný</p>'}</article>`;
+  return `<article class="card match-card"><div class="match-top"><span class="mono">${m.no}</span><strong>${m.time}</strong></div><h3>${m.a}</h3><p class="match-vs">VS</p><h3>${m.b}</h3><p class="match-group">${m.group}</p>${r?.completed?`<p class="scoreline">Výsledok ${r.home_score} : ${r.away_score}</p>`:'<p class="note">Výsledok zatiaľ nie je zadaný</p>'}${pickPct(m)}</article>`+(i===baseMatches.length-1?BREAK_HTML:'');
  }).join('');
 }
 drawTables();drawMatches();
@@ -319,7 +328,7 @@ const SUPABASE_URL="https://bxitwiqavetnfpihbzkh.supabase.co";
 const SUPABASE_KEY="sb_publishable_NmilTqc79zCtCpCKekuiPA__Nia3lrv";
 const sb=window.supabase.createClient(SUPABASE_URL,SUPABASE_KEY);
 let user=null,authUser=null,userId=null,tips={},globalLocked=false,adminUserId=null;
-let allPicks=[],profileNames={};
+let profileNames={};
 const emailFor=name=>name.trim().toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9_-]/g,"")+"@cft.local";
 const isAdmin=()=>!!userId&&userId===adminUserId;
 
@@ -549,13 +558,14 @@ const winOfMatch=m=>{
 const isMatchLocked=m=>!!matchResults[m.key]?.completed||m.tipOpen===false;
 
 async function drawPicks(){
+ drawMatches();
  drawPickemAdmin();
  const allM=getAllMatches();
  const pickCard=m=>{
   const w=winOfMatch(m),t=tips[m.key],locked=isMatchLocked(m);
   const btn=n=>{let c="opt";if(t===n)c+=w?(w===n?" ok":" bad"):" on";return `<button type="button" class="${c}" data-k="${m.key}" data-n="${n}"${!locked&&user&&!globalLocked?"":" disabled"}>${n}</button>`};
   const pill=matchResults[m.key]?.completed?'<span class="pill lock">Vyhodnotené</span>':(locked?'<span class="pill lock">Uzamknuté</span>':'<span class="pill open">Otvorené</span>');
-  return `<div class="card pk"><span class="ph"><span>${m.no}</span>${pill}</span><div class="opts">${btn(m.a)}${btn(m.b)}</div>${w&&t?`<span class="res">${t===w?"Správne, trafil si víťaza.":"Nesprávne, vyhral "+w+"."}</span>`:""}</div>`;
+  return `<div class="card pk"><span class="ph"><span>${m.no}</span>${pill}</span><div class="opts">${btn(m.a)}${btn(m.b)}</div>${pickPct(m)}${w&&t?`<span class="res">${t===w?"Správne, trafil si víťaza.":"Nesprávne, vyhral "+w+"."}</span>`:""}</div>`;
  };
  const groupsOrder=[["Skupina A","a"],["Skupina B","b"],["Play-off","po"]];
  $("picks").innerHTML=groupsOrder.map(([g,cls])=>{
@@ -731,7 +741,7 @@ h2::after{background:repeating-linear-gradient(45deg,#D7263D 0 10px,#fff 10px 20
 (()=>{
 const q=id=>document.getElementById(id);
 const START=["10:30","11:03","11:36","12:09","12:42","13:15"];
-const PO=[["po_sf1","Semifinále 1","13:48","1. zo skupiny A","2. zo skupiny B"],["po_sf2","Semifinále 2","14:21","1. zo skupiny B","2. zo skupiny A"],["po_fin","Finále","14:54","Víťaz SF1","Víťaz SF2"]];
+const PO=[["po_sf1","Semifinále 1","14:18","1. zo skupiny A","2. zo skupiny B"],["po_sf2","Semifinále 2","14:51","1. zo skupiny B","2. zo skupiny A"],["po_fin","Finále","15:24","Víťaz SF1","Víťaz SF2"]];
 const at=h=>new Date("2026-12-31T"+h+":00+01:00").getTime(),p=n=>String(n).padStart(2,"0");
 let D={tab:{},pl:{},gk:{},ot:{}};
 
@@ -751,7 +761,7 @@ requestAnimationFrame(f)})(0);
 
 /* odpočet a play-off */
 document.querySelector(".hero .cta").insertAdjacentHTML("beforebegin",'<div class="cd" id="cd-main"></div>');
-q("tabulka").insertAdjacentHTML("afterend",'<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div id="br"></div></div></section>');
+q("tabulka").insertAdjacentHTML("afterend",'<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div class="card brk"><strong>Prestávka</strong><span>13:45 – 14:15</span><small>pred semifinále</small></div><div id="br"></div></div></section>');
 document.querySelector('nav a[href="#tabulka"]').insertAdjacentHTML("afterend",'<a href="#playoff">Play-off</a>');
 START.forEach((t,i)=>baseMatches[i].time="31. 12. o "+t);
 let tab="pavuk",sim=[],team="";
@@ -777,7 +787,7 @@ function bracket(){
  const champ=duel(2).win;let h="";
  if(tab=="pavuk")h=(champ?`<div class="champ">🏆<strong>${champ}</strong>Víťaz CFT 2026</div>`:"")+tree(false)+'<p class="hint">Ťukni na tím a zvýrazní sa jeho cesta.</p>';
  if(tab=="tip")h=tree(true)+`<p class="hint">${sim[2]?"Tvoj šampión: <strong>"+sim[2]+"</strong> 🎉":"Vyber víťazov semifinále a potom finále."}</p><button type="button" class="b2btn" data-reset>Začať odznova</button>`;
- if(tab=="program")h='<ol class="line">'+getAllMatches().map(m=>{const r=matchResults[m.key],tm=(m.time.match(/\d{1,2}:\d{2}/)||[])[0];return `<li class="${r?.completed?"done":""}"><time>${tm||"?"}</time><div><strong>${m.a} vs ${m.b}</strong><span>${m.no}, ${m.group}</span></div><b>${r?.completed?r.home_score+" : "+r.away_score:""}</b></li>`}).join("")+"</ol>";
+ if(tab=="program")h='<ol class="line">'+getAllMatches().map(m=>{const r=matchResults[m.key],tm=(m.time.match(/\d{1,2}:\d{2}/)||[])[0];return (m.key===getAllMatches()[baseMatches.length]?.key?'<li><time>13:45</time><div><strong>Prestávka</strong><span>do 14:15</span></div></li>':"")+`<li class="${r?.completed?"done":""}"><time>${tm||"?"}</time><div><strong>${m.a} vs ${m.b}</strong><span>${m.no}, ${m.group}</span></div><b>${r?.completed?r.home_score+" : "+r.away_score:""}</b></li>`}).join("")+"</ol>";
  if(tab=="tim"){team=team||allTeams[0].n;const ms=getAllMatches().filter(m=>m.a===team||m.b===team);let w=0,f=0,o=0;
   const li=ms.map(m=>{const r=matchResults[m.key],home=m.a===team;let res=m.time;if(r?.completed){const x=home?r.home_score:r.away_score,y=home?r.away_score:r.home_score;f+=x;o+=y;w+=x>y;res=x+" : "+y}return `<li><time>${m.no}</time><div><strong>${home?m.b:m.a}</strong><span>súper</span></div><b>${res}</b></li>`}).join("");
   h=`<select id="po-team">${allTeams.map(t=>`<option${t.n===team?" selected":""}>${t.n}</option>`).join("")}</select><div class="sum"><div><b>${w}</b>výhry</div><div><b>${f}</b>góly dali</div><div><b>${o}</b>góly dostali</div></div><ol class="line">${li}</ol>`}
