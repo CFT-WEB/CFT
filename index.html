@@ -1295,7 +1295,7 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
 <script>
 (()=>{
 const $=id=>document.getElementById(id),K=[1,2,3,4,5];
-$("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tipy všetkých a body</h3><ol class="lb" id="tb"></ol></div></div></div></section>');
+$("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tipy všetkých a body</h3><ol class="lb" id="tb"></ol></div><div class="card"><h3>Kto koho tipuje (%)</h3><div id="t5-pct"></div></div></div></div></section>');
 const f=$("tf");
 K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>{dirty=true;uniq()};l.append(i+".",s);f.append(l)});
 f.insertAdjacentHTML("beforeend",'<button class="b1btn" id="t5-ok">Uložiť tip</button><p class="note" id="t5-msg" role="status"></p>');
@@ -1326,6 +1326,22 @@ function draw(){
  $("tb").replaceChildren(...rows.map((r,i)=>{const li=document.createElement("li");[i+1+".",r.n,r.b+" b"].forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;if(k==1){const m=document.createElement("small");m.textContent=r.tip;s.append(document.createElement("br"),m)}if(k==2)s.className="v";li.append(s)});return li}));
  if(!rows.length)$("tb").textContent="Zatiaľ nikto netipoval.";
  uniq();
+ percents();
+}
+/* koľko % tipérov dalo hráča na dané miesto */
+function percents(){
+ $("t5-pct").replaceChildren(...K.map(i=>{
+  const box=document.createElement("div"),h=document.createElement("h4"),v=allPicks.filter(x=>x.match_key==="top"+i),n={};
+  h.textContent=i+". miesto";h.style.margin="14px 0 4px";box.append(h);
+  v.forEach(x=>n[x.pick]=(n[x.pick]||0)+1);
+  Object.entries(n).sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0])).forEach(([name,c])=>{
+   const q=Math.round(c/v.length*100),row=document.createElement("div"),a=document.createElement("span"),b=document.createElement("b"),bar=document.createElement("div");
+   row.style.cssText="display:flex;justify-content:space-between;margin-top:6px";a.textContent=name;b.textContent=q+" %";row.append(a,b);
+   bar.style.cssText="height:8px;border-radius:8px;background:var(--orange);width:"+q+"%";box.append(row,bar);
+  });
+  if(!v.length)box.append("Zatiaľ nikto netipoval.");
+  return box;
+ }));
 }
 f.onsubmit=async e=>{
  e.preventDefault();if(!userId||locked())return;
