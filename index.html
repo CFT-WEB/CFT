@@ -646,7 +646,7 @@ $("aform").addEventListener("submit",async e=>{
 async function drawBoard(){
  const box=$("ptable");box.replaceChildren();
  const byUser={};
- allPicks.filter(x=>!x.match_key.startsWith("top")).forEach(x=>{if(!byUser[x.user_id])byUser[x.user_id]=[];byUser[x.user_id].push(x)});
+ allPicks.filter(x=>!/^(top|vote_)/.test(x.match_key)).forEach(x=>{if(!byUser[x.user_id])byUser[x.user_id]=[];byUser[x.user_id].push(x)});
  const matchMap=Object.fromEntries(getAllMatches().map(m=>[m.key,m]));
  const rows=Object.entries(profileNames).map(([id,n])=>{
   const p=byUser[id]||[];
@@ -840,7 +840,7 @@ function stats(){
  const t=by("kb")[0];q("stats").innerHTML=`<div class="card mvp"><div><small>Najlepší hráč turnaja</small><h3>${t.n}</h3></div><div class="mv"><strong>${t.g}</strong><span>gólov</span></div><div class="mv"><strong>${t.a}</strong><span>asistencií</span></div><div class="mv"><strong>${t.kb}</strong><span>bodov</span></div></div>`+lb("Kanadské body","kb","",14)+lb("Najviac gólov","g","",14)+lb("Najviac asistencií","a","",14)+lb("Najviac trestných minút","m"," min",14);
  document.querySelectorAll("#hraci .grid:first-of-type strong").forEach((s,i)=>s.textContent=(D.gk[["David","Simon"][i]]||0)+" %");
 }
-const draw=()=>{drawTables();drawMatches();stats()};
+const draw=()=>{apply();drawTables();drawMatches();stats()};
 async function load(){const {data}=await sb.from("cft_data").select("value").eq("id","main").maybeSingle();if(data)D={...D,...data.value};draw()}
 async function save(){const {error}=await sb.from("cft_data").upsert({id:"main",value:D});if(error)throw error}
 
@@ -882,9 +882,205 @@ q("adm").addEventListener("click",async e=>{
   draw();drawPicks();fill();say("Uložené ✔");
  }catch(err){say("Neuložilo sa: "+err.message)}
 });
+/* rozšírená správa: texty, pravidlá, časy, zápasy, súťaže, sekcie, minihry */
+const START0=[...START],PO0=PO.map(o=>o[2]);
+const TXT=[["small","Nadpis nad názvom",".hero small"],["h1","Názov turnaja",".hero h1"],["tag","Podnadpis",".hero .tag"],["foot","Text v pätičke","footer .wrap"]];
+const DEF=Object.fromEntries(TXT.map(([k,,s])=>[k,document.querySelector(s).textContent]));
+const RULES0=JSON.parse(JSON.stringify(rules));
+const esc=t=>String(t).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+function apply(){
+ const T=D.times||{},C=D.closed||{};
+ baseMatches.forEach((m,i)=>{START[i]=T[m.key]||START0[i];m.time="31. 12. o "+START[i]});
+ PO.forEach((o,i)=>{o[2]=T[o[0]]||PO0[i];PO_TIMES[o[0]]=o[2]});
+ customMatches.forEach(m=>{if(T[m.key])m.time="31. 12. o "+T[m.key]});
+ getAllMatches().forEach(m=>{const x=[...baseMatches,...customMatches].find(y=>y.key===m.key);if(x&&m.key in C)x.tipOpen=!C[m.key]});
+ TXT.forEach(([k,,s])=>document.querySelector(s).textContent=D.txt?.[k]||DEF[k]);
+ q("rules").innerHTML=(D.rules||RULES0).map(([h,l])=>`<div class="card"><h3>${esc(h)}</h3><ul>${l.map(y=>`<li>${esc(y)}</li>`).join("")}</ul></div>`).join("");
+ document.querySelectorAll("section[id]").forEach(s=>{const off=(D.hide||[]).includes(s.id);s.style.display=off?"none":"";
+  document.querySelectorAll(`a[href="#${s.id}"]`).forEach(a=>a.style.display=off?"none":"")});
+ drawContests();
+}
+drawContests=function(){
+ const list=D.contests||[];
+ q("contests").replaceChildren(...(list.length?list.map(c=>{const card=el("div","card pk");card.append(el("span","ph",c.t));if(c.d)card.append(el("span","",c.d));return card}):[el("p","res","Zatiaľ nie je vyhlásená žiadna súťaž.")]));
+ q("cform").hidden=true;
+};
+q("adm-msg").insertAdjacentHTML("beforebegin",`
+<details><summary>Vyhlásiť / zmazať zápas</summary><input id="x-no" maxlength="30" placeholder="Názov zápasu"><select id="x-g"><option>Skupina A</option><option>Skupina B</option><option>Play-off</option></select><select id="x-a"></select><select id="x-b"></select><input id="x-t" type="time"><button class="b1btn" data-x="add">Vyhlásiť zápas</button><select id="x-del"></select><button class="b2btn" data-x="del">Zmazať zápas</button></details>
+<details><summary>Časy a tipovanie zápasov</summary><select id="x-m"></select><input id="x-time" type="time"><button class="b1btn" data-x="time">Uložiť čas</button><button class="b2btn" data-x="open">Otvoriť / zamknúť tipy zápasu</button></details>
+<details><summary>Texty na stránke</summary>${TXT.map(([k,n])=>`<label>${n}<input id="x-txt-${k}"></label>`).join("")}<button class="b1btn" data-x="txt">Uložiť texty</button></details>
+<details><summary>Pravidlá</summary><select id="x-r"></select><input id="x-rh" placeholder="Nadpis"><textarea id="x-rl" rows="7" style="width:100%;font:inherit" placeholder="Jedno pravidlo na riadok"></textarea><button class="b1btn" data-x="rule">Uložiť pravidlá</button></details>
+<details><summary>Súťaže</summary><input id="x-ct" maxlength="60" placeholder="Názov súťaže"><input id="x-cd" maxlength="300" placeholder="Popis"><button class="b1btn" data-x="con">Vyhlásiť súťaž</button><select id="x-cx"></select><button class="b2btn" data-x="condel">Zmazať súťaž</button></details>
+<details><summary>Zobraziť / skryť sekcie</summary><select id="x-s"></select><button class="b1btn" data-x="hide">Skryť / zobraziť</button></details>
+<details><summary>Minihry</summary><button class="b2btn" data-x="pex">Vymazať rekordy pexesa</button><button class="b2btn" data-x="rea">Vymazať rekordy reakcie</button></details>`);
+const opts=(id,list)=>{const e=q(id),v=e.value;e.replaceChildren(...list.map(([val,txt])=>new Option(txt,val)));if(list.some(o=>String(o[0])===v))e.value=v};
+function pickTime(){const m=getAllMatches().find(y=>y.key===q("x-m").value);q("x-time").value=(m?.time.match(/\d{1,2}:\d{2}/)||[""])[0]}
+function pickRule(){const r=(D.rules||RULES0)[q("x-r").value];q("x-rh").value=r[0];q("x-rl").value=r[1].join("\n")}
+function fillX(){
+ const t=allTeams.map(y=>[y.n,y.n]);opts("x-a",t);opts("x-b",t);
+ const all=getAllMatches().map(m=>[m.key,`${m.no}: ${m.a} vs ${m.b}${m.tipOpen===false?" (zamknuté)":""}`]);
+ opts("x-m",all);pickTime();
+ opts("x-del",all.filter(([k])=>customMatches.some(m=>m.key===k)));
+ TXT.forEach(([k])=>q("x-txt-"+k).value=D.txt?.[k]||DEF[k]);
+ opts("x-r",(D.rules||RULES0).map((r,i)=>[i,r[0]]));pickRule();
+ opts("x-cx",(D.contests||[]).map((c,i)=>[i,c.t]));
+ opts("x-s",[...document.querySelectorAll("section[id]")].map(s=>[s.id,(s.querySelector("h2")?.textContent||s.id)+((D.hide||[]).includes(s.id)?" (skryté)":"")]));
+}
+q("x-m").onchange=pickTime;q("x-r").onchange=pickRule;
+const fill0=fill;fill=function(){fill0();fillX()};
+q("adm").addEventListener("click",async e=>{
+ const a=e.target.dataset.x;if(!a||!isAdmin())return;
+ const say=t=>q("adm-msg").textContent=t;
+ try{
+  if(a=="add"){const no=q("x-no").value.trim(),A=q("x-a").value,B=q("x-b").value;if(!no||A===B)return say("Zadaj názov a dva rôzne tímy.");
+   const {error}=await sb.from("cft_pickem_matches").upsert({match_key:"c_"+Date.now(),no,team_a:A,team_b:B,group_name:q("x-g").value,match_time:q("x-t").value?"31. 12. o "+q("x-t").value:"Čas bude doplnený",tip_open:true,is_custom:true},{onConflict:"match_key"});
+   if(error)throw error;await loadCustomMatches()}
+  if(a=="del"){const k=q("x-del").value;if(!k)return say("Nie je čo zmazať.");if(!confirm("Naozaj zmazať zápas?"))return;
+   const {error}=await sb.from("cft_pickem_matches").delete().eq("match_key",k);if(error)throw error;
+   saveLocalCustomMatches(loadLocalCustomMatches().filter(m=>m.key!==k));await loadCustomMatches()}
+  if(a=="time"){if(!q("x-time").value)return say("Zadaj čas.");D.times={...D.times,[q("x-m").value]:q("x-time").value};await save()}
+  if(a=="open"){const m=getAllMatches().find(y=>y.key===q("x-m").value);D.closed={...D.closed,[m.key]:m.tipOpen!==false};await save()}
+  if(a=="txt"){D.txt=Object.fromEntries(TXT.map(([k])=>[k,q("x-txt-"+k).value.trim()]));await save()}
+  if(a=="rule"){const r=JSON.parse(JSON.stringify(D.rules||RULES0));r[q("x-r").value]=[q("x-rh").value.trim(),q("x-rl").value.split("\n").map(y=>y.trim()).filter(Boolean)];D.rules=r;await save()}
+  if(a=="con"){const t=q("x-ct").value.trim();if(!t)return say("Zadaj názov súťaže.");D.contests=[...(D.contests||[]),{t,d:q("x-cd").value.trim()}];await save();q("x-ct").value=q("x-cd").value=""}
+  if(a=="condel"){const i=q("x-cx").value;if(i==="")return say("Nie je čo zmazať.");D.contests=D.contests.filter((_,k)=>k!=i);await save()}
+  if(a=="hide"){const id=q("x-s").value,h=D.hide||[];D.hide=h.includes(id)?h.filter(y=>y!==id):[...h,id];await save()}
+  if(a=="pex"||a=="rea"){if(!confirm("Naozaj vymazať rekordy?"))return;
+   const {data,error}=await sb.from("cft_records").delete().eq("game",a=="pex"?"pexeso":"reakcia").select();if(error)throw error;
+   if(!data.length)return say("Nič sa nevymazalo (žiadne rekordy alebo chýba oprávnenie v Supabase).")}
+  draw();drawPicks();fill();say("Uložené ✔");
+ }catch(err){say("Neuložilo sa: "+err.message)}
+});
+/* ===== živé skóre, časomiera a hlasovanie ===== */
+const PH=[["1. tretina",480,1],["Prestávka",120,0],["2. tretina",480,1],["Prestávka",120,0],["3. tretina",480,1],["Predĺženie",120,1]];
+document.head.insertAdjacentHTML("beforeend",`<style>
+#zivo .lc,#hlasovanie .lc{text-align:center}
+#l-clock{font:900 clamp(72px,20vw,160px)/1 Doto,monospace;color:#FFB52E;margin:6px 0}
+.lsc{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font:900 24px "Big Shoulders Display",sans-serif}
+.lsc b{font-size:64px;line-height:1;white-space:nowrap}
+#l-adm select,#v-box select{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
+#l-adm button{margin:5px 3px;min-height:48px}
+.lg{display:grid;grid-template-columns:1fr 1fr;gap:6px;align-content:start}.lg>b{grid-column:1/-1;text-align:center}#l-adm .lg button{margin:0;padding:10px 4px;min-height:64px}.lg small{display:block;font:600 13px Barlow,sans-serif}
+.lcol{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:12px;margin-top:12px;text-align:left}
+#l-ev{list-style:none;padding:0;text-align:left}#l-ev li{padding:6px 0;border-bottom:1px solid var(--line)}
+</style>`);
+q("timy").insertAdjacentHTML("beforebegin",'<section id="zivo"><div class="wrap"><h2>Naživo</h2><p class="lead">Skóre a čas sa všetkým obnovujú samy.</p><div class="card lc"><div id="l-top"></div><p id="l-ph"></p><div id="l-clock">8:00</div><p id="l-pen" class="note"></p><button type="button" class="b2btn" id="l-snd">🔇 Zapnúť klaksón</button><ul id="l-ev"></ul><div id="l-adm" hidden></div></div></div></section>');
+document.querySelector("footer").insertAdjacentHTML("beforebegin",'<section id="hlasovanie"><div class="wrap"><h2>Hlasovanie</h2><p class="lead">Najlepší hráč (MVP) a najlepší brankár turnaja.</p><div class="card lc" id="v-box"></div></div></section>');
+let queue=Promise.resolve(),busy=0;
+async function pull(){const {data,error}=await sb.from("cft_data").select("value").eq("id","main").maybeSingle();if(error)throw error;if(data)D={...D,...data.value}}
+/* zmeny idú po jednej: najprv čerstvé dáta, potom úprava a uloženie */
+function change(fn){busy++;queue=queue.then(async()=>{try{await pull();if(await fn()!==false)await save()}catch(err){alert("Neuložilo sa: "+err.message)}busy--;liveDraw()});return queue}
+
+const match=k=>getAllMatches().find(m=>m.key===k);
+const liveLeft=L=>L.end?Math.max(0,Math.ceil((L.end-Date.now())/1000)):L.left;
+const mmss=s=>(s/60|0)+":"+String(s%60).padStart(2,"0");
+const score=(L,side)=>L.goals.filter(g=>g.s===side).length;
+const penLeft=(L,x)=>Math.max(0,x.left-(L.end&&PH[L.ph][2]?L.left-liveLeft(L):0));
+function stop(L){const now=liveLeft(L);if(L.end&&PH[L.ph][2])L.pens.forEach(x=>x.left=Math.max(0,x.left-(L.left-now)));L.left=now;L.end=null}
+
+/* klaksón */
+let ac=null;
+function horn(){if(!ac)return;const t=ac.currentTime,g=ac.createGain();g.connect(ac.destination);g.gain.setValueAtTime(.5,t);g.gain.setValueAtTime(.5,t+1.6);g.gain.linearRampToValueAtTime(0,t+1.9);
+ [220,277,330].forEach(f=>{const o=ac.createOscillator();o.type="sawtooth";o.frequency.value=f;o.connect(g);o.start(t);o.stop(t+1.9)})}
+q("l-snd").onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();horn();q("l-snd").textContent="🔊 Klaksón zapnutý"};
+
+let prevC=null,prevT=null;
+function clockDraw(){
+ const L=D.live;if(!L){q("l-clock").textContent="8:00";q("l-ph").textContent="Momentálne sa nehrá.";q("l-pen").textContent="";prevC=prevT=null;return}
+ const s=liveLeft(L),to=L.to?Math.max(0,Math.ceil((L.to-Date.now())/1000)):0,id=L.key+L.ph+"-"+L.end;
+ q("l-clock").textContent=mmss(s);
+ q("l-ph").textContent=PH[L.ph][0]+(to?" · TIME-OUT "+to+" s":L.end&&s?"":s?" · stojí":" · koniec");
+ q("l-pen").textContent=L.pens.filter(x=>penLeft(L,x)>0).map(x=>"⛔ "+x.n+" "+mmss(penLeft(L,x))).join("   ");
+ if(prevC&&prevC.id===id&&prevC.s>0&&s===0)horn();
+ if(prevT&&to===0)horn();
+ prevC={id,s};prevT=to>0;
+}
+let shown="";
+function liveDraw(){
+ const L=D.live,adm=isAdmin(),key=JSON.stringify([L,adm,getAllMatches().map(m=>m.key+m.a+m.b)]);
+ voteDraw();clockDraw();
+ if(key===shown)return;shown=key;
+ const m=L&&match(L.key);
+ q("l-top").innerHTML=m?`<div class="lsc"><span>${esc(m.a)}</span><b>${score(L,0)} : ${score(L,1)}</b><span>${esc(m.b)}</span></div>`:"";
+ q("l-ev").innerHTML=m?[...L.goals].reverse().map(g=>`<li>🥅 ${esc(g.s?m.b:m.a)}: <b>${esc(g.g||"gól bez strelca")}</b>${g.a?" (asistencia "+esc(g.a)+")":""}, ${esc(g.t)}</li>`).join(""):"";
+ const box=q("l-adm");box.hidden=!adm;if(!adm)return;
+ const keep=Object.fromEntries([...box.querySelectorAll("select")].map(e=>[e.id,e.value]));
+ let h='<hr><select id="l-m">'+getAllMatches().map(x=>`<option value="${x.key}">${esc(x.no+": "+x.a+" vs "+x.b)}</option>`).join("")+'</select><button type="button" class="b2btn" data-l="new">Pripraviť zápas</button>';
+ if(m){const names=t=>t.split(" + ");
+  const btn=(i,g,as,cls)=>`<button type="button" class="${cls}" data-l="goal" data-s="${i}" data-g="${esc(g)}" data-as="${esc(as)}">${g?"🥅 "+esc(g):"Gól bez strelca / nájazd"}${g?`<small>${as?"asistencia "+esc(as):"bez asistencie"}</small>`:""}</button>`;
+  h+='<div class="lcol">'+[m.a,m.b].map((t,i)=>{const [x,y]=names(t);return `<div class="lg"><b>${esc(t)}</b>${y?btn(i,x,y,"b1btn")+btn(i,y,x,"b1btn")+btn(i,x,"","b2btn")+btn(i,y,"","b2btn"):btn(i,x,"","b1btn")}${btn(i,"","","b2btn")}<button type="button" class="b2btn" data-l="to">Time-out 30 s</button></div>`}).join("")+'</div><button type="button" class="b2btn" data-l="undo">↩ Vrátiť posledný gól</button><div><button type="button" class="b1btn" data-l="run">▶ / ⏸ Čas</button><button type="button" class="b2btn" data-l="next">Ďalšia časť ⏭</button><button type="button" class="b2btn" data-l="m1">−10 s</button><button type="button" class="b2btn" data-l="p1">+10 s</button></div><select id="l-pn">'+[...names(m.a),...names(m.b)].map(n=>`<option>${esc(n)}</option>`).join("")+'</select><select id="l-pm"><option value="1">Menší trest 1 min</option><option value="2">Väčší trest 2 min</option><option value="3">Trest za krv 3 min</option></select><button type="button" class="b2btn" data-l="pen">Udeliť trest</button><div><button type="button" class="b1btn" data-l="end">🏁 Ukončiť zápas a uložiť</button><button type="button" class="b2btn" data-l="drop">Zahodiť bez uloženia</button></div>'}
+ box.innerHTML=h;
+ Object.entries(keep).forEach(([id,v])=>{const e=q(id);if(e&&[...e.options].some(o=>o.value===v))e.value=v});
+}
+/* pripočíta (sign 1) alebo odpočíta (-1) štatistiky jedného zápasu */
+function addStats(stat,sign){Object.entries(stat||{}).forEach(([n,v])=>{const y=players.find(p=>p.n===n);if(!y)return;const c={g:y.g,a:y.a,m:y.m,...D.pl[n]};["g","a","m"].forEach(k=>c[k]=Math.max(0,c[k]+sign*v[k]));D.pl={...D.pl,[n]:c};Object.assign(y,c)})}
+
+q("zivo").addEventListener("click",e=>{
+ const b=e.target.closest("[data-l]");if(!b||!isAdmin())return;
+ const a=b.dataset.l,side=+b.dataset.s,sel=id=>q(id)?.value||"";
+ const G=b.dataset.g,A=b.dataset.as,PN=sel("l-pn"),PM=+sel("l-pm"),MK=sel("l-m");
+ if(a=="drop"&&!confirm("Zahodiť rozohraný zápas?"))return;
+ if(a=="end"&&!confirm("Ukončiť zápas a uložiť výsledok?"))return;
+ if(a=="new"&&D.live&&!confirm("Rozohraný zápas sa zahodí. Pokračovať?"))return;
+ b.disabled=true;
+ change(async()=>{
+  if(a=="new"){D.live={key:MK,ph:0,left:PH[0][1],end:null,to:null,goals:[],pens:[]};return}
+  const L=D.live;if(!L)return false;
+  if(a=="run"){if(L.end)stop(L);else if(L.left>0){L.end=Date.now()+L.left*1000;L.to=null}}
+  if(a=="next"){stop(L);L.ph=Math.min(PH.length-1,L.ph+1);L.left=PH[L.ph][1];L.to=null}
+  if(a=="m1"||a=="p1"){const run=!!L.end;stop(L);L.left=Math.max(0,L.left+(a=="p1"?10:-10));if(run)L.end=Date.now()+L.left*1000}
+  if(a=="to"){stop(L);L.to=Date.now()+30000}
+  if(a=="goal")L.goals.push({s:side,g:G,a:A,t:PH[L.ph][0]+" "+mmss(liveLeft(L))});
+  if(a=="undo")L.goals.pop();
+  if(a=="pen"){const run=!!L.end;stop(L);L.pens.push({n:PN,min:PM,left:PM*60});if(run)L.end=Date.now()+L.left*1000}
+  if(a=="drop")D.live=null;
+  if(a=="end"){
+   const h=score(L,0),w=score(L,1),stat={},add=(n,k,v)=>{if(!n)return;stat[n]=stat[n]||{g:0,a:0,m:0};stat[n][k]+=v};
+   L.goals.forEach(g=>{add(g.g,"g",1);add(g.a,"a",1)});L.pens.forEach(x=>add(x.n,"m",x.min));
+   if(!await saveMatchResult(L.key,h,w))return false;
+   addStats(D.log?.[L.key],-1);addStats(stat,1);
+   D.log={...D.log,[L.key]:stat};D.ot={...D.ot,[L.key]:L.ph===5&&h!==w};D.live=null;
+  }
+ }).then(()=>{b.disabled=false;if(a=="end"){draw();drawPicks()}});
+});
+/* zrušenie výsledku v Správe odpočíta aj štatistiky */
+q("adm").addEventListener("click",e=>{if(e.target.dataset.do!="resx"||!isAdmin())return;const k=q("r-m").value;
+ change(()=>{if(!D.log?.[k])return false;addStats(D.log[k],-1);delete D.log[k]}).then(draw)});
+
+/* hlasovanie */
+const CATS=[["vote_mvp","MVP turnaja",players.map(p=>p.n)],["vote_gk","Najlepší brankár",["David","Simon"]]];
+let vshown="";
+function voteDraw(){
+ const st=D.vote||"closed",mine=k=>allPicks.find(x=>x.user_id===userId&&x.match_key===k)?.pick||"";
+ const votes=k=>allPicks.filter(x=>x.match_key===k);
+ const key=JSON.stringify([st,userId,isAdmin(),CATS.map(c=>[mine(c[0]),votes(c[0]).map(v=>v.pick).sort()])]);
+ if(key===vshown)return;vshown=key;
+ let h="";
+ if(st==="closed")h="<p>Hlasovanie ešte nezačalo.</p>";
+ if(st==="open")h=CATS.map(([k,n,list])=>`<h3>${n}</h3>${userId?`<select data-v="${k}"><option value="">Vyber</option>${list.map(p=>`<option${mine(k)===p?" selected":""}>${p}</option>`).join("")}</select>`:""}<p class="note">Odovzdaných hlasov: ${votes(k).length}</p>`).join("")+(userId?'<p class="note">Hlas môžeš meniť, kým sa nevyhlásia výsledky.</p>':"<p>Na hlasovanie sa prihlás.</p>");
+ if(st==="shown")h=CATS.map(([k,n])=>{const c={};votes(k).forEach(v=>c[v.pick]=(c[v.pick]||0)+1);const r=Object.entries(c).sort((a,b)=>b[1]-a[1]),top=r.filter(x=>x[1]===r[0]?.[1]).map(x=>x[0]);
+  return `<h3>${n}</h3><div class="champ">🏆<strong>${esc(top.join(" a ")||"bez hlasov")}</strong></div>${r.map(([p,v])=>`<p>${esc(p)}: ${v} (${Math.round(v/votes(k).length*100)} %)</p>`).join("")}`}).join("");
+ if(isAdmin())h+='<hr><button type="button" class="b1btn" data-vs="open">Otvoriť hlasovanie</button> <button type="button" class="b1btn" data-vs="shown">Odhaliť výsledky</button> <button type="button" class="b2btn" data-vs="closed">Skryť</button>';
+ q("v-box").innerHTML=h;
+}
+q("v-box").addEventListener("click",e=>{const v=e.target.dataset.vs;if(v&&isAdmin())change(async()=>{await loadTipsFromServer();D.vote=v})});
+q("v-box").addEventListener("change",async e=>{
+ const k=e.target.dataset.v,pick=e.target.value;if(!k||!pick||!userId)return;
+ await pull();if(D.vote!=="open")return voteDraw();
+ const {error}=await sb.from("pickem_picks").upsert({user_id:userId,match_key:k,pick,updated_at:new Date().toISOString()},{onConflict:"user_id,match_key"});
+ if(error)return alert("Hlas sa neuložil: "+error.message);
+ await loadTipsFromServer();voteDraw();
+});
+
+setInterval(clockDraw,250);
+setInterval(async()=>{if(busy||document.hidden)return;try{const before=D.vote;await pull();if(D.vote&&(D.vote!==before||D.vote==="open"))await loadTipsFromServer()}catch(_){}if(!busy)liveDraw()},3000);
+liveDraw();
+setTimeout(()=>{[["zivo","🔴 Naživo"],["hlasovanie","🗳️ Hlasovanie"]].forEach(([id,n])=>{
+ document.querySelector('nav a[href="#timy"]').insertAdjacentHTML("beforebegin",`<a href="#${id}">${n}</a>`);q("sheet")?.insertAdjacentHTML("afterbegin",`<a href="#${id}">${n}</a>`)})});
+
 const ua=updateAuth;updateAuth=function(){ua();q("adm-open").hidden=!isAdmin()};
 updateAuth();draw();load();
-setInterval(async()=>{if(q("adm").open)return;await loadCustomMatches();await loadTournamentData();load()},30000);
+setInterval(async()=>{if(q("adm").open||busy)return;await loadCustomMatches();await loadTournamentData();load()},30000);
 })();
 </script>
 <style>
