@@ -670,62 +670,141 @@ const end=()=>{drag=null};svg.addEventListener("pointerup",end);svg.addEventList
 function tick(){if(!drag)a+=.008;draw();requestAnimationFrame(tick)}
 rm?draw():tick()})();
 </script>
-<!-- CFT: odpočty + play-off. Vlož celé tesne pred </body> (za posledný </script>). -->
+<!-- CFT doplnok: odpočet, play-off, správa, mobil, Vianoce + Silvester. Patrí tesne pred </body>. -->
 <style>
-.cd{display:flex;justify-content:center;gap:10px;flex-wrap:wrap;font-variant-numeric:tabular-nums}
-.cd div{min-width:78px;padding:10px 8px;text-align:center;border-radius:12px;background:rgba(5,15,45,.55);border:1px solid var(--line)}
-.cd b{display:block;font:800 46px/1 "Barlow Condensed",sans-serif;color:var(--orange)}
-.cd span{font-size:14px;color:var(--muted)}
-#cd-main{justify-content:flex-start;margin-top:22px}
-.mcd{margin:6px 0 0;text-align:center;font:800 28px "Barlow Condensed",sans-serif;color:var(--green);font-variant-numeric:tabular-nums}
-#playoff{background:radial-gradient(ellipse at 50% 100%,#2358C9,transparent 65%),#071847}
-.br{display:grid;grid-template-columns:1fr 70px 1fr;align-items:center}
-.br .sf{display:grid;gap:28px}
-.po{padding:20px;border-radius:16px;background:var(--surf);border:2px solid var(--red);text-align:center;box-shadow:0 0 28px rgba(255,90,90,.3)}
-.po h3{font-size:30px}
-.po .t{font:800 60px/1 "Barlow Condensed",sans-serif;margin:8px 0}
-.po .who{font-weight:600;margin:8px 0}
-.po.fin{border:3px solid #FFC93C;box-shadow:0 0 50px rgba(255,201,60,.5);background:linear-gradient(160deg,#5A4410,#13357F)}
-.po.fin h3,.po.fin .t{color:#FFC93C}
-.join{align-self:stretch;margin:22% 0;border:3px solid var(--green);border-left:0;border-radius:0 14px 14px 0;width:50%}
-@media(max-width:760px){.br{grid-template-columns:1fr;gap:28px}.join{display:none}}
+:root{--bg:#0B1B3A;--band:#10264D;--surf:#17325F;--orange:#FFC93C;--line:#3A5688}
+nav{border-bottom:4px dashed #D7263D}
+.hero{background:radial-gradient(circle at 75% 30%,#8E1B2C,transparent 55%),#0B1B3A}
+h2::after{background:repeating-linear-gradient(45deg,#D7263D 0 10px,#fff 10px 20px)}
+.lights{display:flex;justify-content:space-around;height:18px;overflow:hidden}
+.lights i{width:10px;height:16px;border-radius:50%;background:#FF4D5E;box-shadow:0 0 10px currentColor;color:#FF4D5E;animation:bl 1.8s infinite}
+.lights i:nth-child(3n+2){background:#3DDC84;color:#3DDC84;animation-delay:.6s}
+.lights i:nth-child(3n){background:#FFC93C;color:#FFC93C;animation-delay:1.2s}
+@keyframes bl{50%{opacity:.35}}
+#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:4}
+.cd{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
+.cd div{min-width:74px;padding:10px;text-align:center;border-radius:12px;background:#0006;border:1px solid var(--line)}
+.cd b{display:block;font:800 42px/1 "Barlow Condensed",sans-serif;color:var(--orange)}
+.mcd{text-align:center;font:800 26px "Barlow Condensed",sans-serif;color:var(--green);margin:6px 0 0}
+.br{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:18px;text-align:center}
+.br .fin{border:3px solid var(--orange);box-shadow:0 0 40px #FFC93C66}
+#results-admin,#pickem-admin{display:none!important}
+#adm-open{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:6}
+#adm{width:min(94vw,520px);max-height:88vh;overflow:auto}
+#adm details{border-top:1px solid var(--line);padding:10px 0}
+#adm summary{font:700 22px "Barlow Condensed",sans-serif;cursor:pointer}
+#adm input,#adm select{width:100%;padding:11px;margin:5px 0;font-size:16px;border-radius:8px;border:2px solid var(--line);background:var(--bg);color:var(--ink)}
+#adm button{margin:5px 4px 0 0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+@media(max-width:760px){.authbtn{order:-1;margin:8px 6px 8px 0;position:sticky;left:0;z-index:2}nav b{display:none}}
+@media(prefers-reduced-motion:reduce){.lights i{animation:none}#sky{display:none}}
 </style>
 <script>
 (()=>{
-const at=h=>new Date("2026-12-31T"+h+":00+01:00").getTime();
-const LEN=28*60000, p=n=>String(n).padStart(2,"0");
-const parts=ms=>{const s=Math.floor(ms/1000);return[Math.floor(s/86400),Math.floor(s/3600)%24,Math.floor(s/60)%60,s%60]};
-const short=t=>{const d=t-Date.now();if(d>0){const[a,b,c,e]=parts(d);return"Začína o "+a+" d "+p(b)+":"+p(c)+":"+p(e)}return d>-LEN?"Práve sa hrá":"Odohrané"};
-const boxes=t=>{const d=t-Date.now();if(d<=0)return"<div><b>Turnaj sa začal!</b></div>";return parts(d).map((v,i)=>`<div><b>${p(v)}</b><span>${["dni","hodiny","minúty","sekundy"][i]}</span></div>`).join("")};
+const q=id=>document.getElementById(id);
+const START=["10:30","11:03","11:36","12:09","12:42","13:15"];
+const PO=[["po_sf1","Semifinále 1","13:48","1. zo skupiny A","2. zo skupiny B"],["po_sf2","Semifinále 2","14:21","1. zo skupiny B","2. zo skupiny A"],["po_fin","Finále","14:54","Víťaz SF1","Víťaz SF2"]];
+const at=h=>new Date("2026-12-31T"+h+":00+01:00").getTime(),p=n=>String(n).padStart(2,"0");
+let D={tab:{},pl:{},gk:{},ot:{}};
 
-document.querySelector(".hero .cta").insertAdjacentHTML("beforebegin",'<div class="cd" id="cd-main" aria-label="Odpočet do začiatku turnaja"></div>');
+/* vzhľad */
+document.querySelector("nav").insertAdjacentHTML("afterend",'<div class="lights" aria-hidden="true">'+"<i></i>".repeat(18)+"</div>");
+document.querySelector(".hero small").textContent="🎄 Silvestrovský CFT 🎆";
+document.querySelector("footer .wrap").textContent="Veselé Vianoce a šťastný nový rok 2027! Častkovský florbalový turnaj";
+document.body.insertAdjacentHTML("beforeend",'<canvas id="sky" aria-hidden="true"></canvas>');
+const c=q("sky"),x=c.getContext("2d");let sp=[];
+const size=()=>{c.width=innerWidth;c.height=innerHeight};size();addEventListener("resize",size);
+const snow=Array.from({length:60},()=>[Math.random(),Math.random(),1+Math.random()*2.5]);
+(function f(t){x.clearRect(0,0,c.width,c.height);x.fillStyle="#fffc";
+snow.forEach(s=>{s[1]=(s[1]+s[2]*.0004)%1;x.beginPath();x.arc(s[0]*c.width+Math.sin(t/900+s[2]*9)*12,s[1]*c.height,s[2],0,7);x.fill()});
+if(Math.random()<.008){const a=Math.random()*c.width,b=Math.random()*c.height*.4,h=Math.random()*360;for(let i=0;i<30;i++)sp.push([a,b,Math.cos(i/4.8)*2.5,Math.sin(i/4.8)*2.5,60,h])}
+sp=sp.filter(s=>s[4]-->0);sp.forEach(s=>{s[0]+=s[2];s[1]+=s[3];s[3]+=.03;x.fillStyle=`hsla(${s[5]},95%,65%,${s[4]/60})`;x.fillRect(s[0],s[1],3,3)});
+requestAnimationFrame(f)})(0);
 
-const po=(cls,name,time,id,who)=>`<div class="po ${cls}"><h3>${name}</h3><div class="t">${time}</div><p class="who" id="${id}">${who}</p><p class="mcd" data-t="${at(time)}"></p></div>`;
-document.getElementById("tabulka").insertAdjacentHTML("afterend",`<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div class="br"><div class="sf">${po("","Semifinále 1","16:48","sf1","1. zo skupiny A vs 2. zo skupiny B")}${po("","Semifinále 2","17:21","sf2","1. zo skupiny B vs 2. zo skupiny A")}</div><div class="join"></div>${po("fin","Finále","17:54","fin","Víťaz SF1 vs víťaz SF2")}</div></div></section>`);
+/* odpočet a play-off */
+document.querySelector(".hero .cta").insertAdjacentHTML("beforebegin",'<div class="cd" id="cd-main"></div>');
+q("tabulka").insertAdjacentHTML("afterend",'<section id="playoff"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div class="br" id="br"></div></div></section>');
 document.querySelector('nav a[href="#tabulka"]').insertAdjacentHTML("afterend",'<a href="#playoff">Play-off</a>');
+START.forEach((t,i)=>baseMatches[i].time="31. 12. o "+t);
+function bracket(){
+ const g=[...document.querySelectorAll("#tables .card")].map(k=>{const r=[...k.querySelectorAll("tbody tr")];return r.every(y=>+y.cells[2].textContent>=2)?r.map(y=>y.cells[1].textContent):null});
+ q("br").innerHTML=PO.map(([k,n,t,a,b],i)=>{
+  const m=customMatches.find(y=>y.key===k),r=matchResults[k];
+  if(g[0]&&g[1]&&i<2){a=g[i][0];b=g[1-i][1]}
+  return `<div class="card ${i==2?"fin":""}"><h3>${n}</h3><div>${t}</div><h3>${m?m.a:a}</h3><div>${r?.completed?r.home_score+" : "+r.away_score:"vs"}</div><h3>${m?m.b:b}</h3></div>`}).join("");
+}
+function clock(){
+ const d=Math.max(0,at(START[0])-Date.now())/1000|0;
+ q("cd-main").innerHTML=d?[[d/86400|0,"dni"],[d/3600%24|0,"hodiny"],[d/60%60|0,"minúty"],[d%60,"sekundy"]].map(v=>`<div><b>${p(v[0])}</b>${v[1]}</div>`).join(""):"<div><b>Hráme!</b></div>";
+}
+setInterval(clock,1000);clock();
 
-function cards(){
- const all=getAllMatches();
- document.querySelectorAll("#matches .match-card").forEach((c,i)=>{
-  const h=(all[i]?.time||"").match(/\b([01]?\d|2[0-3]):[0-5]\d/);
-  if(h&&!c.querySelector(".mcd"))c.insertAdjacentHTML("beforeend",`<p class="mcd" data-t="${at(h[0].padStart(5,"0"))}"></p>`);
- });
- tick();
+/* vlastné úpravy tabuľky a štatistík */
+const F=["Zápasy","Výhry","Remízy","Prehry","Góly dal","Góly dostal","Body"],K=["z","v","pp","p","gf","ga","b"];
+const read=tr=>{const d=tr.cells,[f,a]=d[6].textContent.split(":");return[d[2].textContent,d[3].textContent,d[4].textContent,d[5].textContent,f,a,d[7].textContent].map(Number)};
+const rows=()=>[...document.querySelectorAll("#tables tbody tr")];
+const base=drawTables;
+drawTables=function(){base();
+ rows().forEach(tr=>{const n=tr.cells[1].textContent,e=D.tab[n]||{},v=read(tr);
+  K.forEach((k,i)=>v[i]+=e[k]||0);
+  getAllMatches().forEach(m=>{const r=matchResults[m.key];if(D.ot[m.key]&&r?.completed&&m.group.startsWith("Skupina")&&(r.home_score<r.away_score?m.a:m.b)===n)v[6]++});
+  [2,3,4,5].forEach(i=>tr.cells[i].textContent=v[i-2]);
+  tr.cells[6].innerHTML=`<span class="g">${v[4]}</span>:<span class="r">${v[5]}</span>`;tr.cells[7].textContent=v[6]});
+ document.querySelectorAll("#tables tbody").forEach(b=>{const s=[...b.rows].sort((a,c)=>{const u=read(a),w=read(c);return w[6]-u[6]||(w[4]-w[5])-(u[4]-u[5])||w[4]-u[4]});
+  s.forEach((tr,i)=>{tr.cells[0].textContent=i+1;tr.className=(i<2?"up":"")+(i?"":" first")+(i==s.length-1?" last":"");b.append(tr)})});
+ bracket();
+};
+function stats(){
+ players.forEach(y=>{Object.assign(y,D.pl[y.n]||{});y.kb=y.g+y.a});
+ const t=by("kb")[0];q("stats").innerHTML=`<div class="card mvp"><div><small>Najlepší hráč turnaja</small><h3>${t.n}</h3></div><div class="mv"><strong>${t.g}</strong><span>gólov</span></div><div class="mv"><strong>${t.a}</strong><span>asistencií</span></div><div class="mv"><strong>${t.kb}</strong><span>bodov</span></div></div>`+lb("Kanadské body","kb","",14)+lb("Najviac gólov","g","",14)+lb("Najviac asistencií","a","",14)+lb("Najviac trestných minút","m"," min",14);
+ document.querySelectorAll("#hraci .grid:first-of-type strong").forEach((s,i)=>s.textContent=(D.gk[["David","Simon"][i]]||0)+" %");
 }
-function names(){
- const g=[...document.querySelectorAll("#tables .card")].map(c=>{const r=[...c.querySelectorAll("tbody tr")];return r.length&&r.every(x=>x.cells[2].textContent==="2")?r.map(x=>x.cells[1].textContent):null});
- if(g[0]&&g[1]){document.getElementById("sf1").textContent=g[0][0]+" vs "+g[1][1];document.getElementById("sf2").textContent=g[1][0]+" vs "+g[0][1]}
+const draw=()=>{drawTables();drawMatches();stats()};
+async function load(){const {data}=await sb.from("cft_data").select("value").eq("id","main").maybeSingle();if(data)D={...D,...data.value};draw()}
+async function save(){const {error}=await sb.from("cft_data").upsert({id:"main",value:D});if(error)throw error}
+
+/* správa */
+document.body.insertAdjacentHTML("beforeend",`<button class="b1btn" id="adm-open" hidden>⚙ Správa</button><dialog id="adm">
+<details open><summary>Výsledok zápasu</summary><select id="r-m"></select><div class="two"><input id="r-a" type="number" min="0" inputmode="numeric"><input id="r-b" type="number" min="0" inputmode="numeric"></div><label><input type="checkbox" id="r-ot" style="width:auto"> po predĺžení / nájazdoch</label><br><button class="b1btn" data-do="res">Uložiť výsledok</button><button class="b2btn" data-do="resx">Zrušiť výsledok</button></details>
+<details><summary>Play-off pavúk</summary><select id="o-m">${PO.map((o,i)=>`<option value="${i}">${o[1]}</option>`).join("")}</select><select id="o-a"></select><select id="o-b"></select><button class="b1btn" data-do="po">Pridať do pavúka</button></details>
+<details><summary>Tabuľka tímu (body, zápasy…)</summary><select id="t-n"></select><div class="two">${F.map((f,i)=>`<label>${f}<input id="t-${i}" type="number"></label>`).join("")}</div><button class="b1btn" data-do="tab">Uložiť tabuľku</button></details>
+<details><summary>Štatistiky hráča</summary><select id="p-n">${players.map(y=>`<option>${y.n}</option>`).join("")}</select><div class="two"><label>Góly<input id="p-g" type="number" min="0"></label><label>Asistencie<input id="p-a" type="number" min="0"></label><label>Trestné min.<input id="p-m" type="number" min="0"></label></div><button class="b1btn" data-do="pl">Uložiť hráča</button></details>
+<details><summary>Brankári</summary><div class="two"><label>David %<input id="gk-David" type="number" min="0" max="100"></label><label>Simon %<input id="gk-Simon" type="number" min="0" max="100"></label></div><button class="b1btn" data-do="gk">Uložiť úspešnosť</button></details>
+<details><summary>Tipovanie</summary><button class="b2btn" data-do="lock">Zamknúť / odomknúť tipy</button></details>
+<p id="adm-msg" role="status"></p><button class="b2btn" data-do="close">Zavrieť</button></dialog>`);
+function fill(){
+ const keep=id=>q(id).value,set=(id,h)=>{const v=keep(id);q(id).innerHTML=h;if(v)q(id).value=v};
+ set("r-m",getAllMatches().map(m=>`<option value="${m.key}">${m.no}: ${m.a} vs ${m.b}</option>`).join(""));
+ const t=allTeams.map(y=>`<option>${y.n}</option>`).join("");["o-a","o-b","t-n"].forEach(i=>set(i,t));
+ const r=matchResults[q("r-m").value];q("r-a").value=r?.home_score??"";q("r-b").value=r?.away_score??"";q("r-ot").checked=!!D.ot[q("r-m").value];
+ const tr=rows().find(y=>y.cells[1].textContent===q("t-n").value);if(tr)read(tr).forEach((v,i)=>q("t-"+i).value=v);
+ const y=players.find(z=>z.n===q("p-n").value);["g","a","m"].forEach(k=>q("p-"+k).value=y[k]);
+ ["David","Simon"].forEach(n=>q("gk-"+n).value=D.gk[n]||0);
 }
-function tick(){
- document.getElementById("cd-main").innerHTML=boxes(at("13:30"));
- document.querySelectorAll(".mcd").forEach(e=>e.textContent=short(+e.dataset.t));
-}
-["13:30","14:03","14:36","15:09","15:42","16:15"].forEach((t,i)=>baseMatches[i].time="31. 12. o "+t);
-new MutationObserver(cards).observe(document.getElementById("matches"),{childList:true});
-new MutationObserver(names).observe(document.getElementById("tables"),{childList:true});
-drawMatches();cards();names();setInterval(tick,1000);
+q("adm-open").onclick=()=>{q("adm-msg").textContent="";fill();q("adm").showModal()};
+["r-m","t-n","p-n"].forEach(i=>q(i).onchange=fill);
+q("adm").addEventListener("click",async e=>{
+ const a=e.target.dataset.do;if(!a)return;if(a=="close")return q("adm").close();if(!isAdmin())return;
+ const say=t=>q("adm-msg").textContent=t;
+ try{
+  if(a=="res"){const k=q("r-m").value,h=q("r-a").value,w=q("r-b").value;if(h===""||w==="")return say("Zadaj obe skóre.");
+   D.ot[k]=q("r-ot").checked&&h!==w;await save();if(!await saveMatchResult(k,+h,+w))return}
+  if(a=="resx"){const k=q("r-m").value,{error}=await sb.from("cft_match_results").delete().eq("match_key",k);if(error)throw error;delete matchResults[k]}
+  if(a=="po"){const [k,n,t]=PO[q("o-m").value],A=q("o-a").value,B=q("o-b").value;if(A===B)return say("Vyber dva rôzne tímy.");
+   const {error}=await sb.from("cft_pickem_matches").upsert({match_key:k,no:n,team_a:A,team_b:B,group_name:"Play-off",match_time:"31. 12. o "+t,tip_open:true,is_custom:true});if(error)throw error;
+   saveLocalCustomMatches(loadLocalCustomMatches().filter(m=>m.key!==k));await loadCustomMatches()}
+  if(a=="tab"){const n=q("t-n").value,tr=rows().find(y=>y.cells[1].textContent===n),now=read(tr),e2={...D.tab[n]};
+   K.forEach((k,i)=>e2[k]=(e2[k]||0)+Number(q("t-"+i).value)-now[i]);D.tab[n]=e2;await save()}
+  if(a=="pl"){D.pl[q("p-n").value]={g:+q("p-g").value,a:+q("p-a").value,m:+q("p-m").value};await save()}
+  if(a=="gk"){D.gk={David:+q("gk-David").value,Simon:+q("gk-Simon").value};await save()}
+  if(a=="lock")q("pickem-lock-toggle").click();
+  draw();drawPicks();fill();say("Uložené ✔");
+ }catch(err){say("Neuložilo sa: "+err.message)}
+});
+const ua=updateAuth;updateAuth=function(){ua();q("adm-open").hidden=!isAdmin()};
+updateAuth();draw();load();
+setInterval(async()=>{if(q("adm").open)return;await loadCustomMatches();await loadTournamentData();load()},30000);
 })();
 </script>
 </body>
 </html>
-```
