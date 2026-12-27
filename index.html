@@ -1,4 +1,15 @@
 
+
+
+
+Romanko Kubo
+
+
+index-v3
+
+Exportovať
+
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1026,7 +1037,7 @@ addEventListener("scroll",mark,{passive:true});mark()})();
 const $=id=>document.getElementById(id),done=k=>{const r=matchResults[k];return r?.completed&&r.home_score!==r.away_score?r:null};
 const teams=()=>[...new Set(baseMatches.flatMap(m=>[m.a,m.b]))];
 function power(t){
- const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.02,"Kata + Palcut":0.09,"Buco + Marko":0.12};
+ const BASE={"Roman + Richard":0.75,"Lukas + Dano":0.75,"Ivan + Tomo":0.03,"Kata + Palcut":0.10,"Buco + Marko":0.12};
  let all=6,good=all*(BASE[t]??0.5);
  getAllMatches().filter(m=>m.a===t||m.b===t).forEach(m=>{
   allPicks.forEach(p=>{if(p.match_key===m.key&&(p.pick===m.a||p.pick===m.b)){all++;if(p.pick===t)good++}});
