@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -731,13 +732,22 @@ function bracket(){
  q("br").innerHTML=PO.map(([k,n,t,a,b],i)=>{
   const m=customMatches.find(y=>y.key===k),r=matchResults[k];
   if(g[0]&&g[1]&&i<2){a=g[i][0];b=g[1-i][1]}
-  return `<div class="card ${i==2?"fin":""}"><h3>${n}</h3><div>${t}</div><h3>${m?m.a:a}</h3><div>${r?.completed?r.home_score+" : "+r.away_score:"vs"}</div><h3>${m?m.b:b}</h3></div>`}).join("");
+  return `<div class="card ${i==2?"fin":""}"><h3>${n}</h3><div>${t}</div><p class="mcd" data-t="${at(t)}">${left(at(t))}</p><h3>${m?m.a:a}</h3><div>${r?.completed?r.home_score+" : "+r.away_score:"vs"}</div><h3>${m?m.b:b}</h3></div>`}).join("");
 }
 function clock(){
  const d=Math.max(0,at(START[0])-Date.now())/1000|0;
  q("cd-main").innerHTML=d?[[d/86400|0,"dni"],[d/3600%24|0,"hodiny"],[d/60%60|0,"minúty"],[d%60,"sekundy"]].map(v=>`<div><b>${p(v[0])}</b>${v[1]}</div>`).join(""):"<div><b>Hráme!</b></div>";
 }
-setInterval(clock,1000);clock();
+/* odpočet pri každom zápase */
+function left(t){const d=t-Date.now();if(d<=0)return d>-28*60000?"Práve sa hrá":"Odohrané";
+ const v=d/1000|0,days=v/86400|0;return "Začína o "+(days?days+" d ":"")+p(v/3600%24|0)+":"+p(v/60%60|0)+":"+p(v%60)}
+function cards(){const all=getAllMatches();
+ document.querySelectorAll("#matches .match-card").forEach((k,i)=>{const h=(all[i]?.time||"").match(/\d{1,2}:\d{2}/);
+  if(h&&!k.querySelector(".mcd"))k.insertAdjacentHTML("beforeend",`<p class="mcd" data-t="${at(h[0].padStart(5,"0"))}"></p>`)});
+ ticks()}
+function ticks(){document.querySelectorAll(".mcd").forEach(e=>e.textContent=left(+e.dataset.t))}
+new MutationObserver(cards).observe(q("matches"),{childList:true});
+setInterval(()=>{clock();ticks()},1000);clock();drawMatches();
 
 /* vlastné úpravy tabuľky a štatistík */
 const F=["Zápasy","Výhry","Remízy","Prehry","Góly dal","Góly dostal","Body"],K=["z","v","pp","p","gf","ga","b"];
