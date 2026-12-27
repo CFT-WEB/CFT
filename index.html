@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1294,34 +1295,37 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#rating">⭐ Rating</a>');
 <script>
 (()=>{
 const $=id=>document.getElementById(id),K=[1,2,3,4,5];
-$("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tabuľka tipérov</h3><ol class="lb" id="tb"></ol></div></div></div></section>');
+$("pickem2").insertAdjacentHTML("afterend",'<section id="strelci"><div class="wrap"><h2>Top 5 strelcov</h2><p class="lead">Tipni si poradie najlepších strelcov do 31. 12. o 10:30. Presné miesto sú 2 body, hráč v top 5 na inom mieste 1 bod.</p><div class="grid"><form class="card t5" id="tf"></form><div class="card"><h3>Tipy všetkých a body</h3><ol class="lb" id="tb"></ol></div></div></div></section>');
 const f=$("tf");
-const syncOptions=()=>{
- const chosen=new Set(K.map(i=>$("t5-"+i).value).filter(Boolean));
- K.forEach(i=>{
-  const s=$("t5-"+i);
-  [...s.options].forEach(o=>{
-   if(!o.value)return;
-   o.disabled=o.value!==s.value&&chosen.has(o.value);
-  });
- });
-};
-K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>{dirty=true;syncOptions()};l.append(i+".",s);f.append(l)});
+K.forEach(i=>{const l=document.createElement("label"),s=document.createElement("select");s.id="t5-"+i;s.append(new Option("Vyber hráča",""),...players.map(p=>new Option(p.n,p.n)));s.onchange=()=>{dirty=true;uniq()};l.append(i+".",s);f.append(l)});
 f.insertAdjacentHTML("beforeend",'<button class="b1btn" id="t5-ok">Uložiť tip</button><p class="note" id="t5-msg" role="status"></p>');
 let dirty=false,owner=null;
+/* hráč vybraný na jednom mieste sa nedá vybrať na inom */
+function uniq(){
+ const chosen=K.map(i=>$("t5-"+i).value);
+ K.forEach((i,k)=>[...$("t5-"+i).options].forEach(o=>o.disabled=!!o.value&&chosen.some((v,j)=>j!==k&&v===o.value)));
+}
+/* priebežne načíta tipy ostatných */
+async function refresh(){
+ await loadProfiles();
+ const {data,error}=await sb.from("pickem_picks").select("user_id,match_key,pick").like("match_key","top%");
+ if(error)return console.error(error);
+ allPicks=allPicks.filter(x=>!x.match_key.startsWith("top")).concat(data||[]);
+ draw();
+}
 const locked=()=>Date.now()>=new Date("2026-12-31T10:30:00+01:00")||globalLocked;
 const msg=t=>$("t5-msg").textContent=t;
 function draw(){
  if(owner!==userId){owner=userId;dirty=false;msg("");K.forEach(i=>$("t5-"+i).value="")}
  K.forEach(i=>{const s=$("t5-"+i),mine=allPicks.find(x=>x.user_id===userId&&x.match_key==="top"+i);if(!dirty&&userId&&mine)s.value=mine.pick;s.disabled=!userId||locked()});
- syncOptions();
  $("t5-ok").disabled=!userId||locked();
  if(!userId)msg("Na tipovanie sa musíš prihlásiť.");else if(locked())msg("Tipovanie je uzamknuté.");
  const top=players.filter(p=>p.g>0).sort((a,b)=>b.g-a.g||b.a-a.a).slice(0,5).map(p=>p.n);
  const rows=Object.entries(profileNames).map(([id,n])=>{const t=allPicks.filter(x=>x.user_id===id&&x.match_key.startsWith("top"));
-  return{n,c:t.length,b:t.reduce((s,x)=>s+(top[+x.match_key.slice(3)-1]===x.pick?2:top.includes(x.pick)?1:0),0)}}).filter(r=>r.c).sort((a,b)=>b.b-a.b||a.n.localeCompare(b.n));
- $("tb").replaceChildren(...rows.map((r,i)=>{const li=document.createElement("li");[i+1+".",r.n,r.b+" b"].forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;if(k==2)s.className="v";li.append(s)});return li}));
+  return{n,c:t.length,tip:K.map(i=>i+". "+(t.find(x=>x.match_key==="top"+i)?.pick||"–")).join(" · "),b:t.reduce((s,x)=>s+(top[+x.match_key.slice(3)-1]===x.pick?2:top.includes(x.pick)?1:0),0)}}).filter(r=>r.c).sort((a,b)=>b.b-a.b||a.n.localeCompare(b.n));
+ $("tb").replaceChildren(...rows.map((r,i)=>{const li=document.createElement("li");[i+1+".",r.n,r.b+" b"].forEach((t,k)=>{const s=document.createElement("span");s.textContent=t;if(k==1){const m=document.createElement("small");m.textContent=r.tip;s.append(document.createElement("br"),m)}if(k==2)s.className="v";li.append(s)});return li}));
  if(!rows.length)$("tb").textContent="Zatiaľ nikto netipoval.";
+ uniq();
 }
 f.onsubmit=async e=>{
  e.preventDefault();if(!userId||locked())return;
@@ -1332,7 +1336,7 @@ f.onsubmit=async e=>{
  if(error)return msg("Neuložilo sa: "+error.message);
  await loadTipsFromServer();dirty=false;draw();msg("Tip je uložený ✔");
 };
-draw();setInterval(draw,3000);
+draw();setInterval(draw,3000);setInterval(refresh,30000);
 document.querySelector('nav a[href="#pickem2"]')?.insertAdjacentHTML("afterend",'<a href="#strelci">Top 5</a>');
 $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#strelci">🥅 Top 5 strelcov</a>');
 })();
