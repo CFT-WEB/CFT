@@ -1567,241 +1567,219 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#strelci">🥅 Top 5 strelc
 })();
 </script>
 <!-- CFT Hokejová aréna -->
+
 <style>
-#hk button,#hk input{font:700 16px Barlow,sans-serif;color:var(--ink);background:var(--surf);border:1px solid var(--line);border-radius:10px;padding:10px 16px}
-#hk button{cursor:pointer}#hk button:disabled{opacity:.4;cursor:default}
-#hk .row{display:flex;flex-wrap:wrap;gap:8px;margin:12px 0;align-items:center}
-#hk h3{margin:36px 0 12px;font-size:30px}
-#hk-stage{position:relative;border-radius:18px;overflow:hidden;background:#050d24;user-select:none;-webkit-user-select:none}
-#hk-g3{display:block;width:100%;aspect-ratio:16/9;touch-action:none}
-#hk-stage:fullscreen #hk-g3,#hk-stage.full #hk-g3{height:100%;aspect-ratio:auto}
-#hk-stage.full{position:fixed;inset:0;z-index:9999;border-radius:0}
-#hk-hud{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#050d24d9;color:#fff;font:800 20px Barlow,sans-serif;padding:6px 16px;border-radius:8px;white-space:nowrap;border-bottom:3px solid #FFC400}
-#hk-hud:empty{display:none}
-#hk #hk-fs{position:absolute;top:8px;right:8px;padding:6px 10px}
-#hk-joy,#hk #hk-shot{position:absolute;bottom:14px;width:96px;height:96px;border-radius:50%;touch-action:none;display:none}
-#hk-joy{left:14px;background:#ffffff26;border:2px solid #fff8}
-#hk-joy i{position:absolute;left:28px;top:28px;width:40px;height:40px;border-radius:50%;background:#fff;pointer-events:none}
-#hk #hk-shot{right:14px;background:#D32030cc;border:2px solid #fff;color:#fff}
-#hk-stage.play #hk-shot{display:block}
-@media(pointer:coarse){#hk-stage.play #hk-joy{display:block}#hk-g3{aspect-ratio:4/3}}
-#hk-bar{position:absolute;bottom:4px;left:30%;height:8px;background:#FFC400;border-radius:4px}
-#hk .cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:8px}
-#hk .cards button{text-align:left}#hk .cards button.on{border-color:var(--orange);box-shadow:inset 0 0 0 1px var(--orange)}
-#hk small{display:block;font-weight:400;color:var(--muted)}
-#hk-3d{display:block;width:100%;height:320px;border-radius:18px;background:radial-gradient(circle at 50% 35%,#2A5BBE,#050d24);cursor:grab;touch-action:pan-y;margin-bottom:8px}
-#hk table{width:100%;border-collapse:collapse}#hk td,#hk th{padding:9px;text-align:left;border-bottom:1px solid var(--line)}#hk tr.me{background:var(--tint)}
+nav #nav-hk{display:block!important;margin-left:auto;padding:9px 14px;border:2px solid var(--orange);border-radius:99px;white-space:nowrap}
+nav #nav-hk+#auth{margin-left:6px!important}
+#hokej{scroll-margin-top:70px}
+#hokej .hb{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0;align-items:center}
+#hokej button,#hokej select{font:700 16px "Barlow Condensed",sans-serif;padding:9px 16px;border-radius:10px;border:1px solid #4DE3FF;background:#0B1D3D;color:#fff;cursor:pointer}
+#hokej button:disabled{opacity:.45;cursor:default}
+#hk-stage{position:relative;border-radius:16px;overflow:hidden;background:#050b18;touch-action:none}
+#hk-stage canvas{display:block;width:100%}
+#hk-score{position:absolute;top:8px;left:50%;transform:translateX(-50%);background:#000b;color:#fff;padding:4px 16px;border-radius:8px;font:800 22px "Barlow Condensed",sans-serif;white-space:nowrap}
+#hk-goal{position:absolute;inset:0;display:none;place-items:center;font:800 clamp(50px,13vw,140px) "Barlow Condensed",sans-serif;color:#FFD447;text-shadow:0 0 30px #f30,0 6px 0 #900;pointer-events:none}
+#hk-goal.on{display:grid;animation:hkg .6s cubic-bezier(.2,2,.4,1)}
+@keyframes hkg{from{transform:scale(0) rotate(-20deg)}}
+#hokej .hg{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+#hokej .hc{background:#0B1D3D;color:#fff;border-radius:12px;padding:12px}
+#hk-shop{grid-template-columns:repeat(auto-fit,minmax(145px,1fr));margin-top:10px}
+#hk-shop .hk-item{background:#142d50;border:1px solid #31527c;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
+#hk-shop .hk-item b{color:#ffd447}#hk-shop .hk-item button{width:100%;padding:7px}
+#hk-leaders{padding-left:26px;margin:10px 0}#hk-leaders li{padding:7px;border-bottom:1px solid #31527c}
+#hk-wallet{font-weight:800;color:#ffd447}#hk-shop .hk-item small{color:#b9c9e5}
+#hokej .hg>.hc{min-width:0}
+#hokej h3{margin:22px 0 8px}
 </style>
+<section id="hokej"><div class="wrap"><h2>🏒 Hokej 3 na 3</h2>
+<p class="lead">3 proti 3 · WASD alebo šípky = pohyb, medzerník = strela. Na mobile ťukni na ľad. V online režime hľadáš živého súpera; obaja musíte mať otvorenú stránku.</p>
+<div class="hc" id="hk-info"></div>
+<div class="hg">
+ <div class="hc"><h3>🛒 Hokejový obchod</h3><p>Za odohrané zápasy získavaš coiny. Nakúp si výbavu a oslavy.</p><div id="hk-wallet"></div><div id="hk-shop" class="hg"></div></div>
+ <div class="hc"><h3>🏆 Rebríček hráčov</h3><p>Poradie podľa ELO. Prihlásení hráči sa ukladajú online.</p><ol id="hk-leaders"><li>Načítavam hráčov…</li></ol><button id="hk-refresh">Obnoviť tabuľku</button></div>
+</div>
+<div class="hb"><button id="hk-bot">Hrať proti botom</button><button id="hk-pvp">Hrať proti hráčovi</button><span id="hk-q"></span></div>
+<div id="hk-stage"><div id="hk-score">0 : 0</div><div id="hk-goal">GÓÓÓL!</div></div>
+</div></section>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
-document.querySelector("footer").insertAdjacentHTML("beforebegin",'<section id="hokej"><div class="wrap" id="hk"><h2>Hokej</h2><p class="lead" id="hk-info"></p><div id="hk-stage"><canvas id="hk-g3"></canvas><div id="hk-hud"></div><button id="hk-fs" type="button" aria-label="Celá obrazovka">⛶</button><div id="hk-joy"><i></i></div><button id="hk-shot" type="button">Strela</button><div id="hk-bar"></div></div><p id="hk-msg" role="status">PC: šípky alebo WASD, medzerník strieľa. Telefón: joystick a tlačidlo Strela.</p><div class="row"><input id="hk-name" maxlength="14" placeholder="Prezývka v zápase"><button id="hk-net" type="button">Hrať proti hráčovi</button><button id="hk-stop" type="button">Vzdať / zrušiť</button></div><h3>Súperi</h3><div class="cards" id="hk-bots"></div><h3>Rebríček</h3><table><thead><tr><th>#</th><th>Meno</th><th>ELO</th><th>Výhry</th><th>Prehry</th></tr></thead><tbody id="hk-lb"></tbody></table><p id="hk-lbn"></p><h3>Obchod</h3><canvas id="hk-3d"></canvas><p id="hk-desc"></p><div class="row"><button id="hk-buy" type="button"></button></div><div class="row" id="hk-tabs"></div><div class="cards" id="hk-shop"></div></div></section>');
-const $=id=>document.getElementById(id);
-document.querySelector('nav a[href="#sutaze"]')?.insertAdjacentHTML("afterend",'<a href="#hokej">Hokej</a>');
-$("sheet")?.insertAdjacentHTML("beforeend",'<a href="#hokej">🏒 Hokej</a>');
-
-const row=(t,s)=>s.split(";").map(r=>{const [id,n,c,v,col]=r.split("|");return{t,id,n,c:+c,v:+v,col}});
-const items=[...row("stick","drevo|Drevená hokejka|0|9|#8B5A2B;karbon|Kompozit 75 flex|120|11|#222222;magnet|Lepivá čepeľ|260|12|#7B3FF2;ohen|Tvrdá delovka|450|15|#E8451A;bum|Zahnutá čepeľ|600|14|#0FA37F;legenda|Zlatá hokejka|1000|17|#D4A017"),
- ...row("skate","korcule|Staré po bratovi|0|3.4|#6B4A32;rekre|Rekreačné|90|3.7|#2f3d55;ostre|Nabrúsené|180|4|#1D4696;liga|Ligové|320|4.3|#151515;pro|Profi karbón|500|4.6|#C92A3E;raketa|Šprintérske|800|5|#e8e8e8"),
- ...row("glove","rukav|Zimné rukavice|0|0|#444444;hrac|Hráčske rukavice|100|4|#1D4696;kozene|Kožené rukavice|280|8|#8B5A2B;profi|Profi rukavice|600|12|#C92A3E")];
-const cats={stick:"Hokejky",skate:"Korčule",glove:"Rukavice"};
-const bots="Očkov|900|8|22|2.5|#8B5A2B;Pobedim|1000|9|24|2.8|#222222;Podolie|1100|10|27|3.2|#222222;Hrachovište|1200|11|30|3.5|#7B3FF2;Čachtice|1300|13|33|3.8|#0FA37F;Nové Mesto|1400|14|37|4.1|#E8451A;Piešťany|1550|16|42|4.5|#E8451A;Trenčín|1700|18|48|5|#D4A017".split(";").map((r,L)=>{const [n,elo,pow,ctl,spd,col]=r.split("|");return{n,L,gr:{elo:+elo,pow:+pow,ctl:+ctl,spd:+spd,col,curve:L>4?1:0}}});
-let s={coins:0,elo:1000,w:0,l:0,own:["drevo","korcule","rukav"],stick:"drevo",skate:"korcule",glove:"rukav"};
-try{Object.assign(s,JSON.parse(localStorage.getItem("cft-hokej")))}catch(_){}
-if(!s.own.includes("rukav"))s.own.push("rukav");
-const save=()=>{try{localStorage.setItem("cft-hokej",JSON.stringify(s))}catch(_){}};
-const get=id=>items.find(i=>i.id===id)||items[0];
-const gear=()=>{const k=get(s.stick);return{elo:s.elo,pow:k.v,col:k.col,curve:["bum","legenda"].includes(k.id)?1:0,ctl:({drevo:24,karbon:28,magnet:40,ohen:30,bum:34,legenda:40})[k.id]+get(s.glove).v,spd:get(s.skate).v}};
-let mode=null,w,me=0,lobby,room,seen=0,tick=0,opp=bots[0],tab="stick",sel="drevo",charge=0,holding=false,touch=null,other={x:0,y:0,fire:0,ch:0};
-const keys={},inp={x:0,y:0,ch:0,fire:0},joy={x:0,y:0};
-const msg=t=>$("hk-msg").textContent=t;
-const el=(t,props,...kids)=>{const e=Object.assign(document.createElement(t),props);e.append(...kids);return e};
-function ui(){
- $("hk-info").textContent=`ELO ${s.elo}. Výhry ${s.w}, prehry ${s.l}. Mince ${s.coins}.`;
- $("hk-net").disabled=!!mode||!T;$("hk-stop").disabled=!mode;$("hk-stage").classList.toggle("play",!!mode&&mode!=="search");
- $("hk-bots").replaceChildren(...bots.map(b=>{const open=b.gr.elo<=s.elo+250&&(b.gr.elo>=s.elo-250||(b.L===7&&s.elo>1700));
-  return el("button",{type:"button",disabled:!!mode||!open||!T,onclick:()=>{opp=b;start("bot",gear(),b.gr,90);msg(`Súper: ${b.n}. Si modrý, útočíš doprava.`)}},b.n,el("small",{textContent:`ELO ${b.gr.elo}`+(open?"":b.gr.elo>s.elo?" · zamknutý":" · už je slabý")}))}));
- $("hk-tabs").replaceChildren(...Object.keys(cats).map(c=>el("button",{type:"button",textContent:cats[c],disabled:tab===c,onclick:()=>{tab=c;sel=s[c];ui()}})));
- $("hk-shop").replaceChildren(...items.filter(i=>i.t===tab).map(i=>el("button",{type:"button",className:sel===i.id?"on":"",onclick:()=>{sel=i.id;ui()}},i.n,el("small",{textContent:s[i.t]===i.id?"Používaš":s.own.includes(i.id)?"Máš":i.c+" mincí"}))));
- const i=get(sel),has=s.own.includes(i.id),on=s[i.t]===i.id,buy=$("hk-buy");
- $("hk-desc").textContent=i.n+": "+(i.t==="stick"?"sila strely "+i.v:i.t==="skate"?"rýchlosť "+i.v:"vedenie puku +"+i.v);
- buy.textContent=on?"Používaš":has?"Nasadiť":s.coins<i.c?`Chýba ${i.c-s.coins} mincí`:`Kúpiť za ${i.c} mincí`;
- buy.disabled=!!mode||on||(!has&&s.coins<i.c);
- buy.onclick=()=>{if(!has){s.coins-=i.c;s.own.push(i.id)}s[i.t]=i.id;save();ui()};
- show3d(i);
+const $=i=>document.getElementById('hk-'+i), T=window.THREE;
+document.getElementById('auth').insertAdjacentHTML('beforebegin','<a id="nav-hk" href="#hokej">🏒 Hokej</a>');
+document.getElementById('sheet')?.insertAdjacentHTML('beforeend','<a href="#hokej">🏒 Hokej</a>');
+const f=document.querySelector('footer'); if(f)f.before(document.getElementById('hokej'));
+if(!T){$('info').textContent='Hru sa nepodarilo načítať. Skontroluj internet a obnov stránku.';return}
+const LG=[['Krajská liga',0],['2. liga',1000],['1. liga',2200],['Extraliga',3500],['AHL',5000],['NHL',7000]];
+const lg=e=>LG.reduce((a,l,i)=>e>=l[1]?i:a,0);
+// id: [názov, typ, cena, farba/hodnota]
+const IT={
+red:['Červený dres','dres',0,0xe0334f],gold:['Zlatý dres','dres',600,0xf5b800],green:['Zelený dres','dres',300,0x18b868],purple:['Fialový dres','dres',400,0x8a3ff0],
+wood:['Drevená hokejka','hokejka',0,0x9a6a35],neon:['Neónová hokejka','hokejka',250,0x39ff88],fire:['Ohnivá hokejka','hokejka',500,0xff5a00],
+white:['Biela prilba','prilba',0,0xffffff],black:['Čierna prilba','prilba',150,0x111111],gpril:['Zlatá prilba','prilba',700,0xffd447],
+glove0:['Základné rukavice','rukavice',0,0x202b42],glove1:['Modré rukavice','rukavice',250,0x248bff],glove2:['Zlaté rukavice','rukavice',650,0xffd447],glove3:['Plamenné rukavice','rukavice',900,0xff5a00],
+blade0:['Klasická čepeľ','cepeľ',0,0xffffff],blade1:['Modrá čepeľ','cepeľ',300,0x32aaff],blade2:['Neónová čepeľ','cepeľ',550,0x39ff88],blade3:['Zlatá čepeľ','cepeľ',800,0xffd447],
+jump:['Skoky','oslava',0],spin:['Piruety','oslava',300],conf:['Konfety','oslava',500],fw:['Ohňostroj','oslava',900],
+a1:['Hala: 1 000 divákov','arena',500,1],a2:['Aréna: 5 000 divákov','arena',1500,2],a3:['Štadión: 18 000 divákov','arena',4000,3]};
+const DEF={elo:0,coins:100,w:0,l:0,own:['red','wood','white','jump','glove0','blade0'],eq:{dres:'red',hokejka:'wood',prilba:'white',rukavice:'glove0',cepeľ:'blade0',oslava:'jump'},arena:0};
+let S={...DEF},uid=null,name='Hosť',key='hk-guest';
+const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}};
+function who(u){uid=u?.id||null;name=u?(u.user_metadata?.username||u.email?.split('@')[0]||'Hráč'):'Hosť';key='hk-'+(uid||'guest');
+ S=JSON.parse(JSON.stringify(DEF));try{Object.assign(S,JSON.parse(localStorage.getItem(key)))}catch(e){}
+ ui();arena();dress();track();loadLeaders();renderShop();savePlayer()}
+function ui(){const i=lg(S.elo),n=LG[i+1];
+ $('info').textContent=`${name} | ${LG[i][0]} | ELO ${S.elo} | 🪙 ${S.coins} | Kapacita arény: ${[500,1000,5000,18000][Math.max(lg(S.elo),S.arena||0)]} divákov${n?` (do ligy ${n[0]} chýba ${n[1]-S.elo})`:''}`}
+// ---------- 3D ----------
+const R=new T.WebGLRenderer({antialias:true}),sc=new T.Scene(),cam=new T.PerspectiveCamera(48,16/10,1,500);
+$('stage').prepend(R.domElement);
+sc.add(new T.HemisphereLight(0xffffff,0x334466,1));
+const M=c=>new T.MeshLambertMaterial({color:c}),mesh=(g,c,x=0,y=0,z=0,p=sc)=>{const m=new T.Mesh(g,M(c));m.position.set(x,y,z);p.add(m);return m},box=(w,h,d,...a)=>mesh(new T.BoxGeometry(w,h,d),...a);
+box(62,1,32,0xeaf6ff,0,-.5,0);box(.5,.05,32,0xd8213c,0,.03,0);
+[-10,10].forEach(x=>box(.6,.05,32,0x1c5bd8,x,.03,0));
+[-16,16].forEach(z=>box(62,1.6,.4,0x1c3f7a,0,.8,z));[-31,31].forEach(x=>box(.4,1.6,32,0x1c3f7a,x,.8,0));
+[-27,27].forEach(x=>{const d=Math.sign(x)*2;[-3,3].forEach(z=>box(.4,3,.4,0xe0103a,x,1.5,z));box(.4,.4,6.4,0xe0103a,x,3,0);box(.1,3,6,0x99a4b8,x+d,1.5,0)});
+let stands=new T.Group();sc.add(stands);let fans;
+function arena(){sc.remove(stands);stands=new T.Group();sc.add(stands);
+ const lv=Math.min(3,Math.max(lg(S.elo),S.arena||0)),nhl=lg(S.elo)==5,rows=[3,6,10,14][lv];sc.background=new T.Color(nhl?0x14002e:0x050b18);
+ const col=[0xff3d6e,0xffd447,0x4de3ff,0xffffff,0x7cffb0];fans=new T.Group();stands.add(fans);
+ const g=new T.BoxGeometry(.8,1.2,.8),ms=col.map(M);
+ for(let r=0;r<rows;r++){[[0,-18-r*2,66,2],[-33-r*2,0,2,36],[33+r*2,0,2,36]].forEach(([x,z,w,d])=>{
+  box(w,1+r,d,nhl?0x2a1458:0x1a2744,x,(1+r)/2-.5,z,stands);
+  const long=Math.max(w,d);for(let i=-long/2+1;i<long/2;i+=[4,2.6,1.8,1.3][lv]){const m=new T.Mesh(g,ms[Math.random()*5|0]);m.position.set(w>d?x+i:x,r+1,w>d?z:z+i);m.userData.y=r+1;fans.add(m)}})}
+ if(nhl||lv==3){box(12,4,1,0x101010,0,rows+9,-18,stands);box(11,3,.2,0x4de3ff,0,rows+9,-17.4,stands);
+  for(let x=-30;x<=30;x+=10)box(2,.5,2,0xfff6c0,x,rows+12,-16,stands)}
+ if(nhl){const r=mesh(new T.TorusGeometry(6,.35,8,48),0xffd447,0,.05,0,stands);r.rotation.x=Math.PI/2}}
+const P=[...Array(6)].map((_,i)=>{const g=new T.Group();sc.add(g);
+ const body=mesh(new T.CylinderGeometry(.8,1,2,10),0,0,1.7,0,g),head=mesh(new T.SphereGeometry(.6,12,10),0xffd2a8,0,3.2,0,g),
+ helm=mesh(new T.SphereGeometry(.68,12,8,0,7,0,1.6),0,0,3.3,0,g),stick=box(2.4,.2,.2,0,1.4,.6,.8,g),
+ blade=box(.7,.18,.55,0xffffff,2.45,.55,.8,g),
+ gloves=[mesh(new T.SphereGeometry(.32,8,8),0x202b42,-.75,1.2,.55,g),mesh(new T.SphereGeometry(.32,8,8),0x202b42,.75,1.2,.55,g)];
+ [-.45,.45].forEach(z=>box(.6,.8,.5,0x111827,0,.4,z,g));
+ if(!i){const r=mesh(new T.TorusGeometry(1.4,.15,6,24),0xffee00,0,.1,0,g);r.rotation.x=Math.PI/2}
+ return{g,body,helm,stick,blade,gloves,team:i<3?0:1,role:i%3,x:0,z:0,cd:0}});
+const puck=mesh(new T.CylinderGeometry(.55,.55,.3,14),0x111111);
+let foe={dres:'blue',hokejka:'wood',prilba:'white',oslava:'jump'};
+function dress(){P.forEach(p=>{const e=(p.team==(net?.guest?1:0))?S.eq:foe;
+ p.body.material.color.set(IT[e.dres]?.[3]??0x2468e8);p.stick.material.color.set(IT[e.hokejka]?.[3]??0x9a6a35);p.helm.material.color.set(IT[e.prilba]?.[3]??0xffffff);
+ p.blade.material.color.set(IT[e.cepeľ]?.[3]??0xffffff);p.gloves.forEach(g=>g.material.color.set(IT[e.rukavice]?.[3]??0x202b42))})}
+function renderShop(){
+ const root=$('shop');if(!root)return;
+ $('wallet').textContent=`🪙 Tvoje coiny: ${S.coins}`;
+ root.replaceChildren();
+ Object.entries(IT).forEach(([id,it])=>{
+  const [label,type,cost]=it,card=document.createElement('div');card.className='hk-item';
+  const owned=S.own.includes(id),equipped=S.eq[type]===id;
+  const title=document.createElement('b');title.textContent=label;
+  const meta=document.createElement('small');meta.textContent=cost?`Cena: ${cost} coinov`:'Zadarmo';
+  const btn=document.createElement('button');btn.textContent=equipped?'Používaš':owned?'Vybaviť':`Kúpiť · ${cost} 🪙`;btn.disabled=equipped||(!owned&&S.coins<cost);
+  btn.onclick=()=>{if(!S.own.includes(id)){if(S.coins<cost)return;S.coins-=cost;S.own.push(id)}
+   if(type==='arena'){S.arena=it[3];}else S.eq[type]=id;
+   save();renderShop();arena();dress()};
+  card.append(title,meta,btn);root.append(card);
+ });
 }
-/* rebríček */
-async function board(push){
- const uid=typeof userId!=="undefined"&&userId;
- let {data,error}=await sb.from("cft_hokej").select("*").order("elo",{ascending:false}).limit(100);
- if(!error&&uid){const mine=data.find(r=>r.user_id===uid);
-  if(push||!mine){if(!mine&&s.uid&&s.uid!==uid)Object.assign(s,{elo:1000,w:0,l:0});
-   const row={user_id:uid,username:user,elo:s.elo,w:s.w,l:s.l};({error}=await sb.from("cft_hokej").upsert(row));
-   if(!error)data=[...data.filter(r=>r.user_id!==uid),row].sort((a,b)=>b.elo-a.elo)}
-  else Object.assign(s,{elo:mine.elo,w:mine.w,l:mine.l});
-  s.uid=uid;save();if(!mode)ui()}
- const list=error?[{username:"Ty (len toto zariadenie)",elo:s.elo,w:s.w,l:s.l}]:data;
- $("hk-lb").replaceChildren(...list.map((r,n)=>el("tr",{className:r.user_id&&r.user_id===uid?"me":""},...[n+1,r.username,r.elo,r.w,r.l].map(v=>el("td",{textContent:v})))));
- $("hk-lbn").textContent=error?"Spoločný rebríček ešte nie je zapnutý.":uid?"":"Prihlás sa hore na stránke, aby si bol v rebríčku.";
+async function loadLeaders(){
+ const el=$('leaders');if(!el)return;
+ try{const {data,error}=await sb.from('hockey_players').select('player_name,elo,wins,losses').order('elo',{ascending:false}).limit(20);
+  if(error)throw error;el.replaceChildren();
+  (data||[]).forEach((r,i)=>{const li=document.createElement('li');li.textContent=`${i+1}. ${r.player_name||'Hráč'} — ${r.elo||0} ELO · ${r.wins||0} V / ${r.losses||0} P`;el.append(li)});
+  if(!data?.length)el.textContent='Zatiaľ tu nie sú žiadni hráči.';
+ }catch(e){el.textContent='Tabuľka sa načíta po vytvorení SQL tabuľky hockey_players.'}
 }
-const skater=(x,gr)=>({x,y:225,dx:x<400?1:-1,dy:0,cd:0,gr,f:0});
-function faceoff(){w.p.forEach((p,i)=>Object.assign(p,skater(i?560:240,p.gr),{f:p.f}));w.puck={x:400,y:225,vx:0,vy:0,own:-1,fire:0,curve:-1}}
-function start(m,g0,g1,len){mode=m;w={p:[skater(240,g0),skater(560,g1)],g:[225,225],sc:[0,0],t:len*60,wait:90};faceoff();ui();$("hk-stage").scrollIntoView({block:"center",behavior:"smooth"})}
-function shoot(i,ch){const p=w.p[i],k=w.puck;if(k.own!==i)return;
- const gx=i?40:760,a=Math.atan2(225-p.y,gx-p.x),dx=Math.cos(a)*.5+p.dx*.5,dy=Math.sin(a)*.5+p.dy*.9,l=Math.hypot(dx,dy)||1,v=p.gr.pow*(.6+ch*.6);
- Object.assign(k,{own:-1,vx:dx/l*v,vy:dy/l*v,fire:ch>.9&&p.gr.pow>=15?1:0,curve:p.gr.curve?i:-1});p.cd=25}
-function move(p,x,y,spd){const l=Math.hypot(x,y);if(l>.1){p.dx=x/l;p.dy=y/l;const m=Math.min(1,l)*spd;p.x=Math.max(30,Math.min(770,p.x+p.dx*m));p.y=Math.max(30,Math.min(420,p.y+p.dy*m))}}
-function bot(){const p=w.p[1],k=w.puck,L=opp.L;let tx=k.x,ty=k.y;
- if(k.own===1){tx=180;ty=225+Math.sin(w.t/40)*120;if(p.x<330&&Math.random()<.03+L*.008)shoot(1,.3+L*.1)}
- else if(k.own===0&&L<3){tx=(w.p[0].x+680)/2}
- const dx=tx-p.x,dy=ty-p.y,l=Math.hypot(dx,dy)||1;move(p,dx/l,dy/l,p.gr.spd)}
-function step(){
- if(w.wait>0){w.wait--;return}
- w.t--;const k=w.puck;
- move(w.p[0],inp.x,inp.y,w.p[0].gr.spd);if(inp.fire){shoot(0,inp.ch);inp.fire=0}
- if(mode==="bot")bot();else{move(w.p[1],other.x,other.y,w.p[1].gr.spd);if(other.fire){shoot(1,other.ch);other.fire=0}}
- const gs=mode==="bot"?1.3+opp.L*.28:2.4;
- [2.4,gs].forEach((v,i)=>{w.g[i]+=Math.max(-v,Math.min(v,Math.max(175,Math.min(275,k.y))-w.g[i]))});
- w.p.forEach(p=>p.cd&&p.cd--);
- if(k.own>=0){const p=w.p[k.own],o=1-k.own,q=w.p[o];k.x=p.x+p.dx*22;k.y=p.y+p.dy*22;
-  if(!q.cd&&Math.hypot(q.x-k.x,q.y-k.y)<q.gr.ctl){k.own=o;p.cd=40;q.cd=15}}
- else{k.x+=k.vx;k.y+=k.vy;k.vx*=.985;k.vy*=.985;
-  if(k.curve>=0)k.vy+=(225-k.y)*.0025;
-  if(k.y<20||k.y>430){k.vy*=-1;k.y=Math.max(20,Math.min(430,k.y))}
-  w.p.forEach((p,i)=>{if(k.own<0&&!p.cd&&Math.hypot(p.x-k.x,p.y-k.y)<p.gr.ctl){k.own=i;k.fire=0;k.curve=-1}})}
- [60,740].forEach((x,i)=>{if(Math.abs(k.x-x)<14&&Math.abs(k.y-w.g[i])<28){
-  if(k.fire&&Math.random()<.6)return;
-  k.own=-1;k.fire=0;k.curve=-1;k.vx=(i?-1:1)*6;k.vy=(Math.random()-.5)*8;k.x=x+(i?-18:18)}});
- if((k.x<45||k.x>755)&&Math.abs(k.y-225)<65){w.sc[k.x<400?1:0]++;faceoff();w.wait=75}
- else if(k.x<20||k.x>780){k.vx*=-1;k.x=Math.max(20,Math.min(780,k.x))}
- if(w.t<=0){if(w.sc[0]===w.sc[1]){w.t=1}else end()}
+async function savePlayer(){
+ if(!uid)return;
+ try{await sb.from('hockey_players').upsert({user_id:uid,player_name:name,elo:S.elo,coins:S.coins,wins:S.w,losses:S.l,updated_at:new Date().toISOString()},{onConflict:'user_id'});loadLeaders()}catch(e){}
 }
-function end(forfeit){
- const win=!forfeit&&w.sc[me]>w.sc[1-me],foe=w.p[1-me].gr.elo||1000;
- const d=Math.max(20,Math.min(30,Math.round(25+(win?foe-s.elo:s.elo-foe)/20)));
- const c=win?60+Math.max(0,Math.round((foe-900)/6)):20;
- s.elo=Math.max(100,s.elo+(win?d:-d));win?s.w++:s.l++;s.coins+=c;save();
- if(mode==="host")send("s",{w});
- msg(`${win?"Výhra":"Prehra"} ${w.sc[me]}:${w.sc[1-me]}. ELO ${win?"+":"-"}${d}, mince +${c}.`);leave();board(true)}
-function leave(){mode=null;me=0;[lobby,room].forEach(c=>c&&sb.removeChannel(c));lobby=room=null;ui()}
-/* online cez Supabase Realtime: hostiteľ počíta hru, hosť posiela ovládanie */
-const send=(ev,payload)=>room?.send({type:"broadcast",event:ev,payload});
-function join(name,host){
- sb.removeChannel(lobby);lobby=null;mode="join";seen=Date.now();msg("Súper nájdený, pripájam…");
- room=sb.channel("cft-hk-"+name);
- if(host){me=0;room.on("broadcast",{event:"i"},({payload:d})=>{seen=Date.now();if(mode==="join"){start("host",gear(),d.gr,150);msg("Si modrý, útočíš doprava.")}const f=other.fire,c=other.ch;other=d;if(f&&!d.fire){other.fire=1;other.ch=c}})}
- else{me=1;room.on("broadcast",{event:"s"},({payload:d})=>{seen=Date.now();if(mode==="join"){mode="guest";msg("Si červený, útočíš doľava.");ui()}w=d.w;if(w.t<=0)end()})}
- room.subscribe();
-}
-$("hk-net").onclick=()=>{
- const id=Math.random().toString(36).slice(2,9),nick=$("hk-name").value.trim()||"Hráč";
- mode="search";w=null;ui();msg("Hľadám súpera… Kamarát musí mať stránku otvorenú a kliknúť na to isté tlačidlo.");
- lobby=sb.channel("cft-hk-lobby",{config:{presence:{key:id}}});
- lobby.on("presence",{event:"sync"},()=>{const ids=Object.keys(lobby.presenceState()).sort();
-   if(ids[0]===id&&ids[1]){const guest=ids[1];lobby.send({type:"broadcast",event:"go",payload:{guest,room:id}}).then(()=>setTimeout(()=>mode==="search"&&join(id,true),300))}})
-  .on("broadcast",{event:"go"},({payload:d})=>{if(d.guest===id&&mode==="search")join(d.room,false)})
-  .subscribe(st=>{if(st==="SUBSCRIBED")lobby.track({nick});if(st==="CHANNEL_ERROR"){msg("Online spojenie sa nepodarilo. Skús to neskôr.");leave()}});
-};
-
-/* 3D */
-let T,ren,scene,cam,model,shown,ry=.6,drag=null,m3;
-const X=x=>(x-400)/50,Z=y=>(y-225)/50;
-const mat=(c,r=.5,m=.1)=>new T.MeshStandardMaterial({color:c,roughness:r,metalness:m});
-const add=(par,geo,m,x=0,y=0,z=0)=>{const o=new T.Mesh(geo,m);o.position.set(x,y,z);o.castShadow=true;par.add(o);return o};
-const box=(a,b,c)=>new T.BoxGeometry(a,b,c),cyl=(a,b,c)=>new T.CylinderGeometry(a,b,c,24),ball=a=>new T.SphereGeometry(a,24,18);
-function show3d(i){
- if(!T||shown===i.id)return;shown=i.id;if(model)scene.remove(model);model=new T.Group();scene.add(model);
- const c=mat(i.col,.3,i.id==="legenda"?.8:.3),dark=mat("#111"),steel=mat("#dfe6ee",.2,.9);
- if(i.t==="stick"){add(model,box(.14,3.4,.09),c,-.45,.25).rotation.z=.32;add(model,box(.18,.55,.12),mat("#f4f4f4"),-.95,1.7).rotation.z=.32;
-  for(let k=0;k<9;k++)add(model,box(.16,.3,.06),k>1&&k<7?dark:c,.15+k*.13,-1.45,k*k*.005).rotation.y=-k*.03;
-  add(model,cyl(.22,.22,.11),dark,1,-1.6,.6)}
- else if(i.t==="skate"){const h=new T.Shape();h.moveTo(-1,-.5);h.lineTo(1.05,-.5);h.quadraticCurveTo(1.35,-.1,.75,.05);h.lineTo(.05,.3);h.lineTo(-.15,1.1);h.lineTo(-.95,1.1);h.quadraticCurveTo(-1.15,.3,-1,-.5);
-  add(model,new T.ExtrudeGeometry(h,{depth:.45,bevelSize:.09,bevelThickness:.09,bevelSegments:4}),c,0,0,-.22);
-  add(model,box(2.1,.13,.6),dark,0,-.62);[-.65,.65].forEach(x=>add(model,box(.2,.3,.14),dark,x,-.82));add(model,box(2.35,.11,.05),steel,0,-1.02);
-  for(let k=0;k<5;k++)add(model,box(.07,.04,.68),mat("#fff"),.4-k*.14,.2+k*.18)}
- else[-.6,.6].forEach(x=>{add(model,box(.8,.9,.5),c,x,0);add(model,cyl(.36,.46,.7),dark,x,-.8);for(let k=0;k<4;k++)add(model,cyl(.09,.09,.45),c,x-.3+k*.2,.6);add(model,cyl(.14,.14,.5),c,x+(x<0?.5:-.5),.1).rotation.z=x<0?-.7:.7});
-}
-function orbit(){
- const c=$("hk-3d");ren=new T.WebGLRenderer({canvas:c,antialias:true,alpha:true});scene=new T.Scene();cam=new T.PerspectiveCamera(40,2,.1,50);cam.position.set(0,.6,6.4);
- scene.add(new T.HemisphereLight("#fff","#24407a",1));const l=new T.DirectionalLight("#fff",.8);l.position.set(3,5,4);scene.add(l);
- c.onpointerdown=e=>drag=e.clientX;c.onpointermove=e=>{if(drag!==null){ry+=(e.clientX-drag)*.012;drag=e.clientX}};c.onpointerup=c.onpointercancel=c.onpointerleave=()=>drag=null;
- const loop=()=>{requestAnimationFrame(loop);const W=c.clientWidth,H=c.clientHeight;if(!W)return;ren.setSize(W,H,false);cam.aspect=W/H;cam.updateProjectionMatrix();if(drag===null)ry+=.007;if(model)model.rotation.y=ry;ren.render(scene,cam)};loop();
-}
-function arena(){
- const c=$("hk-g3"),r=new T.WebGLRenderer({canvas:c,antialias:true});r.setPixelRatio(Math.min(devicePixelRatio,2));r.shadowMap.enabled=true;r.shadowMap.type=T.PCFSoftShadowMap;
- const sc=new T.Scene(),cm=new T.PerspectiveCamera(46,16/9,.1,90);sc.background=new T.Color("#050d24");sc.fog=new T.Fog("#050d24",18,34);
- sc.add(new T.HemisphereLight("#eaf4ff","#2a3f70",.75));const sun=new T.DirectionalLight("#fff",.65);sun.position.set(3,10,4);sun.castShadow=true;sun.shadow.mapSize.set(2048,2048);Object.assign(sun.shadow.camera,{left:-10,right:10,top:7,bottom:-7});sc.add(sun);
- const ice=el("canvas",{width:1600,height:900}),q=ice.getContext("2d");q.scale(2,2);q.fillStyle="#eef8ff";q.fillRect(0,0,800,450);
- for(let n=0;n<350;n++){q.strokeStyle="#9fc4e622";q.beginPath();q.arc(Math.random()*800,Math.random()*450,10+Math.random()*60,n,n+1);q.stroke()}
- [[400,"#d32030",6],[270,"#1d5fc4",8],[530,"#1d5fc4",8],[60,"#d32030",3],[740,"#d32030",3]].forEach(([x,col,wd])=>{q.fillStyle=col;q.fillRect(x-wd/2,0,wd,450)});
- q.lineWidth=3;[[400,225,"#1d5fc4"],[165,110,"#d32030"],[165,340,"#d32030"],[635,110,"#d32030"],[635,340,"#d32030"]].forEach(([x,y,col])=>{q.strokeStyle=col;q.beginPath();q.arc(x,y,55,0,7);q.stroke();q.fillStyle=col;q.beginPath();q.arc(x,y,5,0,7);q.fill()});
- q.fillStyle="#5aa9ff55";[[60,-1],[740,1]].forEach(([x,d])=>{q.beginPath();q.arc(x,225,55,Math.PI/2,-Math.PI/2,d>0);q.fill()});
- q.font="900 44px Barlow,sans-serif";q.textAlign="center";q.fillStyle="#0a2158";q.fillText("ČASTKOVCE",400,240);
- const tex=new T.CanvasTexture(ice);tex.anisotropy=8;const fl=add(sc,new T.PlaneGeometry(16,9),mat(0xffffff,.25),0,0,0);fl.material.map=tex;fl.rotation.x=-Math.PI/2;fl.receiveShadow=true;fl.castShadow=false;
- const glass=new T.MeshStandardMaterial({color:"#bfe4ff",transparent:true,opacity:.16});
- [[0,-4.6,16.4,.2,1],[0,4.6,16.4,.2,0],[-8.1,0,.2,9.4,1],[8.1,0,.2,9.4,1]].forEach(([x,z,a,b,tall])=>{const hi=tall?.55:.2;add(sc,box(a,hi,b),mat("#fff"),x,hi/2,z);add(sc,box(a,.09,b+.03),mat("#FFC400"),x,.05,z);if(tall){add(sc,box(a,.7,b/4),glass,x,.9,z).castShadow=false;add(sc,box(a,.05,b),mat("#d32030"),x,hi,z)}});
- const fans=["#C92A3E","#1D4696","#FFC400","#2a9d63","#dfe6ee","#333a55"];
- for(let n=0;n<230;n++){const rw=n%5,x=-11+(Math.floor(n/5))*.48,y=.4+rw*.45,z=-5.4-rw*.55,m=mat(fans[(n*7)%6]);add(sc,cyl(.12,.17,.34),m,x,y,z).castShadow=false;add(sc,ball(.11),mat("#e8b996"),x,y+.28,z).castShadow=false}
- [-1,1].forEach(d=>{const red=mat("#D32030",.3,.4),gx=d*6.8;[-1.3,1.3].forEach(z=>add(sc,cyl(.06,.06,1.15),red,gx,.57,z));add(sc,cyl(.06,.06,2.66),red,gx,1.15,0).rotation.x=Math.PI/2;
-  add(sc,new T.BoxGeometry(.7,1.1,2.6,4,7,14),new T.MeshBasicMaterial({color:"#fff",wireframe:true,transparent:true,opacity:.3}),gx+d*.38,.56,0).castShadow=false});
- const man=(col,goalie)=>{const g=new T.Group(),j=mat(col,.7),d=mat("#141a2c",.7),white=mat("#f4f4f4"),st=mat("#8B5A2B");
-  const legs=[-.14,.14].map(z=>{const l=new T.Group();l.position.set(0,.55,z);add(l,cyl(.1,.08,.42),d,0,-.22);add(l,box(.3,.12,.12),d,.05,-.44);add(l,box(.36,.03,.03),mat("#dfe6ee",.2,.9),.05,-.52);g.add(l);return l});
-  add(g,cyl(.24,.2,.2),d,0,.58);add(g,cyl(goalie?.34:.27,goalie?.27:.21,.5),j,0,.9).scale.x=.75;add(g,cyl(.215,.215,.07),white,0,.74);
-  [-.29,.29].forEach(z=>{add(g,ball(.13),j,0,1.08,z*.9);add(g,cyl(.065,.065,.42),j,.13,.92,z).rotation.z=1;add(g,ball(.085),d,.32,.8,z*.75)});
-  add(g,ball(.16),mat("#f1c7a3"),.01,1.34);add(g,new T.SphereGeometry(.19,24,14,0,6.3,0,1.8),j,-.01,1.36);
-  const stick=new T.Group();add(stick,box(.05,.9,.05),st,.42,.46,.16).rotation.z=.55;add(stick,box(.32,.1,.05),st,.76,.08,.16);g.add(stick);
-  if(goalie)[-.25,.25].forEach(z=>add(g,box(.16,.6,.24),white,.18,.32,z*1.3));
-  sc.add(g);g.userData={st,legs,stick,px:0,pz:0,a:0};return g};
- const pl=[man("#1D4696"),man("#C92A3E")],gk=[man("#0A2158",1),man("#8E1B2C",1)];gk[1].rotation.y=Math.PI;
- const ring=add(sc,new T.TorusGeometry(.46,.04,8,40),new T.MeshBasicMaterial({color:"#FFC400"}),0,.03);ring.rotation.x=Math.PI/2;ring.castShadow=false;
- const puck=add(sc,cyl(.15,.15,.1),mat("#080808"),0,.06),trail=[...Array(8)].map((_,n)=>add(sc,ball(.11-n*.01),new T.MeshBasicMaterial({color:"#1d5fc4",transparent:true,opacity:.35-n*.04}),0,.06));
- m3={c,r,sc,cm,pl,gk,ring,puck,trail,fx:0};
-}
-let last3="",goalAt=0;
-function draw(){
- if(!m3)return;const {c,r,sc,cm,pl,gk,ring,puck,trail}=m3,W=c.clientWidth,H=c.clientHeight;if(!W)return;
- const b=c.getBoundingClientRect();if(b.bottom<0||b.top>innerHeight)return;
- const size=W+"x"+H;if(size!==last3){last3=size;r.setSize(W,H,false);cm.aspect=W/H;cm.updateProjectionMatrix()}
- pl.forEach((o,i)=>{const d=w?w.p[i]:{x:i?500:300,y:225,dx:i?-1:1,dy:0},u=o.userData,x=X(d.x),z=Z(d.y),v=Math.hypot(x-u.px,z-u.pz);u.px=x;u.pz=z;u.a+=Math.min(v,.2)*4;
-  o.position.set(x,0,z);o.rotation.y=-Math.atan2(d.dy,d.dx);u.legs.forEach((l,k)=>l.rotation.z=v>.005?Math.sin(u.a+k*Math.PI)*.6:0);u.stick.rotation.y=d.cd>15?(d.cd-20)*.12:0;if(d.gr)u.st.color.set(d.gr.col)});
- gk.forEach((o,i)=>o.position.set(X(i?740:60),0,Z(w?w.g[i]:225)));
- const k=w?w.puck:{x:400,y:225};for(let n=7;n>0;n--)trail[n].position.copy(trail[n-1].position);trail[0].position.copy(puck.position);
- puck.position.set(X(k.x),.06,Z(k.y));trail.forEach(t=>{t.visible=Math.hypot(k.vx||0,k.vy||0)>4;t.material.color.set(k.fire?"#ff7a1a":"#1d5fc4")});
- ring.visible=!!w;ring.position.x=pl[me].position.x;ring.position.z=pl[me].position.z;
- const narrow=Math.max(1,1.7/cm.aspect),follow=cm.aspect<1.5?.75:.3;
- m3.fx+=((w?X(k.x)*follow:0)-m3.fx)*.06;cm.position.set(m3.fx,7.4*narrow,8.2*narrow);cm.lookAt(m3.fx,0,-.2);r.render(sc,cm);
- const t=w?Math.ceil(w.t/60):0;
- $("hk-hud").textContent=!w?"Vyber si súpera":w.wait>30&&w.sc[0]+w.sc[1]?`GÓL!  ${w.sc[0]} : ${w.sc[1]}`:`${w.sc[0]} : ${w.sc[1]}   ${w.t<=1?"Zlatý gól":Math.floor(t/60)+":"+String(t%60).padStart(2,"0")}`;
- $("hk-bar").style.width=charge*40+"%";
-}
-
-/* ovládanie: PC aj telefón */
-const press=()=>{if(mode)holding=true},release=()=>{if(holding){holding=false;inp.fire=1;inp.ch=charge;charge=0}};
-const map={arrowup:"u",w:"u",arrowdown:"d",s:"d",arrowleft:"l",a:"l",arrowright:"r",d:"r"};
-addEventListener("keydown",e=>{if(!mode||e.target.tagName==="INPUT")return;const k=e.key.toLowerCase();if(map[k]){keys[map[k]]=1;e.preventDefault()}if(k===" "){press();e.preventDefault()}});
-addEventListener("keyup",e=>{const k=e.key.toLowerCase();if(map[k])keys[map[k]]=0;if(k===" ")release()});
-const sh=$("hk-shot");sh.onpointerdown=e=>{sh.setPointerCapture(e.pointerId);press()};sh.onpointerup=sh.onpointercancel=release;
-const js=$("hk-joy"),knob=js.firstChild;let jid=null;
-const jm=e=>{if(e.pointerId!==jid)return;const r=js.getBoundingClientRect();let x=(e.clientX-r.left-48)/36,y=(e.clientY-r.top-48)/36;const l=Math.max(1,Math.hypot(x,y));joy.x=x/l;joy.y=y/l;knob.style.transform=`translate(${joy.x*30}px,${joy.y*30}px)`};
-js.onpointerdown=e=>{jid=e.pointerId;js.setPointerCapture(jid);jm(e)};js.onpointermove=jm;js.onpointerup=js.onpointercancel=()=>{jid=null;joy.x=joy.y=0;knob.style.transform=""};
-$("hk-stage").oncontextmenu=e=>e.preventDefault();
-$("hk-fs").onclick=()=>{const st=$("hk-stage");if(document.fullscreenElement)document.exitFullscreen();else if(st.requestFullscreen)st.requestFullscreen();else st.classList.toggle("full")};
-$("hk-stop").onclick=()=>{if(w&&["bot","host","guest"].includes(mode))end(true);else{msg("Hľadanie zrušené.");leave()}w=null};
-let last=performance.now(),acc=0;
-setInterval(()=>{
- const now=performance.now();acc=Math.min(acc+now-last,250);last=now;
- inp.x=(!!keys.r-!!keys.l)||joy.x;inp.y=(!!keys.d-!!keys.u)||joy.y;
- for(;acc>=1000/60;acc-=1000/60){
-  if(holding)charge=Math.min(1,charge+.025);
-  if(mode==="bot"||mode==="host")step();
-  if(++tick%3===0){if(mode==="host")send("s",{w});if(mode==="guest"||(mode==="join"&&me===1)){send("i",{...inp,gr:gear()});inp.fire=0}}
- }
- if(["join","host","guest"].includes(mode)&&Date.now()-seen>8000){msg("Súper sa odpojil.");leave()}
- draw();
-},16);
-const lib=el("script",{src:"https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"});
-lib.onload=()=>{T=window.THREE;try{orbit();arena()}catch(_){T=null;msg("Toto zariadenie nezvláda 3D.")}ui()};
-lib.onerror=()=>msg("3D sa nenačítalo. Skontroluj internet a obnov stránku.");document.head.append(lib);
-ui();board();setInterval(board,30000);
+$('refresh').onclick=loadLeaders;
+let bits=[];
+// ---------- hra ----------
+let G={on:false,score:[0,0],t:90,party:0,by:0,o:-1,x:0,z:0,vx:0,vz:0},net=null,keys={},aim=null,shootReq=false,remote={},lastG=0;
+function faceoff(){P.forEach(p=>{p.x=(p.team?1:-1)*[6,6,16][p.role];p.z=[-6,6,0][p.role];p.cd=0});Object.assign(G,{o:-1,x:0,z:0,vx:(Math.random()-.5)*8,vz:(Math.random()-.5)*8})}
+const go=(p,x,z,v,dt)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>.2){const s=Math.min(d,v*dt)/d;p.x+=dx*s;p.z+=dz*s;p.g.rotation.y=Math.atan2(-dz,dx)}};
+function shoot(i,tx,tz,v){const p=P[i],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz)||1;Object.assign(G,{o:-1,x:p.x+dx/d*1.8,z:p.z+dz/d*1.8,vx:dx/d*v,vz:dz/d*v});p.cd=.6}
+function sim(dt){
+ if(G.party>0){G.party-=dt;if(G.party<=0){faceoff();if(G.t<=0&&G.score[0]!=G.score[1])end()}return}
+ G.t-=dt;if(G.t<=0&&G.score[0]!=G.score[1])return end();
+ const near=[0,1].map(t=>P.filter(p=>p.team==t).sort((a,b)=>Math.hypot(a.x-G.x,a.z-G.z)-Math.hypot(b.x-G.x,b.z-G.z))[0]);
+ P.forEach((p,i)=>{p.cd-=dt;const dir=p.team?-1:1,v=(p.team&&!net)?9+lg(S.elo)*.9:11.5;
+  const human=i==0?{k:keys,aim,s:shootReq}:(i==3&&net)?remote:null;let manual=false;
+  if(human){const k=human.k||{},mx=(k.d?1:0)-(k.a?1:0),mz=(k.s?1:0)-(k.w?1:0);
+   if(mx||mz){go(p,p.x+mx*5,p.z+mz*5,13,dt);manual=true}else if(human.aim){go(p,human.aim[0],human.aim[1],13,dt);manual=true}
+   if(human.s&&G.o==i)shoot(i,27*dir,(Math.random()-.5)*5,38)}
+  if(!manual){if(G.o==i){go(p,24*dir,p.role?6:-6,v*.85,dt);
+     if(p.cd<0&&27-p.x*dir<17&&Math.random()<dt*3)shoot(i,27*dir,(Math.random()-.5)*8,34);
+     else if(Math.random()<dt*.5){const m=P[p.team*3+(p.role+1)%3];shoot(i,m.x,m.z,26)}}
+   else if(p===near[p.team]&&(G.o<0||P[G.o].team!=p.team))go(p,G.x,G.z,v,dt);
+   else{p.think=(p.think||0)-dt;
+    if(p.think<=0){p.think=1+Math.random()*2;p.tx=p.role==2?-(10+Math.random()*10):2+Math.random()*20;p.tz=p.role==2?Math.random()*16-8:(p.role?1:-1)*(2+Math.random()*11)}
+    go(p,p.tx*dir,p.tz,v*.75,dt)}}
+  p.x=Math.max(-29,Math.min(29,p.x));p.z=Math.max(-14.5,Math.min(14.5,p.z));
+  if(p.cd<0){if(G.o<0&&Math.hypot(p.x-G.x,p.z-G.z)<1.8)G.o=i;
+   else if(G.o>=0&&P[G.o].team!=p.team&&Math.hypot(p.x-G.x,p.z-G.z)<2&&Math.random()<dt*2.5){P[G.o].cd=.8;G.o=i}}});
+ shootReq=false;remote.s=false;
+ if(G.o>=0){const p=P[G.o],a=p.g.rotation.y;G.x=p.x+Math.cos(a)*1.7;G.z=p.z-Math.sin(a)*1.7}
+ else{const ox=G.x;G.x+=G.vx*dt;G.z+=G.vz*dt;G.vx*=1-dt*.5;G.vz*=1-dt*.5;
+  if(Math.abs(ox)<27&&Math.abs(G.x)>=27&&Math.abs(G.z)<3){G.by=G.x>0?0:1;G.score[G.by]++;G.party=4;G.x=Math.sign(G.x)*28;G.vx=G.vz=0;return}
+  if(Math.abs(G.x)>30){G.x=Math.sign(G.x)*30;G.vx*=-.8}if(Math.abs(G.z)>15){G.z=Math.sign(G.z)*15;G.vz*=-.8}}}
+function start(n){net=n;foe=n?.foe||{dres:'blue',hokejka:'wood',prilba:'white',oslava:'jump'};Object.assign(G,{on:true,score:[0,0],t:90,party:0});remote={};lastG=performance.now();faceoff();arena();dress();$('bot').disabled=$('pvp').disabled=true}
+function stop(msg){G.on=false;G.party=0;if(net){sb.removeChannel(net.ch);net=null}$('score').textContent=msg;$('bot').disabled=$('pvp').disabled=false;track()}
+function end(){const me=net?.guest?1:0,win=G.score[me]>G.score[1-me];if(net&&!net.guest)send('s',{G:{...G,on:false}});
+ const d=win?120:-60;S.elo=Math.max(0,S.elo+d);win?S.w++:S.l++;S.coins+=win?100:35;save();savePlayer();renderShop();
+ stop(`${win?'Výhra':'Prehra'} ${G.score[me]}:${G.score[1-me]} | ELO ${d>0?'+':''}${d}`);ui();arena()}
+let prevParty=0;
+function celebrate(){const t=G.by,mine=t==(net?.guest?1:0),kind=mine?S.eq.oslava:foe.oslava;
+ $('goal').classList.add('on');
+ if(kind=='conf'||kind=='fw')for(let i=0;i<160;i++){const fw=kind=='fw',m=box(.4,.4,.4,[0xff3d6e,0xffd447,0x4de3ff,0x7cffb0][i%4],fw?[-18,0,18][i%3]:Math.random()*50-25,fw?14:18+Math.random()*8,fw?0:Math.random()*24-12);
+  bits.push({m,v:fw?new T.Vector3().randomDirection().multiplyScalar(9):new T.Vector3((Math.random()-.5)*3,-5,0),life:4})}}
+function draw(now,dt){const p4=G.party>0;if(p4&&!prevParty)celebrate();if(!p4){$('goal').classList.remove('on')}prevParty=p4;
+ P.forEach(p=>{const c=p4&&p.team==G.by,k=p.team==(net?.guest?1:0)?S.eq.oslava:foe.oslava;p.g.position.set(p.x,c?Math.abs(Math.sin(now/130+p.role))*2:0,p.z);if(c&&k!='jump')p.g.rotation.y+=dt*10});
+ puck.position.set(G.x,.2,G.z);
+ fans?.children.forEach((m,i)=>m.position.y=m.userData.y+(p4?Math.abs(Math.sin(now/110+i)):0));
+ bits=bits.filter(b=>{b.life-=dt;b.m.position.addScaledVector(b.v,dt);if(b.life>0)return true;sc.remove(b.m);b.m.geometry.dispose();b.m.material.dispose()});
+ const w=$('stage').clientWidth,h=Math.round(w*.62);if(R.domElement.width!=w){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const z=cam.aspect<1.3?1.3:1;cam.position.set(p4?G.x*.5:G.x*.15,(p4?24:34)*z,(p4?28:40)*z);cam.lookAt(p4?G.x*.6:G.x*.1,0,0);R.render(sc,cam);
+ if(G.on){const s=Math.max(0,Math.ceil(G.t));$('score').textContent=`${net?.guest?'Súper':'Ty'} ${G.score[0]} : ${G.score[1]} ${net?.guest?'Ty':net?'Súper':'Bot'} | ${G.t>0?s+' s':'predĺženie'}`}}
+let seen=false,last=0,sent=0;
+new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('stage'));
+// setInterval drží zápas v chode aj keď hostiteľ odroluje
+setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
+ if(G.on&&!net?.guest){sim(dt);if(net&&G.on&&now-sent>80){sent=now;send('s',{G,P:P.map(p=>[p.x,p.z,p.g.rotation.y])})}}
+ if(net&&now-lastG>8000)stop('Súper sa odpojil');
+ if(seen)draw(now,dt)},25);
+// ---------- ovládanie ----------
+const KM={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
+const input=()=>{if(net?.guest){send('i',{k:keys,aim,s:shootReq});shootReq=false}};
+addEventListener('keydown',e=>{if(!G.on||!seen||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=KM[e.key.toLowerCase()];
+ if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else return;e.preventDefault();input()});
+addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k){delete keys[k];input()}});
+const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
+R.domElement.onpointerdown=e=>{if(!G.on)return;const r=R.domElement.getBoundingClientRect(),v=new T.Vector3();
+ ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
+ if(ray.ray.intersectPlane(floor,v)){aim=[v.x,v.z];shootReq=true;input()}};
+// ---------- online: lobby, zápasy, trading ----------
+const me=Math.random().toString(36).slice(2,10);let searching=false,online={},ready=false;
+const lobby=sb.channel('hokej-lobby',{config:{presence:{key:me}}});
+function track(){if(ready)lobby.track({name,q:searching,own:S.own,eq:S.eq})}
+const send=(ev,payload)=>net?.ch.send({type:'broadcast',event:ev,payload});
+function join(room,guest,f){searching=false;track();$('q').textContent='';const ch=sb.channel('hk-'+room);
+ ch.on('broadcast',{event:'s'},({payload:d})=>{if(!net?.guest)return;lastG=performance.now();const was=G.on;Object.assign(G,d.G);
+   d.P?.forEach((a,i)=>{P[i].x=a[0];P[i].z=a[1];P[i].g.rotation.y=a[2]});if(was&&!d.G.on)end()})
+  .on('broadcast',{event:'i'},({payload:d})=>{if(net&&!net.guest){lastG=performance.now();remote=d}})
+  .on('broadcast',{event:'ping'},()=>{lastG=performance.now()}).subscribe();
+ start({ch,guest,foe:f})}
+setInterval(()=>{if(net?.guest)send('ping',{})},2000);
+const msg=(to,ev,o)=>lobby.send({type:'broadcast',event:ev,payload:{...o,to,from:me}});
+lobby.on('presence',{event:'sync'},()=>{online=Object.fromEntries(Object.entries(lobby.presenceState()).map(([k,v])=>[k,v[v.length-1]]));
+  const q=Object.keys(online).filter(k=>online[k].q).sort();$('q').textContent=`Zápas hľadá: ${q.length} | Online pri hokeji: ${Object.keys(online).length}`;
+  if(searching&&q[0]==me&&q[1]){const room=me+q[1];msg(q[1],'match',{room,eq:S.eq});searching=false;join(room,false,online[q[1]].eq)}})
+ .on('broadcast',{event:'match'},({payload:d})=>{if(d.to==me&&searching)join(d.room,true,d.eq)})
+ .subscribe(s=>{if(s=='SUBSCRIBED'){ready=true;track()}});
+$('bot').onclick=()=>{searching=false;track();start(null)};
+$('pvp').onclick=()=>{searching=!searching;$('pvp').textContent=searching?'Zrušiť hľadanie':'Hrať proti hráčovi';$('bot').disabled=searching;track()};
+const reset=()=>{searching=false;$('pvp').textContent='Hrať proti hráčovi'};
+new MutationObserver(()=>{if(G.on&&$('pvp').textContent!='Hrať proti hráčovi')reset()}).observe($('score'),{childList:true});
+faceoff();renderShop();loadLeaders();
+let cur;sb.auth.getSession().then(({data})=>{cur=data.session?.user?.id;who(data.session?.user)});
+sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==cur){cur=s?.user?.id;setTimeout(()=>who(s?.user))}});
 })();
 </script>
 </body>
