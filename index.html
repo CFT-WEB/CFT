@@ -1658,9 +1658,10 @@ nav #nav-hk+#auth{margin-left:6px!important}
 <section id="hokej"><div class="wrap"><h2>🏒 Hockey 3 on 3</h2>
 <p class="lead">3 vs 3 · WASD or arrow keys = move, Space = shoot, Q = pass, E = auto passes on/off. On mobile, tap the ice. In online mode you look for a live opponent; both of you must have the page open.</p>
 <div class="hc" id="hk-info"></div>
-<div class="hb"><button id="hk-bot">Play vs bots</button><button id="hk-pvp">Play vs player</button><span id="hk-q"></span></div>
+<div class="hb"><button id="hk-bot">Play vs bots</button><button id="hk-pvp">Play vs player</button><button id="hk-tctl">📱 Touch controls</button><span id="hk-q"></span></div>
+<p class="hk-hint hk-mobile-tip">📱 On a phone: use the on-screen joystick, SHOOT and PASS buttons. Tap ⛶ (fullscreen) and rotate your phone to landscape for the best view.</p>
 <div id="hk-board"><div class="bt a"><span id="hk-bn0">You</span><b id="hk-bs0">0</b></div><div class="bm"><small id="hk-bl">TIME</small><b id="hk-bt">1:30</b><i></i></div><div class="bt b"><b id="hk-bs1">0</b><span id="hk-bn1">Bot</span></div></div>
-<div id="hk-stage"><div id="hk-score">0 : 0</div><div id="hk-goal">GOOOAL!</div><div id="hk-hud"><span id="hk-hud-t"></span><div class="hb2"><i id="hk-hud-b"></i></div></div></div>
+<div id="hk-stage"><button id="hk-fs" title="Fullscreen">⛶</button><div id="hk-touch"><div id="hk-joy"><i></i></div><button id="hk-btn-auto">🤝 AUTO</button><div class="tb"><button id="hk-btn-pass">PASS</button><button id="hk-btn-shoot">SHOOT</button></div></div><div id="hk-score">0 : 0</div><div id="hk-goal">GOOOAL!</div><div id="hk-hud"><span id="hk-hud-t"></span><div class="hb2"><i id="hk-hud-b"></i></div></div></div>
 <div class="hg" style="margin-top:16px">
  <div class="hc"><h3>🤝 Smart teammates</h3>
  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="hk-auto-pass" checked style="width:auto"> Teammate auto passes</label>
@@ -1722,6 +1723,40 @@ nav #nav-hk+#auth{margin-left:6px!important}
 #hk-board .bm b.ot{color:#ff5a5a;text-shadow:0 0 18px #ff5a5a99}
 #hk-board .bm i{display:block;width:70%;height:4px;margin-top:6px;background:linear-gradient(90deg,#d8213c,#4DE3FF,#1c5bd8);border-radius:3px}
 #hk-score{font-size:clamp(18px,3vw,30px)!important;padding:6px 22px!important;border:2px solid #4DE3FF;border-radius:12px!important}
+#hk-tctl{display:inline-block}
+#hk-fs{position:absolute;top:8px;right:8px;z-index:8;width:44px;height:44px;padding:0!important;font-size:24px!important;border-radius:12px!important;background:#000b!important}
+#hk-touch{position:absolute;inset:0;display:none;z-index:7;pointer-events:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#hk-stage.tc-on #hk-touch{display:block}
+#hk-stage.tc-on{touch-action:pan-y}
+#hk-touch>*{pointer-events:auto;touch-action:none}
+#hk-joy{position:absolute;left:3%;bottom:5%;width:clamp(100px,24vw,170px);aspect-ratio:1;border-radius:50%;background:radial-gradient(circle,#ffffff22,#ffffff0d);border:3px solid #ffffff66}
+#hk-joy i{position:absolute;left:50%;top:50%;width:44%;height:44%;margin:-22% 0 0 -22%;border-radius:50%;background:radial-gradient(circle at 35% 30%,#fff,#4DE3FF);box-shadow:0 4px 12px #0008;pointer-events:none}
+#hk-touch .tb{position:absolute;right:3%;bottom:5%;display:flex;gap:12px;align-items:flex-end}
+#hk-touch .tb button{border-radius:50%!important;font:800 clamp(15px,3.4vw,24px) "Barlow Condensed",sans-serif!important;color:#fff!important;border:3px solid #fff!important;padding:0!important;touch-action:none;user-select:none;-webkit-user-select:none;opacity:.88}
+#hk-btn-shoot{width:clamp(84px,19vw,130px);height:clamp(84px,19vw,130px);background:radial-gradient(circle at 35% 30%,#ff7a7a,#c4122f)!important}
+#hk-btn-pass{width:clamp(64px,14vw,96px);height:clamp(64px,14vw,96px);background:radial-gradient(circle at 35% 30%,#7ad0ff,#1c5bd8)!important;margin-bottom:10px}
+#hk-touch .tb button.down{transform:scale(.9);opacity:1}
+#hk-btn-auto{position:absolute;right:3%;top:62px;padding:8px 12px!important;border-radius:12px!important;background:#0b6b3acc!important;border-color:#3ddc84!important;font-size:16px!important;opacity:.9}
+#hk-btn-auto.off{background:#444c!important;border-color:#999!important}
+#hk-stage:fullscreen,#hk-stage.fs-fake{display:flex;align-items:center;justify-content:center;background:#000;border-radius:0;border:0;width:100vw;height:100vh;height:100dvh}
+#hk-stage.fs-fake{position:fixed;inset:0;z-index:99999}
+#hk-stage:fullscreen canvas,#hk-stage.fs-fake canvas{width:100%;height:auto;max-height:100%}
+#hk-stage:fullscreen #hk-score,#hk-stage.fs-fake #hk-score{top:6px;font-size:22px!important}
+html.hk-nofs-scroll,html.hk-nofs-scroll body{overflow:hidden}
+.hk-mobile-tip{display:none}
+@media(pointer:coarse){.hk-mobile-tip{display:block}}
+@media(max-width:700px){
+ #hk-shop-preview{position:static!important;grid-template-columns:1fr!important}
+ #hk-shop-preview canvas{height:230px!important}
+ #hokej .hb button,#hokej .hb select{flex:1 1 140px;font-size:18px;padding:12px 14px}
+ #hokej .hb input[type=search]{flex:1 1 100%}
+ #hk-board{border-width:2px;border-radius:14px}
+ #hk-hud{min-width:0;font-size:13px;bottom:auto;top:8px;left:8px;max-width:58%}
+ #hk-podium .pd{padding:10px 4px 0}
+ #hokej #hk-stars{grid-template-columns:1fr}
+ #hk-lbcard,#hk-starshop{padding:12px!important}
+ .hk-lu{font-size:15px}
+}
 #hk-hud{position:absolute;left:8px;bottom:8px;background:#000b;color:#fff;padding:5px 10px;border-radius:8px;font:700 15px "Barlow Condensed",sans-serif;pointer-events:none;min-width:190px}
 #hk-hud .hb2{height:7px;background:#ffffff2a;border-radius:4px;margin-top:4px;overflow:hidden}
 #hk-hud .hb2 i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#ff5a5a,#ffd447,#3ddc84)}
@@ -1802,8 +1837,13 @@ function makeGoalie(x,team){
 const GOALIES=[makeGoalie(-26,0),makeGoalie(26,1)];
 const puck=mesh(new T.CylinderGeometry(.55,.55,.3,14),0x111111);
 let foe={dres:'blue',hokejka:'wood',prilba:'white',oslava:'jump'};
-function dress(){P.forEach(p=>{const e=(p.team==(net?.guest?1:0))?S.eq:foe;
- p.body.material.color.set(IT[e.dres]?.[3]??0x2468e8);p.stick.material.color.set(IT[e.hokejka]?.[3]??0x9a6a35);p.helm.material.color.set(IT[e.prilba]?.[3]??0xffffff);
+function foeJersey(){const my=IT[S.eq.dres]?.[3]??0x2468e8,fo=IT[foe.dres]?.[3]??0x2468e8;
+ if(!net)return fo;
+ const rgb=c=>[c>>16&255,c>>8&255,c&255],dist=(a,b)=>{const x=rgb(a),y=rgb(b);return Math.hypot(x[0]-y[0],x[1]-y[1],x[2]-y[2])};
+ if(dist(my,fo)>150)return fo;
+ return [0xe03030,0x2468e8,0xffd447,0x39ff88,0xffffff,0x8a3dff].find(c=>dist(my,c)>150)??0xe03030}
+function dress(){const fj=foeJersey();P.forEach(p=>{const mine=p.team==(net?.guest?1:0),e=mine?S.eq:foe;
+ p.body.material.color.set(mine?(IT[e.dres]?.[3]??0x2468e8):fj);p.stick.material.color.set(IT[e.hokejka]?.[3]??0x9a6a35);p.helm.material.color.set(IT[e.prilba]?.[3]??0xffffff);
  p.blade.material.color.set(IT[e.cepeľ]?.[3]??0xffffff);p.gloves.forEach(g=>g.material.color.set(IT[e.rukavice]?.[3]??0x202b42))});calcSk();P.forEach(p=>setLabel(p,p.star))}
 let selectedShop='red',previewRenderer=null,previewScene=null,previewCamera=null,previewObject=null,previewFrame=0,previewDrag=null;
 function previewItem(id){
@@ -2101,7 +2141,7 @@ function sim(dt){
   const stF=.7+.3*p.en/100,carry=G.o==i?Math.min(1,.82+sk.puck*.003):1,spd=fk(sk.speed)*stF*(perk==='speedster'?1.05:1)*carry,
    v=((p.team&&!net)?(8+3.5*dif())*(impossible()?1.12:1):11.5)*spd;
   const human=i==0?{k:keys,aim,s:shootReq,pass:passReq,auto:$('auto-pass')?.checked}:(i==3&&net)?remote:null;let manual=false;
-  if(human){const k=human.k||{},mx=(k.d?1:0)-(k.a?1:0),mz=(k.s?1:0)-(k.w?1:0),hv=13*spd;
+  if(human){const k=human.k||{},mx=clamp((k.d?1:0)-(k.a?1:0)+(k.ax||0),-1,1),mz=clamp((k.s?1:0)-(k.w?1:0)+(k.az||0),-1,1),hv=13*spd;
    if(mx||mz){go(p,p.x+mx*5,p.z+mz*5,hv,dt);manual=true}else if(human.aim){go(p,human.aim[0],human.aim[1],hv,dt);manual=true}
    if(G.o==i){
     if(human.s)shoot(i,27*dir,(Math.random()-.5)*spr(5,p),38,'shot');
@@ -2146,7 +2186,7 @@ function draw(now,dt){const p4=G.party>0;if(p4&&!prevParty)celebrate();if(!p4){$
  puck.position.set(G.x,.2,G.z);
  fans?.children.forEach((m,i)=>m.position.y=m.userData.y+(p4?Math.abs(Math.sin(now/110+i)):0));
  bits=bits.filter(b=>{b.life-=dt;b.m.position.addScaledVector(b.v,dt);if(b.life>0)return true;sc.remove(b.m);b.m.geometry.dispose();b.m.material.dispose()});
- const w=$('stage').clientWidth,h=Math.round(w*.62);if(R.domElement.width!=w){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
+ const w=$('stage').clientWidth,h=isFs()?Math.max(120,$('stage').clientHeight):Math.round(w*.62);if(R.domElement.width!=w||R.domElement.height!=h){R.setSize(w,h,false);cam.aspect=w/h;cam.updateProjectionMatrix()}
  const z=cam.aspect<1.3?1.3:1;cam.position.set(p4?G.x*.5:G.x*.15,(p4?24:34)*z,(p4?28:40)*z);cam.lookAt(p4?G.x*.6:G.x*.1,0,0);R.render(sc,cam);
  if(G.on){hud();board();const s=Math.max(0,Math.ceil(G.t));$('score').textContent=`${net?.guest?'Opponent':'You'} ${G.score[0]} : ${G.score[1]} ${net?.guest?'You':net?'Opponent':'Bot'} | ${G.t>0?s+' s':'overtime'}`}}
 let seen=false,last=0,sent=0;
@@ -2163,7 +2203,7 @@ addEventListener('keydown',e=>{if(!G.on||!seen||/INPUT|SELECT|TEXTAREA/.test(e.t
  if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else if(e.key.toLowerCase()==='q')passReq=true;else if(e.key.toLowerCase()==='e'){const cb=$('auto-pass');if(cb){cb.checked=!cb.checked;S.autoPass=cb.checked;save()}}else return;e.preventDefault();input()});
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k){delete keys[k];input()}});
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
-R.domElement.onpointerdown=e=>{if(!G.on)return;const r=R.domElement.getBoundingClientRect(),v=new T.Vector3();
+R.domElement.onpointerdown=e=>{if(!G.on||$('stage').classList.contains('tc-on'))return;const r=R.domElement.getBoundingClientRect(),v=new T.Vector3();
  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
  if(ray.ray.intersectPlane(floor,v)){aim=[v.x,v.z];shootReq=true;input()}};
 // ---------- online: lobby, zápasy, trading ----------
@@ -2188,6 +2228,32 @@ $('bot').onclick=()=>{searching=false;track();start(null)};
 $('pvp').onclick=()=>{searching=!searching;$('pvp').textContent=searching?'Cancel search':'Play vs player';$('bot').disabled=searching;track()};
 const reset=()=>{searching=false;$('pvp').textContent='Play vs player'};
 new MutationObserver(()=>{if(G.on&&$('pvp').textContent!='Play vs player')reset()}).observe($('score'),{childList:true});
+// ---------- mobile: touch controls + fullscreen ----------
+const stg=$('stage');let fakeFs=false;
+const isFs=()=>document.fullscreenElement===stg||fakeFs;
+const setTouch=on=>{stg.classList.toggle('tc-on',on);const b=$('tctl');if(b)b.textContent=on?'📱 Touch controls: ON':'📱 Touch controls: OFF'};
+setTouch(!!(window.matchMedia&&matchMedia('(pointer:coarse)').matches));
+$('tctl').onclick=()=>setTouch(!stg.classList.contains('tc-on'));
+async function toggleFs(){
+ if(isFs()){if(document.fullscreenElement)try{await document.exitFullscreen()}catch(e){}fakeFs=false;stg.classList.remove('fs-fake');document.documentElement.classList.remove('hk-nofs-scroll');try{screen.orientation?.unlock?.()}catch(e){}return}
+ let ok=false;if(stg.requestFullscreen){try{await stg.requestFullscreen();ok=true;try{await screen.orientation?.lock?.('landscape')}catch(e){}}catch(e){}}
+ if(!ok){fakeFs=true;stg.classList.add('fs-fake');document.documentElement.classList.add('hk-nofs-scroll')}}
+$('fs').onclick=toggleFs;
+document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement){try{screen.orientation?.unlock?.()}catch(e){}}});
+(()=>{const joy=$('joy'),knob=joy.firstElementChild;let pid=null;
+ const upd=e=>{const r=joy.getBoundingClientRect(),R0=r.width/2;let dx=(e.clientX-(r.left+R0))/R0,dz=(e.clientY-(r.top+R0))/R0;const l=Math.hypot(dx,dz);if(l>1){dx/=l;dz/=l}
+  knob.style.transform=`translate(${dx*R0*.55}px,${dz*R0*.55}px)`;
+  if(Math.hypot(dx,dz)<.18){delete keys.ax;delete keys.az}else{keys.ax=dx;keys.az=dz;aim=null}input()};
+ const end=()=>{pid=null;knob.style.transform='';delete keys.ax;delete keys.az;input()};
+ joy.addEventListener('pointerdown',e=>{pid=e.pointerId;joy.setPointerCapture(e.pointerId);upd(e);e.preventDefault()});
+ joy.addEventListener('pointermove',e=>{if(e.pointerId===pid)upd(e)});
+ joy.addEventListener('pointerup',end);joy.addEventListener('pointercancel',end);
+ const buzz=n=>{try{navigator.vibrate?.(n)}catch(e){}};
+ const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(G.on)fn();b.classList.add('down');buzz(25)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('down')))};
+ press('btn-shoot',()=>{shootReq=true;input()});
+ press('btn-pass',()=>{passReq=true;input()});
+ press('btn-auto',()=>{const cb=$('auto-pass');if(cb){cb.checked=!cb.checked;S.autoPass=cb.checked;save();$('btn-auto').classList.toggle('off',!cb.checked)}});
+ stg.addEventListener('contextmenu',e=>e.preventDefault())})();
 faceoff();initShopPreview();renderShop();loadLeaders();
 let cur;sb.auth.getSession().then(({data})=>{cur=data.session?.user?.id;who(data.session?.user)});
 sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==cur){cur=s?.user?.id;setTimeout(()=>who(s?.user))}});
