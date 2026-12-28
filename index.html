@@ -1,13 +1,4 @@
-<!DOCTYPE html>
-<html lang="sk">
-<head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
-  <title>CFT – Častkovský florbalový turnaj</title>
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis
+
 <!DOCTYPE html>
 <html lang="sk">
 <head>
@@ -1597,19 +1588,43 @@ nav #nav-hk+#auth{margin-left:6px!important}
 #hk-shop .hk-item b{color:#ffd447}#hk-shop .hk-item button{width:100%;padding:7px}
 #hk-leaders{padding-left:26px;margin:10px 0}#hk-leaders li{padding:7px;border-bottom:1px solid #31527c}
 #hk-wallet{font-weight:800;color:#ffd447}#hk-shop .hk-item small{color:#b9c9e5}
+#hk-shop-preview{display:grid;grid-template-columns:minmax(0,1.15fr) minmax(180px,.85fr);gap:14px;align-items:center;margin:12px 0;padding:12px;background:#07152d;border:1px solid #31527c;border-radius:12px}
+#hk-shop-preview canvas{display:block;width:100%;height:190px;border-radius:10px;background:radial-gradient(ellipse at center,#1d4778,#07152d 72%)}
+#hk-preview-name{font:800 28px "Barlow Condensed",sans-serif;color:#ffd447}
+#hk-shop .hk-item{cursor:pointer;min-height:110px}
+#hk-shop .hk-item.selected{outline:2px solid #ffd447;box-shadow:0 0 18px #ffd44755}
+#hokej .hk-hint{font-size:14px;color:#b9c9e5}
+@media(max-width:600px){#hk-shop-preview{grid-template-columns:1fr}#hk-shop-preview canvas{height:170px}}
 #hokej .hg>.hc{min-width:0}
 #hokej h3{margin:22px 0 8px}
 </style>
 <section id="hokej"><div class="wrap"><h2>🏒 Hokej 3 na 3</h2>
-<p class="lead">3 proti 3 · WASD alebo šípky = pohyb, medzerník = strela. Na mobile ťukni na ľad. V online režime hľadáš živého súpera; obaja musíte mať otvorenú stránku.</p>
+<p class="lead">3 proti 3 · WASD alebo šípky = pohyb, medzerník = strela, Q = prihrávka. Na mobile ťukni na ľad. V online režime hľadáš živého súpera; obaja musíte mať otvorenú stránku.</p>
 <div class="hc" id="hk-info"></div>
 <div class="hg">
- <div class="hc"><h3>🛒 Hokejový obchod</h3><p>Za odohrané zápasy získavaš coiny. Nakúp si výbavu a oslavy.</p><div id="hk-wallet"></div><div id="hk-shop" class="hg"></div></div>
+ <div class="hc"><h3>🛒 Hokejový obchod</h3><p>Za odohrané zápasy získavaš coiny. Nakúp si výbavu a oslavy.</p><div id="hk-wallet"></div><div id="hk-shop-preview"><canvas id="hk-preview-canvas" aria-label="3D náhľad hokejovej výbavy"></canvas><div><div id="hk-preview-name">Vyber výbavu</div><p id="hk-preview-desc" class="hk-hint">Klikni na predmet v obchode a prezri si ho v 3D. Model môžeš otáčať myšou alebo prstom.</p></div></div><div id="hk-shop" class="hg"></div></div>
  <div class="hc"><h3>🏆 Rebríček hráčov</h3><p>Poradie podľa ELO. Prihlásení hráči sa ukladajú online.</p><ol id="hk-leaders"><li>Načítavam hráčov…</li></ol><button id="hk-refresh">Obnoviť tabuľku</button></div>
+</div>
+<div class="hg" style="margin-top:16px">
+ <div class="hc"><h3>🤝 Inteligentní spoluhráči</h3>
+ <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="hk-auto-pass" checked style="width:auto"> Automatické prihrávky spoluhráčov</label>
+ <p class="hk-hint">Keď máš puk, spoluhráči sa budú ponúkať na prihrávku. Automatiku môžeš kedykoľvek vypnúť.</p></div>
+ <div class="hc"><h3>🎥 Nahrávanie zápasu</h3><p class="hk-hint">Nahrávaj obraz z ľadovej plochy aj s priebehom skóre. Video sa uloží do zariadenia.</p>
+ <button id="hk-record">🔴 Spustiť nahrávanie</button><span id="hk-record-status" class="hk-hint">Nahrávanie je vypnuté.</span></div>
+ <div class="hc"><h3>🌟 Hviezdy svetového hokeja</h3><p>Za coiny si kupuj elitných hráčov do svojho tímu. Každá hviezda zlepší rýchlosť a strelu celého mužstva.</p>
+ <div id="hk-stars" class="hg"></div></div>
 </div>
 <div class="hb"><button id="hk-bot">Hrať proti botom</button><button id="hk-pvp">Hrať proti hráčovi</button><span id="hk-q"></span></div>
 <div id="hk-stage"><div id="hk-score">0 : 0</div><div id="hk-goal">GÓÓÓL!</div></div>
 </div></section>
+<style>
+#hokej #hk-stars{grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px}
+#hokej .hk-star{background:#ffffff0b;border:1px solid var(--line);border-radius:12px;padding:12px;display:grid;gap:6px}
+#hokej .hk-star b{font-size:20px;color:var(--orange)}
+#hokej #hk-record-status{display:block;margin-top:8px}
+#hokej label{cursor:pointer}
+#hokej input[type=checkbox]{accent-color:var(--orange);width:18px;height:18px}
+</style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
 (()=>{
@@ -1629,12 +1644,12 @@ glove0:['Základné rukavice','rukavice',0,0x202b42],glove1:['Modré rukavice','
 blade0:['Klasická čepeľ','cepeľ',0,0xffffff],blade1:['Modrá čepeľ','cepeľ',300,0x32aaff],blade2:['Neónová čepeľ','cepeľ',550,0x39ff88],blade3:['Zlatá čepeľ','cepeľ',800,0xffd447],
 jump:['Skoky','oslava',0],spin:['Piruety','oslava',300],conf:['Konfety','oslava',500],fw:['Ohňostroj','oslava',900],
 a1:['Hala: 1 000 divákov','arena',500,1],a2:['Aréna: 5 000 divákov','arena',1500,2],a3:['Štadión: 18 000 divákov','arena',4000,3]};
-const DEF={elo:0,coins:100,w:0,l:0,own:['red','wood','white','jump','glove0','blade0'],eq:{dres:'red',hokejka:'wood',prilba:'white',rukavice:'glove0',cepeľ:'blade0',oslava:'jump'},arena:0};
+const DEF={elo:0,coins:100,w:0,l:0,stars:[],own:['red','wood','white','jump','glove0','blade0'],eq:{dres:'red',hokejka:'wood',prilba:'white',rukavice:'glove0',cepeľ:'blade0',oslava:'jump'},arena:0};
 let S={...DEF},uid=null,name='Hosť',key='hk-guest';
 const save=()=>{try{localStorage.setItem(key,JSON.stringify(S))}catch(e){}};
 function who(u){uid=u?.id||null;name=u?(u.user_metadata?.username||u.email?.split('@')[0]||'Hráč'):'Hosť';key='hk-'+(uid||'guest');
  S=JSON.parse(JSON.stringify(DEF));try{Object.assign(S,JSON.parse(localStorage.getItem(key)))}catch(e){}
- ui();arena();dress();track();loadLeaders();renderShop();savePlayer()}
+ ui();arena();dress();track();loadLeaders();renderShop();renderStars();savePlayer()}
 function ui(){const i=lg(S.elo),n=LG[i+1];
  $('info').textContent=`${name} | ${LG[i][0]} | ELO ${S.elo} | 🪙 ${S.coins} | Kapacita arény: ${[500,1000,5000,18000][Math.max(lg(S.elo),S.arena||0)]} divákov${n?` (do ligy ${n[0]} chýba ${n[1]-S.elo})`:''}`}
 // ---------- 3D ----------
@@ -1657,7 +1672,7 @@ function arena(){sc.remove(stands);stands=new T.Group();sc.add(stands);
  if(nhl||lv==3){box(12,4,1,0x101010,0,rows+9,-18,stands);box(11,3,.2,0x4de3ff,0,rows+9,-17.4,stands);
   for(let x=-30;x<=30;x+=10)box(2,.5,2,0xfff6c0,x,rows+12,-16,stands)}
  if(nhl){const r=mesh(new T.TorusGeometry(6,.35,8,48),0xffd447,0,.05,0,stands);r.rotation.x=Math.PI/2}}
-const P=[...Array(6)].map((_,i)=>{const g=new T.Group();sc.add(g);
+const P=[...Array(6)].map((_,i)=>{const g=new T.Group();sc.add(g);g.scale.setScalar(1.32);
  const body=mesh(new T.CylinderGeometry(.8,1,2,10),0,0,1.7,0,g),head=mesh(new T.SphereGeometry(.6,12,10),0xffd2a8,0,3.2,0,g),
  helm=mesh(new T.SphereGeometry(.68,12,8,0,7,0,1.6),0,0,3.3,0,g),stick=box(2.4,.2,.2,0,1.4,.6,.8,g),
  blade=box(.7,.18,.55,0xffffff,2.45,.55,.8,g),
@@ -1665,17 +1680,60 @@ const P=[...Array(6)].map((_,i)=>{const g=new T.Group();sc.add(g);
  [-.45,.45].forEach(z=>box(.6,.8,.5,0x111827,0,.4,z,g));
  if(!i){const r=mesh(new T.TorusGeometry(1.4,.15,6,24),0xffee00,0,.1,0,g);r.rotation.x=Math.PI/2}
  return{g,body,helm,stick,blade,gloves,team:i<3?0:1,role:i%3,x:0,z:0,cd:0}});
+// Dvaja samostatní 3D brankári, ktorí chránia obe bránky.
+function makeGoalie(x,team){
+ const g=new T.Group();sc.add(g);
+ const pad=mesh(new T.BoxGeometry(1.25,1.8,.65),team?0x2868df:0xd83b50,0,1,0,g);
+ const chest=mesh(new T.CylinderGeometry(.95,1.05,1.6,12),team?0x2868df:0xd83b50,0,2.1,0,g);
+ const head=mesh(new T.SphereGeometry(.62,12,10),0xd9b89a,0,3.35,0,g);
+ const mask=mesh(new T.SphereGeometry(.68,12,8),0xdce7f4,0,3.42,0,g);
+ const blocker=mesh(new T.BoxGeometry(.65,.8,.55),0x202b42,-1,1.65,.25,g);
+ const glove=mesh(new T.SphereGeometry(.48,10,8),0x202b42,1,2,.25,g);
+ const stick=mesh(new T.BoxGeometry(.18,2.2,.18),0x9a6a35,1.25,.9,.3,g);
+ const blade=mesh(new T.BoxGeometry(1.2,.18,.55),0xffffff,1.75,.12,.3,g);
+ const pads=mesh(new T.BoxGeometry(2.2,.5,.75),0xffffff,0,.2,.1,g);
+ g.position.set(x,0,0);g.rotation.y=x<0?Math.PI:0;g.scale.setScalar(1.12);
+ return {g,x,team,glove,blocker,pads};
+}
+const GOALIES=[makeGoalie(-26,0),makeGoalie(26,1)];
 const puck=mesh(new T.CylinderGeometry(.55,.55,.3,14),0x111111);
 let foe={dres:'blue',hokejka:'wood',prilba:'white',oslava:'jump'};
 function dress(){P.forEach(p=>{const e=(p.team==(net?.guest?1:0))?S.eq:foe;
  p.body.material.color.set(IT[e.dres]?.[3]??0x2468e8);p.stick.material.color.set(IT[e.hokejka]?.[3]??0x9a6a35);p.helm.material.color.set(IT[e.prilba]?.[3]??0xffffff);
  p.blade.material.color.set(IT[e.cepeľ]?.[3]??0xffffff);p.gloves.forEach(g=>g.material.color.set(IT[e.rukavice]?.[3]??0x202b42))})}
+let selectedShop='red',previewRenderer=null,previewScene=null,previewCamera=null,previewObject=null,previewFrame=0,previewDrag=null;
+function previewItem(id){
+ const it=IT[id];if(!it)return;selectedShop=id;
+ $('preview-name').textContent=it[0];$('preview-desc').textContent=`3D model: ${it[1]} · ${it[2]===0?'Zadarmo':it[2]+' coinov'} · Otáčaj ťahaním.`;
+ document.querySelectorAll('#hk-shop .hk-item').forEach(el=>el.classList.toggle('selected',el.dataset.item===id));
+ if(!previewRenderer)return;
+ if(previewObject){previewScene.remove(previewObject);previewObject.traverse?.(o=>{o.geometry?.dispose();if(o.material){if(Array.isArray(o.material))o.material.forEach(m=>m.dispose());else o.material.dispose()}})}
+ const g=new T.Group(),color=it[3]||0xffd447,mat=c=>new T.MeshStandardMaterial({color:c,roughness:.48,metalness:.18});
+ const add=(geo,c,x=0,y=0,z=0)=>{const m=new T.Mesh(geo,mat(c));m.position.set(x,y,z);g.add(m);return m};
+ const type=it[1];
+ if(type==='hokejka'){const shaft=add(new T.BoxGeometry(.18,3.8,.18),color,0,.2,0);shaft.rotation.z=-.2;const blade=add(new T.BoxGeometry(1.25,.22,.38),id==='fire'?0xff8a20:0xffffff,.48,-1.7,0);blade.rotation.z=-.12}
+ else if(type==='cepeľ'){const b=add(new T.BoxGeometry(2.2,.32,.55),color,0,0,0);b.rotation.z=-.18;add(new T.BoxGeometry(.25,1.7,.25),0xb9c9e5,-.85,.85,0)}
+ else if(type==='rukavice'){[-.75,.75].forEach(x=>{add(new T.BoxGeometry(.8,1.25,.7),color,x,0,0);add(new T.SphereGeometry(.43,16,12),color,x,-.72,.05)})}
+ else if(type==='prilba'){add(new T.SphereGeometry(1.15,24,16,0,Math.PI*2,0,Math.PI*.62),color,0,.2,0);add(new T.TorusGeometry(.92,.08,8,32),0x9db5ce,0,-.35,0);add(new T.BoxGeometry(1.8,.12,.12),0xb9c9e5,0,-.05,.9)}
+ else if(type==='dres'){add(new T.CylinderGeometry(.8,1.05,2.4,16),color,0,0,0);[-1,1].forEach(x=>{const a=add(new T.CylinderGeometry(.28,.35,1.5,12),color,x*1,.35,0);a.rotation.z=x*.55})}
+ else if(type==='arena'){add(new T.CylinderGeometry(1.6,1.6,.25,32),0x8ddcff,0,-.8,0);add(new T.TorusGeometry(1.4,.15,8,32),color,0,-.5,0);add(new T.BoxGeometry(2.4,.12,.12),0xffffff,0,-.35,0)}
+ else {add(new T.TorusGeometry(1,.18,10,32),color,0,0,0);add(new T.SphereGeometry(.38,16,12),0xffffff,0,.95,0);for(let i=0;i<5;i++)add(new T.BoxGeometry(.12,.7,.12),[0xff405d,0x4de3ff,0xffd447][i%3],Math.cos(i*1.25)*1.3,Math.sin(i*1.25)*1.3,0)}
+ previewObject=g;previewScene.add(g);
+}
+function initShopPreview(){
+ const canvas=$('preview-canvas');if(!canvas||!T)return;
+ try{previewRenderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});previewRenderer.setPixelRatio(Math.min(devicePixelRatio||1,2));previewScene=new T.Scene();previewCamera=new T.PerspectiveCamera(38,1,.1,100);previewCamera.position.set(0,0,7);previewScene.add(new T.HemisphereLight(0xffffff,0x263b60,2));const light=new T.DirectionalLight(0xffffff,2);light.position.set(3,5,6);previewScene.add(light);
+ const resize=()=>{const w=canvas.clientWidth||300,h=canvas.clientHeight||190;previewRenderer.setSize(w,h,false);previewCamera.aspect=w/h;previewCamera.updateProjectionMatrix()};new ResizeObserver(resize).observe(canvas);resize();
+ const tick=()=>{previewFrame=requestAnimationFrame(tick);if(previewObject&&!previewDrag)previewObject.rotation.y+=.008;previewRenderer.render(previewScene,previewCamera)};tick();
+ canvas.addEventListener('pointerdown',e=>{previewDrag={x:e.clientX,y:e.clientY};canvas.setPointerCapture(e.pointerId)});canvas.addEventListener('pointermove',e=>{if(previewDrag&&previewObject){previewObject.rotation.y+=(e.clientX-previewDrag.x)*.012;previewObject.rotation.x+=(e.clientY-previewDrag.y)*.008;previewDrag={x:e.clientX,y:e.clientY}}});canvas.addEventListener('pointerup',()=>previewDrag=null);canvas.addEventListener('pointercancel',()=>previewDrag=null);
+ }catch(e){$('preview-desc').textContent='3D náhľad nie je dostupný v tomto prehliadači.'}
+}
 function renderShop(){
  const root=$('shop');if(!root)return;
  $('wallet').textContent=`🪙 Tvoje coiny: ${S.coins}`;
  root.replaceChildren();
  Object.entries(IT).forEach(([id,it])=>{
-  const [label,type,cost]=it,card=document.createElement('div');card.className='hk-item';
+  const [label,type,cost]=it,card=document.createElement('div');card.className='hk-item';card.dataset.item=id;
   const owned=S.own.includes(id),equipped=S.eq[type]===id;
   const title=document.createElement('b');title.textContent=label;
   const meta=document.createElement('small');meta.textContent=cost?`Cena: ${cost} coinov`:'Zadarmo';
@@ -1683,8 +1741,9 @@ function renderShop(){
   btn.onclick=()=>{if(!S.own.includes(id)){if(S.coins<cost)return;S.coins-=cost;S.own.push(id)}
    if(type==='arena'){S.arena=it[3];}else S.eq[type]=id;
    save();renderShop();arena();dress()};
-  card.append(title,meta,btn);root.append(card);
+  card.append(title,meta,btn);card.addEventListener('click',e=>{if(e.target===btn)return;previewItem(id)});root.append(card);
  });
+ previewItem(selectedShop);renderStars();
 }
 async function loadLeaders(){
  const el=$('leaders');if(!el)return;
@@ -1698,10 +1757,49 @@ async function savePlayer(){
  if(!uid)return;
  try{await sb.from('hockey_players').upsert({user_id:uid,player_name:name,elo:S.elo,coins:S.coins,wins:S.w,losses:S.l,updated_at:new Date().toISOString()},{onConflict:'user_id'});loadLeaders()}catch(e){}
 }
-$('refresh').onclick=loadLeaders;
+const WORLD_STARS=[
+ {id:'mcdavid',n:'Connor McDavid',club:'Kanada',cost:5000,speed:5,shot:12,emoji:'⚡'},
+ {id:'matthews',n:'Auston Matthews',club:'USA',cost:4200,speed:2,shot:18,emoji:'🎯'},
+ {id:'mackinnon',n:'Nathan MacKinnon',club:'Kanada',cost:4500,speed:4,shot:15,emoji:'🚀'},
+ {id:'crosby',n:'Sidney Crosby',club:'Kanada',cost:3800,speed:3,shot:12,emoji:'👑'},
+ {id:'ovechkin',n:'Alex Ovečkin',club:'Rusko',cost:4000,speed:1,shot:20,emoji:'💥'},
+ {id:'draisaitl',n:'Leon Draisaitl',club:'Nemecko',cost:3900,speed:2,shot:16,emoji:'🔥'}
+];
+function renderStars(){
+ const root=$('stars');if(!root)return;root.replaceChildren();
+ WORLD_STARS.forEach(st=>{
+  const owned=(S.stars||[]).includes(st.id),card=document.createElement('div');card.className='hk-star';
+  const title=document.createElement('b');title.textContent=st.emoji+' '+st.n;
+  const desc=document.createElement('small');desc.textContent=`${st.club} · Rýchlosť +${st.speed} · Strela +${st.shot}`;
+  const cost=document.createElement('small');cost.textContent=owned?'Je v tvojom tíme':`Cena: ${st.cost.toLocaleString('sk-SK')} coinov`;
+  const btn=document.createElement('button');btn.textContent=owned?'✓ V tíme':`Kúpiť · ${st.cost.toLocaleString('sk-SK')} 🪙`;btn.disabled=owned||S.coins<st.cost;
+  btn.onclick=()=>{if(owned||S.coins<st.cost)return;S.coins-=st.cost;S.stars=[...(S.stars||[]),st.id];save();ui();renderShop();renderStars();savePlayer()};
+  card.append(title,desc,cost,btn);root.append(card);
+ });
+ const owned=(S.stars||[]).map(id=>WORLD_STARS.find(x=>x.id===id)).filter(Boolean);
+ const boost=owned.reduce((a,x)=>({speed:a.speed+x.speed,shot:a.shot+x.shot}),{speed:0,shot:0});
+ const summary=document.createElement('p');summary.className='hk-hint';summary.textContent=`Tímové bonusy: +${boost.speed} rýchlosť · +${boost.shot} sila strely · ${owned.length} hviezd v tíme`;
+ root.append(summary);
+}
+function starBoost(){return (S.stars||[]).map(id=>WORLD_STARS.find(x=>x.id===id)).filter(Boolean).reduce((a,x)=>({speed:a.speed+x.speed,shot:a.shot+x.shot}),{speed:0,shot:0})}
+let hkRecorder=null,hkChunks=[];
+const recordBtn=$('record'),recordStatus=$('record-status');
+if(recordBtn&&window.MediaRecorder&&R.domElement.captureStream){
+ recordBtn.onclick=()=>{
+  if(hkRecorder?.state==='recording'){hkRecorder.stop();recordBtn.textContent='🔴 Spustiť nahrávanie';return}
+  try{
+   const stream=R.domElement.captureStream(30);hkChunks=[];
+   hkRecorder=new MediaRecorder(stream,{mimeType:MediaRecorder.isTypeSupported('video/webm;codecs=vp9')?'video/webm;codecs=vp9':'video/webm'});
+   hkRecorder.ondataavailable=e=>{if(e.data.size)hkChunks.push(e.data)};
+   hkRecorder.onstop=()=>{const blob=new Blob(hkChunks,{type:'video/webm'}),url=URL.createObjectURL(blob),a=document.createElement('a');a.href=url;a.download=`cft-hokej-${new Date().toISOString().replace(/[:.]/g,'-')}.webm`;a.click();setTimeout(()=>URL.revokeObjectURL(url),2000);recordStatus.textContent='Video bolo uložené do zariadenia.'};
+   hkRecorder.start();recordBtn.textContent='⏹ Zastaviť a uložiť';recordStatus.textContent='Nahrávanie prebieha…';
+  }catch(e){recordStatus.textContent='Nahrávanie sa v tomto prehliadači nepodarilo spustiť.'}
+ };
+}else if(recordBtn){recordBtn.disabled=true;recordStatus.textContent='Tento prehliadač nepodporuje nahrávanie.'}
+$('refresh').onclick=loadLeaders;renderStars();
 let bits=[];
 // ---------- hra ----------
-let G={on:false,score:[0,0],t:90,party:0,by:0,o:-1,x:0,z:0,vx:0,vz:0},net=null,keys={},aim=null,shootReq=false,remote={},lastG=0;
+let G={on:false,score:[0,0],t:90,party:0,by:0,o:-1,x:0,z:0,vx:0,vz:0},net=null,keys={},aim=null,shootReq=false,passReq=false,remote={},lastG=0;
 function faceoff(){P.forEach(p=>{p.x=(p.team?1:-1)*[6,6,16][p.role];p.z=[-6,6,0][p.role];p.cd=0});Object.assign(G,{o:-1,x:0,z:0,vx:(Math.random()-.5)*8,vz:(Math.random()-.5)*8})}
 const go=(p,x,z,v,dt)=>{const dx=x-p.x,dz=z-p.z,d=Math.hypot(dx,dz);if(d>.2){const s=Math.min(d,v*dt)/d;p.x+=dx*s;p.z+=dz*s;p.g.rotation.y=Math.atan2(-dz,dx)}};
 function shoot(i,tx,tz,v){const p=P[i],dx=tx-p.x,dz=tz-p.z,d=Math.hypot(dx,dz)||1;Object.assign(G,{o:-1,x:p.x+dx/d*1.8,z:p.z+dz/d*1.8,vx:dx/d*v,vz:dz/d*v});p.cd=.6}
@@ -1709,13 +1807,13 @@ function sim(dt){
  if(G.party>0){G.party-=dt;if(G.party<=0){faceoff();if(G.t<=0&&G.score[0]!=G.score[1])end()}return}
  G.t-=dt;if(G.t<=0&&G.score[0]!=G.score[1])return end();
  const near=[0,1].map(t=>P.filter(p=>p.team==t).sort((a,b)=>Math.hypot(a.x-G.x,a.z-G.z)-Math.hypot(b.x-G.x,b.z-G.z))[0]);
- P.forEach((p,i)=>{p.cd-=dt;const dir=p.team?-1:1,v=(p.team&&!net)?9+lg(S.elo)*.9:11.5;
+ P.forEach((p,i)=>{p.cd-=dt;const dir=p.team?-1:1,boost=starBoost(),v=((p.team&&!net)?9+lg(S.elo)*.9:11.5)+(p.team===0?boost.speed*.12:0);
   const human=i==0?{k:keys,aim,s:shootReq}:(i==3&&net)?remote:null;let manual=false;
   if(human){const k=human.k||{},mx=(k.d?1:0)-(k.a?1:0),mz=(k.s?1:0)-(k.w?1:0);
    if(mx||mz){go(p,p.x+mx*5,p.z+mz*5,13,dt);manual=true}else if(human.aim){go(p,human.aim[0],human.aim[1],13,dt);manual=true}
-   if(human.s&&G.o==i)shoot(i,27*dir,(Math.random()-.5)*5,38)}
+   if(human.s&&G.o==i)shoot(i,27*dir,(Math.random()-.5)*5,38+(p.team===0?boost.shot*.35:0));if((human.pass||passReq)&&G.o==i){const mate=P[p.team*3+(p.role+1)%3];shoot(i,mate.x,mate.z,27+(p.team===0?boost.shot*.2:0));passReq=false}else if(i===0&&G.o===i&&$('auto-pass')?.checked&&performance.now()-(window.hkLastAutoPass||0)>2600){const mates=P.filter(q=>q.team===p.team&&q!==p).sort((a,b)=>Math.hypot(a.x-p.x,a.z-p.z)-Math.hypot(b.x-p.x,b.z-p.z));const mate=mates[0];if(mate&&Math.hypot(mate.x-p.x,mate.z-p.z)>5){shoot(i,mate.x,mate.z,27);window.hkLastAutoPass=performance.now()}}}
   if(!manual){if(G.o==i){go(p,24*dir,p.role?6:-6,v*.85,dt);
-     if(p.cd<0&&27-p.x*dir<17&&Math.random()<dt*3)shoot(i,27*dir,(Math.random()-.5)*8,34);
+     if(p.cd<0&&27-p.x*dir<17&&Math.random()<dt*3)shoot(i,27*dir,(Math.random()-.5)*8,34+(p.team===0?boost.shot*.35:0));
      else if(Math.random()<dt*.5){const m=P[p.team*3+(p.role+1)%3];shoot(i,m.x,m.z,26)}}
    else if(p===near[p.team]&&(G.o<0||P[G.o].team!=p.team))go(p,G.x,G.z,v,dt);
    else{p.think=(p.think||0)-dt;
@@ -1724,10 +1822,14 @@ function sim(dt){
   p.x=Math.max(-29,Math.min(29,p.x));p.z=Math.max(-14.5,Math.min(14.5,p.z));
   if(p.cd<0){if(G.o<0&&Math.hypot(p.x-G.x,p.z-G.z)<1.8)G.o=i;
    else if(G.o>=0&&P[G.o].team!=p.team&&Math.hypot(p.x-G.x,p.z-G.z)<2&&Math.random()<dt*2.5){P[G.o].cd=.8;G.o=i}}});
- shootReq=false;remote.s=false;
+ shootReq=false;remote.s=false;remote.pass=false;passReq=false;
  if(G.o>=0){const p=P[G.o],a=p.g.rotation.y;G.x=p.x+Math.cos(a)*1.7;G.z=p.z-Math.sin(a)*1.7}
  else{const ox=G.x;G.x+=G.vx*dt;G.z+=G.vz*dt;G.vx*=1-dt*.5;G.vz*=1-dt*.5;
-  if(Math.abs(ox)<27&&Math.abs(G.x)>=27&&Math.abs(G.z)<3){G.by=G.x>0?0:1;G.score[G.by]++;G.party=4;G.x=Math.sign(G.x)*28;G.vx=G.vz=0;return}
+  if(Math.abs(ox)<27&&Math.abs(G.x)>=27&&Math.abs(G.z)<3){
+   const side=G.x>0?1:0,keeper=GOALIES[side];
+   if(Math.hypot(G.x-keeper.x,G.z-keeper.g.position.z)<3.15){G.x=Math.sign(G.x)*24.8;G.vx=-Math.sign(G.x)*Math.max(10,Math.abs(G.vx)*.72);G.vz+=(G.z-keeper.g.position.z)*2.5;keeper.g.rotation.z=(G.z-keeper.g.position.z)*.08;return}
+   G.by=G.x>0?0:1;G.score[G.by]++;G.party=4;G.x=Math.sign(G.x)*28;G.vx=G.vz=0;return
+  }
   if(Math.abs(G.x)>30){G.x=Math.sign(G.x)*30;G.vx*=-.8}if(Math.abs(G.z)>15){G.z=Math.sign(G.z)*15;G.vz*=-.8}}}
 function start(n){net=n;foe=n?.foe||{dres:'blue',hokejka:'wood',prilba:'white',oslava:'jump'};Object.assign(G,{on:true,score:[0,0],t:90,party:0});remote={};lastG=performance.now();faceoff();arena();dress();$('bot').disabled=$('pvp').disabled=true}
 function stop(msg){G.on=false;G.party=0;if(net){sb.removeChannel(net.ch);net=null}$('score').textContent=msg;$('bot').disabled=$('pvp').disabled=false;track()}
@@ -1756,9 +1858,9 @@ setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);la
  if(seen)draw(now,dt)},25);
 // ---------- ovládanie ----------
 const KM={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
-const input=()=>{if(net?.guest){send('i',{k:keys,aim,s:shootReq});shootReq=false}};
+const input=()=>{if(net?.guest){send('i',{k:keys,aim,s:shootReq,pass:passReq});shootReq=false;passReq=false}};
 addEventListener('keydown',e=>{if(!G.on||!seen||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=KM[e.key.toLowerCase()];
- if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else return;e.preventDefault();input()});
+ if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else if(e.key.toLowerCase()==='q')passReq=true;else return;e.preventDefault();input()});
 addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k){delete keys[k];input()}});
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
 R.domElement.onpointerdown=e=>{if(!G.on)return;const r=R.domElement.getBoundingClientRect(),v=new T.Vector3();
@@ -1786,650 +1888,10 @@ $('bot').onclick=()=>{searching=false;track();start(null)};
 $('pvp').onclick=()=>{searching=!searching;$('pvp').textContent=searching?'Zrušiť hľadanie':'Hrať proti hráčovi';$('bot').disabled=searching;track()};
 const reset=()=>{searching=false;$('pvp').textContent='Hrať proti hráčovi'};
 new MutationObserver(()=>{if(G.on&&$('pvp').textContent!='Hrať proti hráčovi')reset()}).observe($('score'),{childList:true});
-faceoff();renderShop();loadLeaders();
+faceoff();initShopPreview();renderShop();loadLeaders();
 let cur;sb.auth.getSession().then(({data})=>{cur=data.session?.user?.id;who(data.session?.user)});
 sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==cur){cur=s?.user?.id;setTimeout(()=>who(s?.user))}});
 })();
 </script>
-</body>
-</html>
-.com/css2?family=Barlow+Condensed:ital,wght@0,600;0,700;0,800;1,700&family=Barlow:wght@400;500;600;700&family=Exo+2:wght@400;700;900&display=swap" rel="stylesheet">
-  <style>
-    :root {
-      --bg-navy: #0B1B3A;
-      --bg-panel: #10254D;
-      --bg-card: #132C5B;
-      --accent-cyan: #6FF0E0;
-      --accent-gold: #FFD166;
-      --accent-red: #FF5D73;
-      --accent-green: #2EF2A0;
-      /* Aliasy pro turnajovou/live část */
-      --bg: #0B1B3A;
-      --band: #10264D;
-      --surf: #17325F;
-      --ink: #F4F7FF;
-      --muted: #A9BBE3;
-      --line: #3A5688;
-      --orange: #6FF0E0;
-      --tint: #1D449E;
-      --red: #FF5A5A;
-      --green: #3DDC84;
-      color-scheme: dark;
-    }
-
-    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
-    html { scroll-behavior: smooth; scroll-padding-top: 84px; }
-
-    html, body {
-      margin: 0;
-      padding: 0;
-      background-color: var(--bg-navy);
-      background-image:
-        radial-gradient(circle at 15% 10%, rgba(111, 240, 224, 0.12), transparent 38%),
-        radial-gradient(circle at 85% 15%, rgba(255, 93, 115, 0.08), transparent 35%),
-        radial-gradient(circle at 50% 90%, rgba(16, 37, 77, 0.9), #0B1B3A 70%);
-      color: #F1F5F9;
-      font-family: 'Barlow', sans-serif;
-      overflow-x: hidden;
-      min-height: 100vh;
-    }
-
-    h1, h2, h3, h4, .font-display {
-      font-family: 'Barlow Condensed', sans-serif;
-      letter-spacing: 0.02em;
-    }
-
-    .fairy-lights {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      padding: 0 8px;
-      height: 16px;
-      background: linear-gradient(180deg, rgba(0,0,0,0.45), transparent);
-      border-bottom: 1px solid rgba(255,255,255,0.06);
-      overflow: hidden;
-    }
-    .bulb { width: 8px; height: 8px; border-radius: 999px; animation: twinkle 2.2s infinite ease-in-out; }
-    .bulb.red { background: #ff4d6d; box-shadow: 0 0 10px #ff4d6d, 0 0 18px #ff4d6d; }
-    .bulb.white { background: #f8fafc; box-shadow: 0 0 10px #ffffff, 0 0 16px #6FF0E0; animation-delay: 0.6s; }
-    .bulb.cyan { background: #6FF0E0; box-shadow: 0 0 10px #6FF0E0, 0 0 18px #6FF0E0; animation-delay: 1.2s; }
-    .bulb.gold { background: #FFD166; box-shadow: 0 0 10px #FFD166, 0 0 16px #FFD166; animation-delay: 0.3s; }
-    @keyframes twinkle { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.82); } }
-
-    .first-place-row {
-      position: relative;
-      background: linear-gradient(90deg, rgba(255, 209, 102, 0.22), rgba(111, 240, 224, 0.14), rgba(255, 209, 102, 0.10)) !important;
-      border-left: 4px solid #FFD166 !important;
-      animation: firstPlaceGlow 2.4s infinite alternate ease-in-out;
-    }
-    @keyframes firstPlaceGlow {
-      0% { box-shadow: inset 0 0 14px rgba(255, 209, 102, 0.25), 0 0 12px rgba(255, 209, 102, 0.35); }
-      100% { box-shadow: inset 0 0 22px rgba(111, 240, 224, 0.35), 0 0 18px rgba(255, 209, 102, 0.6); }
-    }
-    .second-place-row { border-left: 4px solid rgba(111, 240, 224, 0.8); background: rgba(111, 240, 224, 0.06); }
-    .cutoff-line td { border-bottom: 2px dashed rgba(111, 240, 224, 0.45) !important; }
-
-    .player-card-bronze { background: linear-gradient(145deg, #4b3321, #261910); border: 1px solid #b87333; }
-    .player-card-silver { background: linear-gradient(145deg, #334155, #1e293b); border: 1px solid #cbd5e1; }
-    .player-card-gold { background: linear-gradient(145deg, #5c450d, #1f1b0a); border: 1px solid #FFD166; }
-    .player-card-icon { background: linear-gradient(145deg, #0d3b4c, #191938, #3d1635); border: 1px solid #6FF0E0; box-shadow: 0 0 22px rgba(111, 240, 224, 0.35); }
-
-    .glass-panel { background: rgba(16, 37, 77, 0.85); backdrop-filter: blur(10px); border: 1px solid rgba(111, 240, 224, 0.18); }
-    .progress-fill { background: linear-gradient(90deg, #6FF0E0, #2EF2A0, #FFD166); background-size: 200% 100%; animation: shimmer 3s linear infinite; }
-    @keyframes shimmer { 0% { background-position: 0% 50%; } 100% { background-position: 200% 50%; } }
-
-    .tab-btn-active { color: #6FF0E0 !important; text-shadow: 0 0 10px rgba(111, 240, 224, 0.65); }
-    @media (max-width: 768px) { body { padding-bottom: 84px; } }
-
-    /* Turnajový / Live režim styly */
-    #sky { position: fixed; inset: 0; width: 100%; height: 100%; pointer-events: none; z-index: 3; }
-    .wrap { max-width: 1040px; margin: 0 auto; padding: 0 20px; }
-    .hero { position: relative; overflow: hidden; background: radial-gradient(circle at 75% 30%, #8E1B2C, transparent 55%), #0B1B3A; border-bottom: 6px solid var(--orange); border-radius: 24px; }
-    .rink { position: absolute; inset: 0; width: 100%; height: 100%; opacity: .11; }
-    .hero .wrap { position: relative; display: grid; grid-template-columns: 1.2fr 1fr; align-items: center; gap: 20px; padding: 40px 24px; }
-    .hero small { display: block; font: 800 32px "Barlow Condensed", sans-serif; color: var(--orange); margin-bottom: 8px; }
-    .hero h1 { font-size: clamp(46px, 8vw, 96px); text-transform: uppercase; line-height: .94; }
-    .tag { font: 700 clamp(20px, 3vw, 32px)/1.1 "Barlow Condensed", sans-serif; margin: 14px 0 0; }
-    .cta { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 20px; }
-    .cta a { font: 700 20px "Barlow Condensed", sans-serif; text-decoration: none; padding: 10px 22px; border-radius: 8px; border: 3px solid var(--orange); }
-    .b1 { background: var(--orange); color: #1A0E00; }
-    .b2 { color: var(--ink); }
-    .ball { width: 100%; max-width: 340px; justify-self: center; cursor: grab; touch-action: none; user-select: none; filter: drop-shadow(0 0 36px rgba(120,170,255,.45)); }
-    .stats { display: grid; grid-template-columns: repeat(4, 1fr); gap: 10px; margin-top: 24px; }
-    .stats div { background: rgba(255,255,255,.08); border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px; }
-    .stats strong { display: block; font: 800 42px/1 "Barlow Condensed", sans-serif; }
-    .stats span { color: var(--muted); font-size: 14px; }
-    .cd { display: flex; gap: 10px; flex-wrap: wrap; margin-top: 18px; }
-    .cd div { min-width: 72px; padding: 8px 10px; text-align: center; border-radius: 12px; background: #0006; border: 1px solid var(--line); }
-    .cd b { display: block; font: 800 34px/1 "Barlow Condensed", sans-serif; color: var(--orange); }
-
-    .tour-section { padding: 42px 0; border-radius: 24px; margin-top: 18px; background: var(--band); border: 1px solid rgba(255,255,255,.08); }
-    .tour-section h2 { font-size: clamp(40px, 7vw, 68px); text-transform: uppercase; margin-bottom: 8px; }
-    .tour-section h2::after { content: ""; display: block; width: 96px; height: 6px; background:repeating-linear-gradient(45deg,#D7263D 0 10px,#fff 10px 20px); margin-top: 10px; border-radius: 2px; }
-    .lead { color: var(--muted); margin: 0 0 22px; }
-    .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 16px; }
-    .card { position: relative; overflow: hidden; background: var(--surf); border: 1px solid var(--line); border-radius: 12px; padding: 20px; box-shadow: 0 12px 30px rgba(0,0,0,.28); }
-    .teams { list-style: none; margin: 0; padding: 0; display: flex; flex-wrap: wrap; gap: 10px; }
-    .teams li { display: inline-flex; align-items: center; gap: 8px; font-weight: 700; padding: 8px 12px; border-radius: 10px; background: rgba(255,255,255,.09); }
-    .mono { width: 34px; height: 34px; border-radius: 50%; display: grid; place-items: center; font: 800 18px "Barlow Condensed", sans-serif; color: #fff; background: #087F78; }
-    .tw { overflow-x: auto; }
-    table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
-    th, td { padding: 9px 6px; text-align: center; border-bottom: 1px solid var(--line); }
-    td:nth-child(2), th:nth-child(2) { text-align: left; font-weight: 600; }
-    tr.up { background: var(--tint); }
-    .g { color: var(--green); } .r { color: var(--red); }
-    .mvp { grid-column: 1/-1; display: flex; flex-wrap: wrap; align-items: center; gap: 20px 36px; border-left: 6px solid var(--orange); background: var(--tint); }
-    .mv strong { display: block; font: 800 44px/1 "Barlow Condensed", sans-serif; color: var(--orange); }
-    .lb { list-style: none; margin: 0; padding: 0; }
-    .lb li { display: grid; grid-template-columns: 26px 1fr auto; gap: 10px; padding: 8px 0; border-bottom: 1px solid var(--line); }
-    .opts { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
-    .opt { font: 700 20px "Barlow Condensed", sans-serif; color: var(--ink); background: rgba(255,255,255,.06); border: 2px solid var(--line); border-radius: 10px; padding: 12px 8px; cursor: pointer; }
-    .opt.on { background: var(--orange); color: #1A0E00; }
-    .opt.ok { background: var(--green); color: #052B14; }
-    .opt.bad { background: var(--red); color: #3A0505; }
-    .b1btn { font: 700 18px "Barlow Condensed", sans-serif; background: var(--orange); color: #1A0E00; border: 0; border-radius: 8px; padding: 9px 18px; cursor: pointer; }
-    .b2btn { font: 700 17px "Barlow Condensed", sans-serif; background: rgba(255,255,255,.08); color: var(--ink); border: 1px solid var(--line); border-radius: 8px; padding: 8px 14px; cursor: pointer; }
-    .reset { margin-top: 12px; background: none; border: 2px solid var(--line); color: var(--ink); padding: 7px 14px; border-radius: 8px; cursor: pointer; }
-    #l-clock { font: 900 clamp(60px, 16vw, 130px)/1 monospace; color: #FFB52E; margin: 8px 0; }
-    .lsc { display: grid; grid-template-columns: 1fr auto 1fr; gap: 10px; align-items: center; font: 900 24px "Barlow Condensed", sans-serif; }
-    .lsc b { font-size: 56px; }
-    .tree { display: grid; grid-template-columns: 1fr 50px 1fr; align-items: center; }
-    .col { display: grid; gap: 20px; }
-    .duel { background: #0C2148e6; border: 1px solid #2E6C99; border-radius: 16px; padding: 14px; }
-    .tm { display: flex; justify-content: space-between; width: 100%; margin-top: 8px; padding: 12px; border-radius: 10px; border: 2px solid transparent; background: #ffffff12; color: #fff; font-weight: 700; cursor: pointer; }
-    .tm.win { background: linear-gradient(90deg, #0E7FA8, #12558A); }
-    .ptabs { display: flex; gap: 8px; overflow-x: auto; margin-bottom: 18px; }
-    .ptabs button { padding: 8px 16px; border-radius: 99px; border: 1px solid #2E6C99; background: #0B1D3D; color: #fff; font-weight: 700; cursor: pointer; }
-    .ptabs [aria-selected=true] { background: #4DE3FF; color: #04111F; }
-    @media (max-width: 760px) { .hero .wrap, .tree { grid-template-columns: 1fr; } .ball { max-width: 220px; order: -1; } .stats { grid-template-columns: repeat(2, 1fr); } }
-    @media (prefers-reduced-motion: reduce) { #sky { display: none; } }
-  </style>
-</head>
-<body class="antialiased selection:bg-[#6FF0E0] selection:text-[#0B1B3A]">
-  <canvas id="sky" aria-hidden="true"></canvas>
-  <div class="fairy-lights sticky top-0 z-50" id="fairyLights"></div>
-
-  <header class="sticky top-4 z-40 mx-auto max-w-7xl px-3 sm:px-6 mt-1">
-    <div class="glass-panel rounded-2xl px-4 py-3 shadow-2xl flex flex-wrap items-center justify-between gap-3">
-      <div class="flex items-center gap-3">
-        <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-[#6FF0E0] to-[#0284c7] flex items-center justify-center text-[#0B1B3A] font-display font-extrabold text-xl">CFT</div>
-        <div>
-          <h1 class="text-xl sm:text-2xl font-extrabold leading-none text-white">ČASTKOVSKÝ <span class="text-[#6FF0E0]">FLORBAL</span></h1>
-          <p class="text-[11px] sm:text-xs text-slate-300">Spojená verzia: ELO Liga, Trading &amp; Live Turnaj</p>
-        </div>
-      </div>
-
-      <nav class="hidden md:flex items-center gap-1 bg-[#0B1B3A]/70 p-1 rounded-xl border border-white/10">
-        <button onclick="switchTab('home')" data-nav="home" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#6FF0E0]">🏠 Liga</button>
-        <button onclick="switchTab('table')" data-nav="table" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#6FF0E0]">🏆 Tabuľka</button>
-        <button onclick="switchTab('match')" data-nav="match" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#6FF0E0]">⚡ Zápas</button>
-        <button onclick="switchTab('team')" data-nav="team" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#6FF0E0]">👕 Tím</button>
-        <button onclick="switchTab('trading')" data-nav="trading" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#6FF0E0]">🔄 Trading</button>
-        <button onclick="switchTab('tournament')" data-nav="tournament" class="nav-btn px-3 py-2 rounded-lg text-sm font-bold hover:text-[#FFD166]">🎄 Turnaj &amp; Live</button>
-      </nav>
-
-      <div class="flex items-center gap-2 ml-auto md:ml-0">
-        <div class="flex items-center gap-2 bg-[#0B1B3A]/90 border border-[#FFD166]/40 px-3 py-1.5 rounded-xl">
-          <span>💰</span>
-          <div>
-            <div class="text-[9px] uppercase text-slate-400 leading-none">Coiny</div>
-            <div id="headerCoins" class="font-display font-extrabold text-base text-[#FFD166] leading-none">0</div>
-          </div>
-        </div>
-        <div class="flex items-center gap-2 bg-[#0B1B3A]/90 border border-[#6FF0E0]/40 px-3 py-1.5 rounded-xl">
-          <span>⚡</span>
-          <div>
-            <div class="text-[9px] uppercase text-slate-400 leading-none">ELO</div>
-            <div id="headerElo" class="font-display font-extrabold text-base text-[#6FF0E0] leading-none">1000</div>
-          </div>
-        </div>
-        <button id="auth" type="button" class="b1btn text-sm">Prihlásiť sa</button>
-      </div>
-    </div>
-  </header>
-
-  <div id="toastContainer" class="fixed top-20 right-4 left-4 sm:left-auto z-[100] flex flex-col gap-2 pointer-events-none max-w-sm ml-auto"></div>
-
-  <main class="mx-auto max-w-7xl px-3 sm:px-6 mt-5 space-y-6">
-    <!-- LIGA -->
-    <section id="tab-home" class="tab-section space-y-6">
-      <div class="glass-panel rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-          <div class="space-y-2">
-            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#6FF0E0]/15 border border-[#6FF0E0]/30 text-[#6FF0E0] text-xs font-bold uppercase">
-              <span id="homeLeagueBadgeIcon">🏒</span> <span id="homeLeagueName">Častkovská amatérska liga</span>
-            </div>
-            <h2 class="text-3xl sm:text-5xl font-extrabold text-white">Tvoj tím: <span id="homeTeamName" class="text-[#6FF0E0]">Roman + Richard</span></h2>
-            <select id="teamSelector" onchange="changeMyTeam(this.value)" class="bg-[#0B1B3A] border border-[#6FF0E0]/40 text-white text-sm font-semibold rounded-xl px-3 py-2"></select>
-          </div>
-          <div class="grid grid-cols-3 gap-3">
-            <div class="bg-[#0B1B3A]/80 border border-white/10 rounded-2xl p-3.5 text-center">
-              <div class="text-[11px] uppercase text-slate-400">Hodnota</div>
-              <div id="homeTeamValue" class="font-display text-2xl font-extrabold text-[#FFD166]">0 💰</div>
-            </div>
-            <div class="bg-[#0B1B3A]/80 border border-white/10 rounded-2xl p-3.5 text-center">
-              <div class="text-[11px] uppercase text-slate-400">ELO</div>
-              <div id="homeTeamElo" class="font-display text-2xl font-extrabold text-[#6FF0E0]">1000</div>
-            </div>
-            <div class="bg-[#0B1B3A]/80 border border-white/10 rounded-2xl p-3.5 text-center">
-              <div class="text-[11px] uppercase text-slate-400">OVR</div>
-              <div id="homeTeamOvr" class="font-display text-2xl font-extrabold text-[#2EF2A0]">72</div>
-            </div>
-          </div>
-        </div>
-        <div class="mt-5 bg-[#0B1B3A]/75 border border-white/10 rounded-2xl p-4">
-          <div class="flex justify-between text-xs sm:text-sm mb-2">
-            <span class="font-bold text-white">Postup do ďalšej ligy</span>
-            <span id="homeEloProgressText" class="text-[#6FF0E0] font-semibold"></span>
-          </div>
-          <div class="w-full h-4 bg-slate-900 rounded-full overflow-hidden p-0.5">
-            <div id="homeEloProgressBar" class="progress-fill h-full rounded-full" style="width: 35%"></div>
-          </div>
-          <div class="flex flex-wrap gap-2 mt-4">
-            <button onclick="switchTab('match')" class="px-5 py-3 rounded-xl bg-gradient-to-r from-[#6FF0E0] to-[#2EF2A0] text-[#0B1B3A] font-display font-extrabold text-lg">⚡ Rýchly zápas</button>
-            <button onclick="switchTab('trading')" class="px-5 py-3 rounded-xl bg-[#132C5B] border border-[#FFD166]/50 text-[#FFD166] font-display font-extrabold text-lg">🔄 Trading</button>
-            <button onclick="switchTab('tournament')" class="px-5 py-3 rounded-xl bg-[#132C5B] border border-white/20 text-white font-display font-extrabold text-lg">🎄 Pavúk, Live &amp; Pick'em</button>
-          </div>
-        </div>
-      </div>
-      <div class="glass-panel rounded-3xl p-5 sm:p-6">
-        <h3 class="text-2xl font-extrabold text-white mb-4">📊 Ligový systém CFT</h3>
-        <div id="leaguesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3"></div>
-      </div>
-      <div class="glass-panel rounded-2xl p-5 flex items-center justify-between gap-4">
-        <span class="text-sm text-slate-300">Lokálne dáta ELO ligy a tradingu sa ukladajú v prehliadači.</span>
-        <button onclick="openResetModal()" class="px-4 py-2 rounded-xl bg-rose-500/20 border border-rose-500/40 text-rose-300 font-bold text-sm">↺ Reset</button>
-      </div>
-    </section>
-
-    <!-- TABUĽKA -->
-    <section id="tab-table" class="tab-section hidden space-y-6">
-      <div class="grid grid-cols-1 xl:grid-cols-2 gap-6">
-        <div class="glass-panel rounded-3xl overflow-hidden">
-          <div class="px-5 py-4 bg-[#132C5B] border-b border-white/10 font-display text-2xl font-extrabold">SKUPINA A</div>
-          <div class="overflow-x-auto"><table class="w-full text-left min-w-[460px]"><thead><tr class="text-[11px] text-slate-400 bg-[#0B1B3A]/60"><th class="py-3 px-3 text-center">#</th><th class="py-3 px-3">Tím</th><th class="py-3 px-2 text-center">Z</th><th class="py-3 px-2 text-center">V</th><th class="py-3 px-2 text-center">P</th><th class="py-3 px-2 text-center">Skóre</th><th class="py-3 px-2 text-center">Body</th><th class="py-3 px-3 text-right">ELO</th></tr></thead><tbody id="groupATableBody" class="divide-y divide-white/5 text-sm"></tbody></table></div>
-        </div>
-        <div class="glass-panel rounded-3xl overflow-hidden">
-          <div class="px-5 py-4 bg-[#132C5B] border-b border-white/10 font-display text-2xl font-extrabold">SKUPINA B</div>
-          <div class="overflow-x-auto"><table class="w-full text-left min-w-[460px]"><thead><tr class="text-[11px] text-slate-400 bg-[#0B1B3A]/60"><th class="py-3 px-3 text-center">#</th><th class="py-3 px-3">Tím</th><th class="py-3 px-2 text-center">Z</th><th class="py-3 px-2 text-center">V</th><th class="py-3 px-2 text-center">P</th><th class="py-3 px-2 text-center">Skóre</th><th class="py-3 px-2 text-center">Body</th><th class="py-3 px-3 text-right">ELO</th></tr></thead><tbody id="groupBTableBody" class="divide-y divide-white/5 text-sm"></tbody></table></div>
-        </div>
-      </div>
-      <div class="glass-panel rounded-3xl p-5 sm:p-6">
-        <h3 class="text-2xl font-extrabold text-white mb-4">📈 Celkový ELO rebríček</h3>
-        <div id="eloRankingList" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- ZÁPAS -->
-    <section id="tab-match" class="tab-section hidden space-y-6">
-      <div class="glass-panel rounded-3xl p-5 sm:p-7">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-5">
-          <h2 class="text-3xl font-extrabold text-white">⚡ Rýchly zápas &amp; Nájazdy</h2>
-          <select id="opponentSelector" class="bg-[#0B1B3A] border border-white/20 text-white text-sm font-semibold rounded-xl px-3 py-2"></select>
-        </div>
-        <div class="bg-[#0B1B3A] border-2 border-[#6FF0E0]/30 rounded-2xl p-5 mb-5 text-center">
-          <div class="grid grid-cols-3 items-center gap-2">
-            <div><div id="matchHomeName" class="font-display text-2xl font-extrabold"></div><div id="matchHomeOvr" class="text-xs text-slate-400"></div></div>
-            <div><div id="matchRoundBadge" class="text-xs uppercase text-slate-300">Pripravený</div><div class="font-display text-5xl font-extrabold"><span id="matchHomeScore" class="text-[#2EF2A0]">0</span>:<span id="matchAwayScore" class="text-[#FF5D73]">0</span></div></div>
-            <div><div id="matchAwayName" class="font-display text-2xl font-extrabold"></div><div id="matchAwayOvr" class="text-xs text-slate-400"></div></div>
-          </div>
-          <p id="matchPrompt" class="text-sm font-bold text-[#FFD166] mt-4">Vyber nájazdy alebo rýchlu simuláciu.</p>
-          <div id="goalButtons" class="hidden max-w-md mx-auto mt-3 grid grid-cols-3 gap-3">
-            <button onclick="shootAt('left')" class="py-3 rounded-xl bg-[#132C5B] border border-[#6FF0E0]/40 font-display font-extrabold text-lg">↖️ VĽAVO</button>
-            <button onclick="shootAt('center')" class="py-3 rounded-xl bg-[#132C5B] border border-[#6FF0E0]/40 font-display font-extrabold text-lg">⬆️ STRED</button>
-            <button onclick="shootAt('right')" class="py-3 rounded-xl bg-[#132C5B] border border-[#6FF0E0]/40 font-display font-extrabold text-lg">↗️ VPRAVO</button>
-          </div>
-          <div id="matchStartControls" class="flex flex-wrap justify-center gap-3 mt-4">
-            <button onclick="startShootout()" class="px-6 py-3 rounded-xl bg-gradient-to-r from-[#6FF0E0] to-[#2EF2A0] text-[#0B1B3A] font-display font-extrabold text-xl">🎯 NÁJAZDY</button>
-            <button onclick="simulateQuickMatch()" class="px-6 py-3 rounded-xl bg-[#132C5B] border border-[#FFD166]/60 text-[#FFD166] font-display font-extrabold text-xl">⏩ SIMULÁCIA</button>
-          </div>
-          <div id="matchLog" class="mt-4 text-sm text-slate-300 space-y-1"></div>
-        </div>
-        <div id="matchHistoryList" class="space-y-2"></div>
-      </div>
-    </section>
-
-    <!-- TÍM -->
-    <section id="tab-team" class="tab-section hidden space-y-6">
-      <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <h2 class="text-3xl font-extrabold text-white">👕 Môj tím: <span id="teamViewName" class="text-[#6FF0E0]"></span></h2>
-        <div class="flex gap-3">
-          <div class="bg-[#0B1B3A] rounded-xl px-4 py-2 text-center"><div class="text-[10px] text-slate-400">Hodnota</div><div id="teamViewValue" class="font-display text-2xl font-extrabold text-[#FFD166]">0 💰</div></div>
-          <div class="bg-[#0B1B3A] rounded-xl px-4 py-2 text-center"><div class="text-[10px] text-slate-400">Hráčov</div><div id="teamViewCount" class="font-display text-2xl font-extrabold text-[#6FF0E0]">0</div></div>
-        </div>
-      </div>
-      <div id="myRosterGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-      <div class="glass-panel rounded-3xl p-5 sm:p-6">
-        <h3 class="text-2xl font-extrabold text-white mb-4">📋 Súpisky všetkých tímov</h3>
-        <div id="allTeamsRosters" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4"></div>
-      </div>
-    </section>
-
-    <!-- TRADING -->
-    <section id="tab-trading" class="tab-section hidden space-y-6">
-      <div class="glass-panel rounded-3xl p-5 sm:p-6 flex flex-wrap items-center justify-between gap-4">
-        <h2 class="text-3xl font-extrabold text-white">🔄 Trading &amp; Trh hráčov</h2>
-        <div class="flex gap-3">
-          <div class="bg-[#0B1B3A] rounded-xl px-4 py-2"><div class="text-[10px] text-slate-400">Coiny</div><div id="tradeCoins" class="font-display text-2xl font-extrabold text-[#FFD166]">0 💰</div></div>
-          <div class="bg-[#0B1B3A] rounded-xl px-4 py-2"><div class="text-[10px] text-slate-400">Hodnota tímu</div><div id="tradeTeamValue" class="font-display text-2xl font-extrabold text-[#6FF0E0]">0 💰</div></div>
-        </div>
-      </div>
-      <div class="glass-panel rounded-2xl p-4 flex flex-wrap gap-3">
-        <select id="marketPosFilter" onchange="renderMarket()" class="bg-[#0B1B3A] border border-white/15 rounded-xl px-3 py-2 text-sm"><option value="ALL">Všetky pozície</option><option value="Útočník">Útočník</option><option value="Obranca">Obranca</option><option value="Brankár">Brankár</option></select>
-        <select id="marketTierFilter" onchange="renderMarket()" class="bg-[#0B1B3A] border border-white/15 rounded-xl px-3 py-2 text-sm"><option value="ALL">Všetky karty</option><option value="icon">NHL Ikona (90+)</option><option value="gold">Zlaté (80–89)</option><option value="silver">Strieborné (73–79)</option><option value="bronze">Bronzové (68–72)</option></select>
-        <select id="marketSortFilter" onchange="renderMarket()" class="bg-[#0B1B3A] border border-white/15 rounded-xl px-3 py-2 text-sm"><option value="ovr_desc">Najvyšší OVR</option><option value="price_asc">Najlacnejší</option><option value="price_desc">Najdrahší</option></select>
-      </div>
-      <div id="marketPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-      <h3 class="text-2xl font-extrabold text-white">💼 Tvoji hráči (Predaj)</h3>
-      <div id="tradeMyPlayersGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"></div>
-    </section>
-
-    <!-- TURNAJ, LIVE, PAVÚK, PICK'EM, ŠTATISTIKY, SÚŤAŽE (z 2. HTML) -->
-    <section id="tab-tournament" class="tab-section hidden space-y-6">
-      <header class="hero">
-        <svg class="rink" viewBox="0 0 1000 500" preserveAspectRatio="xMidYMid slice" aria-hidden="true"><g fill="none" stroke="#fff" stroke-width="3"><rect x="40" y="40" width="920" height="420" rx="70"/><line x1="500" y1="40" x2="500" y2="460"/><circle cx="500" cy="250" r="70"/></g></svg>
-        <div class="wrap">
-          <div>
-            <small>🎄 Silvestrovský CFT 🎆</small>
-            <h1>Častkovský florbalový turnaj</h1>
-            <p class="tag">Šesť tímov. Dve skupiny. Jeden víťaz.</p>
-            <div class="cd" id="cd-main"></div>
-            <div class="cta"><a class="b1" href="#zapasy">Zápasy</a><a class="b2" href="#playoff">Play-off</a></div>
-            <div class="stats"><div><strong id="s1">6</strong><span>tímy</span></div><div><strong>2</strong><span>skupiny</span></div><div><strong>8 min</strong><span>tretina</span></div><div><strong>2 + 1</strong><span>formát</span></div></div>
-          </div>
-          <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="3D florbalová loptička"></svg>
-        </div>
-      </header>
-
-      <div id="zivo" class="tour-section"><div class="wrap"><h2>Naživo</h2><p class="lead">Skóre a časomiera turnaja.</p><div class="card text-center"><div id="l-top"></div><p id="l-ph"></p><div id="l-clock">8:00</div><p id="l-pen" class="lead"></p><button type="button" class="b2btn" id="l-snd">🔇 Zapnúť klaksón</button><ul id="l-ev" class="lb mt-3"></ul><div id="l-adm" hidden></div></div></div></div>
-      <div id="timy" class="tour-section"><div class="wrap"><h2>Tímy</h2><div class="grid" id="teams"></div></div></div>
-      <div id="hraci" class="tour-section"><div class="wrap"><h2>Hráči</h2><div class="grid" id="goalies-grid"></div><div class="grid mt-4" id="all-players"></div></div></div>
-      <div id="pravidla" class="tour-section"><div class="wrap"><h2>Pravidlá</h2><div class="grid" id="rules"></div></div></div>
-      <div id="zapasy" class="tour-section"><div class="wrap"><h2>Zápasy</h2><div class="grid" id="matches"></div></div></div>
-      <div id="tabulka-tour" class="tour-section"><div class="wrap"><h2>Turnajové skupiny</h2><div class="grid" id="tables"></div></div></div>
-      <div id="playoff" class="tour-section"><div class="wrap"><h2>Play-off</h2><p class="lead">Štvrtok 31. decembra 2026</p><div id="br"></div></div></div>
-      <div id="statistiky" class="tour-section"><div class="wrap"><h2>Štatistiky</h2><div class="grid" id="stats"></div></div></div>
-      <div id="pickem" class="tour-section"><div class="wrap"><h2>Pick'em</h2><div class="grid" id="picks"></div><p id="pscore" class="lead mt-3"></p><button class="reset" id="preset" type="button">Zmazať moje tipy</button><div class="card mt-4"><div class="tw" id="ptable"></div></div></div></div>
-      <div id="sutaze" class="tour-section"><div class="wrap"><h2>Súťaže</h2><div class="grid" id="contests"></div><form id="cform" class="card mt-4" hidden><h3>Vyhlásiť súťaž</h3><input id="ctt" placeholder="Názov" class="mb-2 p-2 rounded bg-[#0B1B3A] w-full"><textarea id="ctd" placeholder="Popis" class="mb-2 p-2 rounded bg-[#0B1B3A] w-full"></textarea><button class="b1btn" type="submit">Vyhlásiť</button></form></div></div>
-      <div id="hlasovanie" class="tour-section"><div class="wrap"><h2>Hlasovanie</h2><div class="card text-center" id="v-box"></div></div></div>
-    </section>
-  </main>
-
-  <!-- Modaly -->
-  <div id="tradeModal" class="fixed inset-0 z-[90] hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-lg w-full p-6 space-y-4">
-      <div class="flex justify-between items-center"><h3 class="text-2xl font-extrabold">🔄 Trade</h3><button onclick="closeTradeModal()">✕</button></div>
-      <div id="tradeTargetInfo" class="bg-[#0B1B3A] rounded-2xl p-4"></div>
-      <select id="tradeOfferSelect" onchange="updateTradeDiff()" class="w-full bg-[#0B1B3A] rounded-xl px-3 py-3 text-sm"></select>
-      <div id="tradeDiffBox" class="rounded-xl p-3 text-sm font-bold text-center bg-white/5"></div>
-      <div class="flex gap-3"><button onclick="closeTradeModal()" class="flex-1 py-3 rounded-xl bg-white/10 font-bold">Zrušiť</button><button onclick="confirmTrade()" class="flex-1 py-3 rounded-xl bg-[#6FF0E0] text-[#0B1B3A] font-display font-extrabold text-xl">POTVRDIŤ</button></div>
-    </div>
-  </div>
-
-  <div id="resetModal" class="fixed inset-0 z-[90] hidden bg-black/75 flex items-center justify-center p-4">
-    <div class="glass-panel rounded-3xl max-w-sm w-full p-6 text-center space-y-4">
-      <h3 class="text-2xl font-extrabold">Resetovať ELO ligu?</h3>
-      <div class="flex gap-3"><button onclick="closeResetModal()" class="flex-1 py-3 rounded-xl bg-white/10 font-bold">Zrušiť</button><button onclick="resetAllData()" class="flex-1 py-3 rounded-xl bg-rose-500 text-white font-bold">Reset</button></div>
-    </div>
-  </div>
-
-  <dialog id="dlg">
-    <form id="aform" class="grid gap-3">
-      <div class="tabs"><button type="button" id="tin" aria-selected="true">Prihlásenie</button><button type="button" id="tup" aria-selected="false">Registrácia</button></div>
-      <input id="anm" required maxlength="20" placeholder="Meno" class="p-2 rounded bg-[#0B1B3A]">
-      <input id="apw" type="password" required placeholder="Heslo" class="p-2 rounded bg-[#0B1B3A]">
-      <p id="amsg" class="text-sm text-rose-300"></p>
-      <div class="flex justify-between"><button class="reset m-0" id="aclose" type="button">Zavrieť</button><button class="b1btn" id="asub" type="submit">Prihlásiť sa</button></div>
-    </form>
-  </dialog>
-
-  <!-- Spodná mobilná lišta -->
-  <nav class="md:hidden fixed bottom-0 left-0 right-0 z-50 bg-[#0B1B3A]/95 backdrop-blur-lg border-t border-[#6FF0E0]/25">
-    <div class="grid grid-cols-6 h-[64px] text-[10px] font-bold">
-      <button onclick="switchTab('home')" data-nav="home" class="nav-btn flex flex-col items-center justify-center"><span>🏠</span>Liga</button>
-      <button onclick="switchTab('table')" data-nav="table" class="nav-btn flex flex-col items-center justify-center"><span>🏆</span>Tabuľka</button>
-      <button onclick="switchTab('match')" data-nav="match" class="nav-btn flex flex-col items-center justify-center"><span>⚡</span>Zápas</button>
-      <button onclick="switchTab('team')" data-nav="team" class="nav-btn flex flex-col items-center justify-center"><span>👕</span>Tím</button>
-      <button onclick="switchTab('trading')" data-nav="trading" class="nav-btn flex flex-col items-center justify-center"><span>🔄</span>Trade</button>
-      <button onclick="switchTab('tournament')" data-nav="tournament" class="nav-btn flex flex-col items-center justify-center"><span>🎄</span>Live</button>
-    </div>
-  </nav>
-
-  <footer class="mt-12 bg-[#071847] py-8 text-center text-slate-300">
-    Veselé Vianoce a šťastný nový rok 2027! Častkovský florbalový turnaj
-  </footer>
-
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
-  <script>
-    // ==================== ELO LIGA & TRADING (1. súbor) ====================
-    const LEAGUES = [
-      { id: 'cft', name: 'Častkovská amatérska liga', min: 0, max: 1199, icon: '🏒', bonus: 0, coinReward: 25000 },
-      { id: 'sk2', name: '2. Slovenská liga', min: 1200, max: 1499, icon: '🥈', bonus: 50000, coinReward: 40000 },
-      { id: 'tipsport', name: 'Tipsport liga', min: 1500, max: 1999, icon: '🇸🇰', bonus: 120000, coinReward: 65000 },
-      { id: 'cz_shl', name: 'Česká Extraliga / SHL', min: 2000, max: 2999, icon: '🇨🇿', bonus: 220000, coinReward: 95000 },
-      { id: 'khl', name: 'KHL / Európska elita', min: 3000, max: 3999, icon: '🌍', bonus: 380000, coinReward: 135000 },
-      { id: 'ahl', name: 'AHL', min: 4000, max: 4999, icon: '🇺🇸', bonus: 550000, coinReward: 180000 },
-      { id: 'nhl', name: 'NHL', min: 5000, max: 99999, icon: '🏆', bonus: 900000, coinReward: 250000 }
-    ];
-    const STORAGE_KEY = 'cft_merged_v1_state';
-    const getDefaultState = () => ({
-      myTeamId: 'roman_richard',
-      coins: 280000,
-      teams: [
-        { id: 'roman_richard', name: 'Roman + Richard', group: 'A', played: 2, wins: 2, losses: 0, gf: 11, ga: 5, points: 6, elo: 1000 },
-        { id: 'simon_elias', name: 'Šimon + Elias', group: 'A', played: 2, wins: 1, losses: 1, gf: 8, ga: 7, points: 3, elo: 1000 },
-        { id: 'ivan_tomo', name: 'Ivan + Tomo', group: 'A', played: 2, wins: 0, losses: 2, gf: 4, ga: 11, points: 0, elo: 1000 },
-        { id: 'kata_palcut', name: 'Kata + Palcut', group: 'B', played: 2, wins: 2, losses: 0, gf: 10, ga: 4, points: 6, elo: 1000 },
-        { id: 'buco_marko', name: 'Buco + Marko', group: 'B', played: 2, wins: 1, losses: 1, gf: 7, ga: 8, points: 3, elo: 1000 },
-        { id: 'lukas_dano', name: 'Lukas + Dano', group: 'B', played: 2, wins: 0, losses: 2, gf: 5, ga: 10, points: 0, elo: 1000 }
-      ],
-      players: [
-        { id: 'p_roman', name: 'Roman', number: 11, ovr: 76, pos: 'Útočník', value: 185000, teamId: 'roman_richard' },
-        { id: 'p_richard', name: 'Richard', number: 24, ovr: 75, pos: 'Obranca', value: 170000, teamId: 'roman_richard' },
-        { id: 'p_simon', name: 'Šimon', number: 10, ovr: 74, pos: 'Útočník', value: 160000, teamId: 'simon_elias' },
-        { id: 'p_elias', name: 'Elias', number: 7, ovr: 73, pos: 'Obranca', value: 150000, teamId: 'simon_elias' },
-        { id: 'p_ivan', name: 'Ivan', number: 19, ovr: 71, pos: 'Útočník', value: 135000, teamId: 'ivan_tomo' },
-        { id: 'p_tomo', name: 'Tomo', number: 5, ovr: 70, pos: 'Obranca', value: 128000, teamId: 'ivan_tomo' },
-        { id: 'p_kata', name: 'Kata', number: 88, ovr: 77, pos: 'Útočník', value: 195000, teamId: 'kata_palcut' },
-        { id: 'p_palcut', name: 'Palcut', number: 44, ovr: 74, pos: 'Obranca', value: 165000, teamId: 'kata_palcut' },
-        { id: 'p_buco', name: 'Buco', number: 9, ovr: 73, pos: 'Útočník', value: 155000, teamId: 'buco_marko' },
-        { id: 'p_marko', name: 'Marko', number: 17, ovr: 72, pos: 'Obranca', value: 142000, teamId: 'buco_marko' },
-        { id: 'p_lukas', name: 'Lukas', number: 14, ovr: 70, pos: 'Útočník', value: 130000, teamId: 'lukas_dano' },
-        { id: 'p_dano', name: 'Dano', number: 2, ovr: 68, pos: 'Obranca', value: 120000, teamId: 'lukas_dano' },
-        { id: 'm_4', name: 'Juraj Slafkovský', number: 20, ovr: 86, pos: 'Útočník', value: 320000, teamId: null },
-        { id: 'm_9', name: 'Connor McDavid', number: 97, ovr: 94, pos: 'Útočník', value: 350000, teamId: null },
-        { id: 'm_10', name: 'Cale Makar', number: 8, ovr: 97, pos: 'Obranca', value: 790000, teamId: null },
-        { id: 'm_14', name: 'Wayne Gretzky (IKONA)', number: 99, ovr: 99, pos: 'Útočník', value: 980000, teamId: null }
-      ],
-      history: [{ home: 'Roman + Richard', away: 'Ivan + Tomo', homeScore: 6, awayScore: 2, eloChange: '+25 ELO', reward: '+25000 💰' }]
-    });
-
-    let state = (() => { try { return JSON.parse(localStorage.getItem(STORAGE_KEY)) || getDefaultState(); } catch { return getDefaultState(); } })();
-    let shootoutState = null, tradeTargetPlayerId = null;
-    const saveState = () => localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    const getLeagueForElo = elo => LEAGUES.find(l => elo >= l.min && elo <= l.max) || LEAGUES[0];
-    const getNextLeague = elo => { const i = LEAGUES.findIndex(l => elo >= l.min && elo <= l.max); return i >= 0 && i < LEAGUES.length - 1 ? LEAGUES[i + 1] : null; };
-    const getTeam = id => state.teams.find(t => t.id === id) || state.teams[0];
-    const getTeamPlayers = id => state.players.filter(p => p.teamId === id);
-    const getTeamValue = id => getTeamPlayers(id).reduce((s, p) => s + p.value, 0) + getLeagueForElo(getTeam(id).elo).bonus;
-    const getTeamOvr = id => { const l = getTeamPlayers(id); return l.length ? Math.round(l.reduce((s, p) => s + p.ovr, 0) / l.length) : 68; };
-    const getCardTier = ovr => ovr >= 90 ? { key: 'icon', cls: 'player-card-icon', label: 'NHL IKONA', badge: 'bg-[#6FF0E0] text-[#0B1B3A]' }
-      : ovr >= 80 ? { key: 'gold', cls: 'player-card-gold', label: 'ZLATÁ', badge: 'bg-[#FFD166] text-[#0B1B3A]' }
-      : ovr >= 73 ? { key: 'silver', cls: 'player-card-silver', label: 'STRIEBORNÁ', badge: 'bg-slate-200 text-slate-900' }
-      : { key: 'bronze', cls: 'player-card-bronze', label: 'BRONZOVÁ', badge: 'bg-amber-700 text-white' };
-
-    function showToast(msg, type = 'info') {
-      const c = document.getElementById('toastContainer');
-      const d = document.createElement('div');
-      d.className = 'pointer-events-auto border-l-4 border-[#6FF0E0] bg-[#10254D]/95 text-white rounded-xl px-4 py-3 shadow-xl text-sm font-bold';
-      d.textContent = msg;
-      c.appendChild(d);
-      setTimeout(() => d.remove(), 3000);
-    }
-
-    function switchTab(tab) {
-      document.querySelectorAll('.tab-section').forEach(s => s.classList.add('hidden'));
-      document.getElementById('tab-' + tab).classList.remove('hidden');
-      document.querySelectorAll('.nav-btn').forEach(b => b.classList.toggle('tab-btn-active', b.dataset.nav === tab));
-      renderAll();
-      window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-    function changeMyTeam(id) { state.myTeamId = id; saveState(); renderAll(); }
-
-    function renderAll() {
-      const t = getTeam(state.myTeamId), lg = getLeagueForElo(t.elo), nxt = getNextLeague(t.elo);
-      document.getElementById('headerCoins').textContent = state.coins.toLocaleString('sk-SK');
-      document.getElementById('headerElo').textContent = t.elo;
-      document.getElementById('teamSelector').innerHTML = state.teams.map(x => `<option value="${x.id}" ${x.id === t.id ? 'selected' : ''}>${x.name} (${x.elo} ELO)</option>`).join('');
-      document.getElementById('homeLeagueBadgeIcon').textContent = lg.icon;
-      document.getElementById('homeLeagueName').textContent = lg.name;
-      document.getElementById('homeTeamName').textContent = t.name;
-      document.getElementById('homeTeamValue').textContent = getTeamValue(t.id).toLocaleString('sk-SK') + ' 💰';
-      document.getElementById('homeTeamElo').textContent = t.elo;
-      document.getElementById('homeTeamOvr').textContent = getTeamOvr(t.id);
-      document.getElementById('homeEloProgressBar').style.width = nxt ? Math.min(100, Math.round(((t.elo - lg.min) / (nxt.min - lg.min)) * 100)) + '%' : '100%';
-      document.getElementById('homeEloProgressText').textContent = nxt ? `${t.elo} / ${nxt.min} ELO` : `${t.elo} ELO • NHL`;
-      document.getElementById('leaguesGrid').innerHTML = LEAGUES.map(l => `<div class="rounded-2xl p-3.5 border ${l.id === lg.id ? 'border-[#6FF0E0] bg-[#6FF0E0]/15' : 'border-white/10 bg-[#0B1B3A]/70'}"><div class="font-display text-lg font-extrabold">${l.icon} ${l.name}</div><div class="text-xs text-slate-300">${l.min}+ ELO • +${l.coinReward} 💰</div></div>`).join('');
-
-      ['A', 'B'].forEach(g => {
-        const list = state.teams.filter(x => x.group === g).sort((a, b) => b.points - a.points || (b.gf - b.ga) - (a.gf - a.ga));
-        document.getElementById('group' + g + 'TableBody').innerHTML = list.map((x, i) => `<tr class="${i === 0 ? 'first-place-row' : i === 1 ? 'second-place-row cutoff-line' : ''}"><td class="py-3 px-3 text-center">${i === 0 ? '🏆 #1' : (i + 1) + '.'}</td><td class="py-3 px-3 font-bold">${x.name}</td><td class="text-center">${x.played}</td><td class="text-center text-[#2EF2A0]">${x.wins}</td><td class="text-center text-[#FF5D73]">${x.losses}</td><td class="text-center font-mono"><span class="text-[#2EF2A0]">${x.gf}</span>:<span class="text-[#FF5D73]">${x.ga}</span></td><td class="text-center font-display text-xl font-extrabold">${x.points}</td><td class="text-right px-3 font-display text-lg text-[#6FF0E0]">${x.elo}</td></tr>`).join('');
-      });
-      document.getElementById('eloRankingList').innerHTML = [...state.teams].sort((a, b) => b.elo - a.elo).map((x, i) => `<div class="bg-[#0B1B3A]/80 rounded-2xl p-4 border border-white/10 flex justify-between"><span class="font-display text-lg font-extrabold">${i + 1}. ${x.name}</span><span class="font-display text-xl text-[#6FF0E0]">${x.elo} ELO</span></div>`).join('');
-
-      const opps = state.teams.filter(x => x.id !== t.id);
-      const oppSel = document.getElementById('opponentSelector');
-      const prev = oppSel.value;
-      oppSel.innerHTML = opps.map(o => `<option value="${o.id}" ${o.id === prev ? 'selected' : ''}>${o.name} (${o.elo} ELO)</option>`).join('');
-      const opp = getTeam(oppSel.value || opps[0].id);
-      document.getElementById('matchHomeName').textContent = t.name;
-      document.getElementById('matchHomeOvr').textContent = `OVR ${getTeamOvr(t.id)} • ${t.elo} ELO`;
-      document.getElementById('matchAwayName').textContent = opp.name;
-      document.getElementById('matchAwayOvr').textContent = `OVR ${getTeamOvr(opp.id)} • ${opp.elo} ELO`;
-      document.getElementById('matchHistoryList').innerHTML = state.history.slice(0, 6).map(h => `<div class="bg-[#0B1B3A]/75 rounded-xl px-4 py-2 flex justify-between text-sm"><span>${h.home} <b>${h.homeScore}:${h.awayScore}</b> ${h.away}</span><span class="text-[#FFD166] font-bold">${h.eloChange} • ${h.reward}</span></div>`).join('');
-
-      document.getElementById('teamViewName').textContent = t.name;
-      document.getElementById('teamViewValue').textContent = getTeamValue(t.id).toLocaleString('sk-SK') + ' 💰';
-      document.getElementById('teamViewCount').textContent = getTeamPlayers(t.id).length;
-      document.getElementById('myRosterGrid').innerHTML = getTeamPlayers(t.id).map(p => playerCardHtml(p, 'view')).join('');
-      document.getElementById('allTeamsRosters').innerHTML = state.teams.map(tm => `<div class="bg-[#0B1B3A]/80 rounded-2xl p-4 border border-white/10"><div class="font-display text-xl font-extrabold mb-2">${tm.name}</div>${getTeamPlayers(tm.id).map(p => `<div class="text-xs flex justify-between py-1"><span>#${p.number} ${p.name}</span><span class="text-[#FFD166]">${p.ovr} OVR</span></div>`).join('')}</div>`).join('');
-
-      document.getElementById('tradeCoins').textContent = state.coins.toLocaleString('sk-SK') + ' 💰';
-      document.getElementById('tradeTeamValue').textContent = getTeamValue(t.id).toLocaleString('sk-SK') + ' 💰';
-      renderMarket();
-      document.getElementById('tradeMyPlayersGrid').innerHTML = getTeamPlayers(t.id).map(p => playerCardHtml(p, 'sell')).join('');
-    }
-
-    function playerCardHtml(p, mode) {
-      const tier = getCardTier(p.ovr);
-      const btns = mode === 'market' ? `<div class="grid grid-cols-2 gap-2 mt-3"><button onclick="buyPlayer('${p.id}')" class="py-2 rounded-xl bg-[#6FF0E0] text-[#0B1B3A] font-display font-extrabold">Kúpiť</button><button onclick="openTradeModal('${p.id}')" class="py-2 rounded-xl bg-white/10 font-display font-extrabold">Trade</button></div>`
-        : mode === 'sell' ? `<button onclick="sellPlayer('${p.id}')" class="w-full mt-3 py-2 rounded-xl bg-rose-500/25 text-rose-200 font-display font-extrabold">Predať (+${p.value})</button>` : '';
-      return `<div class="${tier.cls} rounded-2xl p-4 flex flex-col justify-between"><div><div class="flex justify-between"><span class="font-display text-4xl font-extrabold">${p.ovr}</span><span class="text-[10px] font-extrabold px-2 py-0.5 rounded-full h-fit ${tier.badge}">${tier.label}</span></div><div class="font-display text-2xl font-extrabold mt-2">${p.name}</div><div class="text-xs text-slate-300">#${p.number} • ${p.pos}</div></div><div><div class="mt-3 pt-2 border-t border-white/15 flex justify-between"><span class="text-xs text-slate-300">Hodnota</span><span class="font-display text-xl text-[#FFD166]">${p.value.toLocaleString('sk-SK')} 💰</span></div>${btns}</div></div>`;
-    }
-
-    function renderMarket() {
-      const pos = document.getElementById('marketPosFilter').value, tier = document.getElementById('marketTierFilter').value, sort = document.getElementById('marketSortFilter').value;
-      let list = state.players.filter(p => p.teamId === null && (pos === 'ALL' || p.pos === pos) && (tier === 'ALL' || getCardTier(p.ovr).key === tier));
-      list.sort((a, b) => sort === 'price_asc' ? a.value - b.value : sort === 'price_desc' ? b.value - a.value : b.ovr - a.ovr);
-      document.getElementById('marketPlayersGrid').innerHTML = list.map(p => playerCardHtml(p, 'market')).join('');
-    }
-    function buyPlayer(id) { const p = state.players.find(x => x.id === id); if (!p || state.coins < p.value) return showToast('Nedostatok coinov', 'error'); state.coins -= p.value; p.teamId = state.myTeamId; saveState(); renderAll(); showToast('Kúpené: ' + p.name); }
-    function sellPlayer(id) { if (getTeamPlayers(state.myTeamId).length <= 1) return showToast('Ostane prázdny tím', 'error'); const p = state.players.find(x => x.id === id); p.teamId = null; state.coins += p.value; saveState(); renderAll(); showToast('Predané: ' + p.name); }
-    function openTradeModal(id) { tradeTargetPlayerId = id; const t = state.players.find(x => x.id === id); document.getElementById('tradeTargetInfo').innerHTML = `<b>${t.name}</b> (${t.ovr} OVR • ${t.value} 💰)`; document.getElementById('tradeOfferSelect').innerHTML = getTeamPlayers(state.myTeamId).map(p => `<option value="${p.id}">${p.name} (${p.value} 💰)</option>`).join(''); updateTradeDiff(); document.getElementById('tradeModal').classList.remove('hidden'); }
-    function closeTradeModal() { document.getElementById('tradeModal').classList.add('hidden'); }
-    function updateTradeDiff() { const t = state.players.find(x => x.id === tradeTargetPlayerId), o = state.players.find(x => x.id === document.getElementById('tradeOfferSelect').value); if (!t || !o) return; const d = t.value - o.value; document.getElementById('tradeDiffBox').textContent = d > 0 ? `Doplatok: ${d} 💰` : d < 0 ? `Získaš: +${-d} 💰` : 'Rovnocenné'; }
-    function confirmTrade() { const t = state.players.find(x => x.id === tradeTargetPlayerId), o = state.players.find(x => x.id === document.getElementById('tradeOfferSelect').value); const d = t.value - o.value; if (d > 0 && state.coins < d) return showToast('Nedostatok coinov', 'error'); state.coins -= d; o.teamId = null; t.teamId = state.myTeamId; saveState(); closeTradeModal(); renderAll(); showToast('Výmena hotová!'); }
-    function startShootout() { shootoutState = { homeId: state.myTeamId, awayId: document.getElementById('opponentSelector').value, homeScore: 0, awayScore: 0, round: 1, logs: [] }; document.getElementById('goalButtons').classList.remove('hidden'); document.getElementById('matchStartControls').classList.add('hidden'); }
-    function shootAt(dir) { if (!shootoutState) return; const g = ['left', 'center', 'right'][Math.floor(Math.random() * 3)]; if (dir !== g || Math.random() < 0.25) shootoutState.homeScore++; if (Math.random() < 0.45) shootoutState.awayScore++; shootoutState.logs.unshift(`Kolo ${shootoutState.round}: ${shootoutState.homeScore}:${shootoutState.awayScore}`); document.getElementById('matchHomeScore').textContent = shootoutState.homeScore; document.getElementById('matchAwayScore').textContent = shootoutState.awayScore; document.getElementById('matchLog').innerHTML = shootoutState.logs.map(l => `<div>${l}</div>`).join(''); if (shootoutState.round++ >= 3) { if (shootoutState.homeScore === shootoutState.awayScore) shootoutState.homeScore++; finishMatch(shootoutState.homeId, shootoutState.awayId, shootoutState.homeScore, shootoutState.awayScore); shootoutState = null; document.getElementById('goalButtons').classList.add('hidden'); document.getElementById('matchStartControls').classList.remove('hidden'); } }
-    function simulateQuickMatch() { const h = Math.floor(Math.random() * 4 + 2), a = Math.floor(Math.random() * 3 + 1); finishMatch(state.myTeamId, document.getElementById('opponentSelector').value, h === a ? h + 1 : h, a); }
-    function finishMatch(homeId, awayId, hs, as) { const home = getTeam(homeId), away = getTeam(awayId), win = hs > as, lg = getLeagueForElo(home.elo); home.played++; away.played++; home.gf += hs; home.ga += as; away.gf += as; away.ga += hs; const eg = win ? 25 : -15, cg = win ? lg.coinReward : Math.round(lg.coinReward * 0.25); if (win) { home.wins++; home.points += 3; away.losses++; } else { away.wins++; away.points += 3; home.losses++; } home.elo = Math.max(0, home.elo + eg); state.coins += cg; state.history.unshift({ home: home.name, away: away.name, homeScore: hs, awayScore: as, eloChange: (eg > 0 ? '+' : '') + eg + ' ELO', reward: `+${cg} 💰` }); saveState(); renderAll(); showToast(`${win ? 'Výhra' : 'Prehra'} ${hs}:${as}!`); }
-    function openResetModal() { document.getElementById('resetModal').classList.remove('hidden'); }
-    function closeResetModal() { document.getElementById('resetModal').classList.add('hidden'); }
-    function resetAllData() { localStorage.removeItem(STORAGE_KEY); state = getDefaultState(); closeResetModal(); renderAll(); }
-
-    // ==================== TURNAJ, LIVE, PAVÚK & SUPABASE (2. súbor) ====================
-    const tourGroups = {
-      "Skupina A": [{ n: "Šimon + Elias" }, { n: "Ivan + Tomo" }, { n: "Roman + Richard" }],
-      "Skupina B": [{ n: "Kata + Palcut" }, { n: "Buco + Marko" }, { n: "Lukas + Dano" }]
-    };
-    const START = ["10:30", "11:03", "11:36", "12:09", "12:42", "13:15"];
-    const baseMatches = START.map((t, i) => ({ key: 'm' + i, no: (i + 1) + '. zápas', time: '31. 12. o ' + t, group: i < 3 ? 'Skupina A' : 'Skupina B', a: i < 3 ? ['Šimon + Elias', 'Ivan + Tomo', 'Roman + Richard'][i % 3] : ['Kata + Palcut', 'Buco + Marko', 'Lukas + Dano'][i % 3], b: i < 3 ? ['Ivan + Tomo', 'Roman + Richard', 'Šimon + Elias'][i % 3] : ['Buco + Marko', 'Lukas + Dano', 'Kata + Palcut'][i % 3], tipOpen: true }));
-    const PO = [["po_sf1", "Semifinále 1", "14:18", "1. A", "2. B"], ["po_sf2", "Semifinále 2", "14:51", "1. B", "2. A"], ["po_fin", "Finále", "15:24", "SF1", "SF2"]];
-    const tourPlayers = [{ n: "Šimon", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Elias", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Ivan", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Tomo", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Roman", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Richard", t: "Skupina A", g: 0, a: 0, m: 0 }, { n: "Kata", t: "Skupina B", g: 0, a: 0, m: 0 }, { n: "Palcut", t: "Skupina B", g: 0, a: 0, m: 0 }, { n: "Buco", t: "Skupina B", g: 0, a: 0, m: 0 }, { n: "Marko", t: "Skupina B", g: 0, a: 0, m: 0 }, { n: "Lukas", t: "Skupina B", g: 0, a: 0, m: 0 }, { n: "Dano", t: "Skupina B", g: 0, a: 0, m: 0 }];
-    let matchResults = {}, allPicks = [], tips = {}, userId = null, user = null, adminUserId = null, profileNames = {}, poTab = 'pavuk', sim = [];
-    const sb = window.supabase.createClient("https://bxitwiqavetnfpihbzkh.supabase.co", "sb_publishable_NmilTqc79zCtCpCKekuiPA__Nia3lrv");
-    const at = h => new Date("2026-12-31T" + h + ":00+01:00").getTime(), p2 = n => String(n).padStart(2, "0");
-
-    function renderTournamentStatic() {
-      document.getElementById('teams').innerHTML = Object.entries(tourGroups).map(([g, ts]) => `<div class="card"><h3>${g}</h3><ul class="teams">${ts.map((t, i) => `<li><span class="mono">${i + 1}</span>${t.n}</li>`).join('')}</ul></div>`).join('');
-      document.getElementById('goalies-grid').innerHTML = ['David', 'Simon'].map(n => `<div class="card flex justify-between items-center"><b>${n} (Brankár)</b><span class="font-display text-3xl text-[#3DDC84]">0 %</span></div>`).join('');
-      document.getElementById('all-players').innerHTML = tourPlayers.map(p => `<div class="card"><b>${p.n}</b> <span class="text-xs text-slate-400">${p.t}</span></div>`).join('');
-      document.getElementById('rules').innerHTML = `<div class="card"><h3>Hrací čas</h3><p>8 min tretina, 2 min prestávka, 30 s time-out, 2 + 1.</p></div><div class="card"><h3>Body</h3><p>Výhra 2 body, predĺženie/nájazdy 2 : 1.</p></div>`;
-      document.getElementById('matches').innerHTML = baseMatches.map(m => `<article class="card"><b>${m.no}</b> • ${m.time}<h3>${m.a} vs ${m.b}</h3></article>`).join('');
-      document.getElementById('tables').innerHTML = Object.entries(tourGroups).map(([g, ts]) => `<div class="card"><h3>${g}</h3><div class="tw"><table><thead><tr><th>#</th><th>Tím</th><th>Z</th><th>V</th><th>R</th><th>P</th><th>Skóre</th><th>B</th></tr></thead><tbody>${ts.map((t, i) => `<tr class="${i === 0 ? 'up' : ''}"><td class="text-center">${i + 1}</td><td>${t.n}</td><td>0</td><td>0</td><td>0</td><td>0</td><td><span class="g">0</span>:<span class="r">0</span></td><td>0</td></tr>`).join('')}</tbody></table></div></div>`).join('');
-      const best = tourPlayers[0];
-      document.getElementById('stats').innerHTML = `<div class="card mvp"><div><small>MVP</small><h3>${best.n}</h3></div><div class="mv"><strong>0</strong><span>gólov</span></div><div class="mv"><strong>0</strong><span>asistencií</span></div></div>`;
-      document.getElementById('picks').innerHTML = baseMatches.map(m => `<div class="card"><div class="mb-2 font-bold">${m.no}</div><div class="opts"><button class="opt" data-k="${m.key}" data-n="${m.a}">${m.a}</button><button class="opt" data-k="${m.key}" data-n="${m.b}">${m.b}</button></div></div>`).join('');
-      document.getElementById('contests').innerHTML = `<div class="card">Zatiaľ nie je vyhlásená žiadna súťaž.</div>`;
-      document.getElementById('v-box').innerHTML = `<h3>Hlasovanie MVP &amp; Brankár</h3><p class="text-sm text-slate-400">Prihlás sa cez Supabase pre hlasovanie.</p>`;
-      renderBracket();
-    }
-
-    function renderBracket() {
-      const box = (i, play) => {
-        const [k, n, t, a, b] = PO[i], r = matchResults[k], win = r?.completed ? (r.home_score > r.away_score ? a : b) : null;
-        return `<article class="duel"><header><strong>${n}</strong><span>${t}</span></header><button class="tm ${win === a ? 'win' : ''}"><span>${play && sim[i] ? sim[i] : a}</span><b>${r?.home_score ?? '–'}</b></button><button class="tm ${win === b ? 'win' : ''}"><span>${b}</span><b>${r?.away_score ?? '–'}</b></button></article>`;
-      };
-      document.getElementById('br').innerHTML = `<div class="ptabs"><button aria-selected="${poTab === 'pavuk'}" onclick="poTab='pavuk';renderBracket()">Pavúk</button><button aria-selected="${poTab === 'tip'}" onclick="poTab='tip';renderBracket()">Môj tip</button></div><div class="tree"><div class="col">${box(0, poTab === 'tip')}${box(1, poTab === 'tip')}</div><div></div><div class="col">${box(2, poTab === 'tip')}</div></div>`;
-    }
-
-    // 3D loptička
-    (() => {
-      const svg = document.getElementById('ball'), R = 90, hr = .2, P = [];
-      for (let x = -1; x < 2; x++) for (let y = -1; y < 2; y++) for (let z = -1; z < 2; z++) if (x || y || z) { const l = Math.hypot(x, y, z); P.push([x / l, y / l, z / l]); }
-      svg.innerHTML = `<defs><radialGradient id="bg" cx=".35" cy=".3" r=".85"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#A9B7D3"/></radialGradient></defs><circle r="${R}" fill="url(#bg)"/><g id="holes"></g>`;
-      const g = svg.querySelector('#holes'); let a = .5, t = .35, drag = null;
-      function draw() { const ca = Math.cos(a), sa = Math.sin(a), ct = Math.cos(t), st = Math.sin(t); g.innerHTML = P.map(([x, y, z]) => { const x1 = x * ca + z * sa, z1 = -x * sa + z * ca, y2 = y * ct - z1 * st, z2 = y * st + z1 * ct; return z2 < .08 ? '' : `<ellipse cx="${(x1 * R).toFixed(1)}" cy="${(y2 * R).toFixed(1)}" rx="${(hr * R * z2).toFixed(1)}" ry="${(hr * R).toFixed(1)}" fill="#1B2A55"/>`; }).join(''); }
-      svg.addEventListener('pointerdown', e => { drag = [e.clientX, e.clientY]; svg.setPointerCapture(e.pointerId); });
-      svg.addEventListener('pointermove', e => { if (!drag) return; a += (e.clientX - drag[0]) * .012; t = Math.max(-1, Math.min(1, t + (e.clientY - drag[1]) * .008)); drag = [e.clientX, e.clientY]; draw(); });
-      svg.addEventListener('pointerup', () => drag = null);
-      (function tick() { if (!drag) a += .008; draw(); requestAnimationFrame(tick); })();
-    })();
-
-    // Svieži sníh/ohňostroj + odpočet
-    (() => {
-      const c = document.getElementById('sky'), ctx = c.getContext('2d');
-      const resize = () => { c.width = innerWidth; c.height = innerHeight; }; resize(); addEventListener('resize', resize);
-      const snow = Array.from({ length: 45 }, () => [Math.random(), Math.random(), 1 + Math.random() * 2]);
-      (function loop(t) { ctx.clearRect(0, 0, c.width, c.height); ctx.fillStyle = '#fff9'; snow.forEach(s => { s[1] = (s[1] + s[2] * .0004) % 1; ctx.beginPath(); ctx.arc(s[0] * c.width + Math.sin(t / 900 + s[2] * 9) * 10, s[1] * c.height, s[2], 0, 7); ctx.fill(); }); requestAnimationFrame(loop); })(0);
-      setInterval(() => {
-        const d = Math.max(0, (at("10:30") - Date.now()) / 1000 | 0);
-        document.getElementById('cd-main').innerHTML = d ? [[d / 86400 | 0, 'dni'], [d / 3600 % 24 | 0, 'hod'], [d / 60 % 60 | 0, 'min'], [d % 60, 'sek']].map(v => `<div><b>${p2(v[0])}</b>${v[1]}</div>`).join('') : '<div><b>Hráme!</b></div>';
-      }, 1000);
-    })();
-
-    // Auth dialog
-    const dlg = document.getElementById('dlg'); let authMode = 'in';
-    document.getElementById('auth').onclick = () => dlg.showModal();
-    document.getElementById('aclose').onclick = () => dlg.close();
-    document.getElementById('tin').onclick = () => { authMode = 'in'; document.getElementById('asub').textContent = 'Prihlásiť sa'; };
-    document.getElementById('tup').onclick = () => { authMode = 'up'; document.getElementById('asub').textContent = 'Vytvoriť účet'; };
-    document.getElementById('aform').onsubmit = async e => {
-      e.preventDefault();
-      const name = document.getElementById('anm').value.trim(), pw = document.getElementById('apw').value;
-      const email = name.toLowerCase().replace(/[^a-z0-9_-]/g, '') + '@cft.local';
-      const res = authMode === 'up' ? await sb.auth.signUp({ email, password: pw, options: { data: { username: name } } }) : await sb.auth.signInWithPassword({ email, password: pw });
-      if (res.error) return document.getElementById('amsg').textContent = res.error.message;
-      user = name; userId = res.data.user?.id || null; document.getElementById('auth').textContent = user + ' (odhlásiť)'; dlg.close();
-    };
-
-    // Světielka + start
-    (() => {
-      const el = document.getElementById('fairyLights'), cols = ['red', 'white', 'cyan', 'gold'];
-      el.innerHTML = Array.from({ length: 32 }, (_, i) => `<span class="bulb ${cols[i % 4]}"></span>`).join('');
-      renderTournamentStatic();
-      switchTab('home');
-    })();
-  </script>
 </body>
 </html>
