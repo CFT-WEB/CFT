@@ -1934,7 +1934,7 @@ async function loadLeaders(){
   if(error)throw error;el.replaceChildren();
   const pod=$('podium');if(pod)pod.replaceChildren();
   [...(data||[])].sort((a,b)=>Number(b.elo)-Number(a.elo)).forEach((r,i)=>{const nm=r.player_name||'Player',elo=r.elo||0,mk=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
-   if(i<3&&pod){const c=document.createElement('div');c.className='pd p'+(i+1)+(nm===name?' me':'');c.style.order=i+1;
+   if(i<3&&pod){const c=document.createElement('div');c.className='pd p'+(i+1)+(nm===name?' me':'');c.style.order=[2,1,3][i];
     c.append(mk('div','pc',i==0?'👑':''),mk('div','pav',nm.slice(0,1).toUpperCase()),mk('b','pn',nm),mk('small','ps',`${LG[lg(elo)][0]} · ${r.wins||0} V / ${r.losses||0} P`),mk('div','pe',elo+' ELO'),mk('div','pb',['1','2','3'][i]));pod.append(c);return}
    const li=document.createElement('li');li.className='lb rn'+(nm===name?' me':'');const mid=document.createElement('div');mid.className='lbm';
    mid.append(mk('b','lbn',nm+(nm===name?' (ty)':'')),mk('small','lbs',`${LG[lg(elo)][0]} · ${r.wins||0} V / ${r.losses||0} P`));
