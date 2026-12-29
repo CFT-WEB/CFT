@@ -2410,5 +2410,53 @@ play.onclick=()=>modes.hidden=!modes.hidden;
 new MutationObserver(()=>{play.disabled=pvp.disabled;if(pvp.disabled)modes.hidden=true}).observe(pvp,{attributes:true,attributeFilter:['disabled']})})();
 </script>
 <style>#hk-btn-sprint{width:clamp(64px,14vw,96px);height:clamp(64px,14vw,96px);background:radial-gradient(circle at 35% 30%,#7dffb0,#0e9e4a)!important;margin-bottom:10px}</style>
+<script>
+/* Roman (správca): prehľad všetkých pick'emov */
+(()=>{
+const anchor=document.getElementById("ptable"); if(!anchor)return;
+const btn=document.createElement("button");
+btn.type="button";btn.className="b1btn";btn.textContent="Zobraziť všetky pick’emy";btn.hidden=true;btn.style.marginTop="14px";
+anchor.closest(".card").after(btn);
+const dlg=document.createElement("dialog");
+dlg.style.cssText="width:min(720px,94vw);max-height:85vh;overflow:auto;padding:20px;border:1px solid #555;border-radius:16px;background:#101a35;color:#fff";
+document.body.append(dlg);
+const add=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
+const label=(k,map)=>{
+ const m=map[k]; if(m)return m.no+": "+m.a+" vs "+m.b;
+ if(/^top\d+$/.test(k))return "Top strelci – "+k.slice(3)+". miesto";
+ if(k.startsWith("vote_"))return "Hlasovanie – "+k.slice(5);
+ return "Zmazaný zápas ("+k+")";
+};
+function render(){
+ dlg.replaceChildren();
+ const close=add(dlg,"button","Zavrieť");close.type="button";close.className="b2btn";close.onclick=()=>dlg.close();
+ add(dlg,"h3","Všetky pick’emy");
+ const map=Object.fromEntries(getAllMatches().map(m=>[m.key,m]));
+ const order=Object.keys(map), rank=k=>order.includes(k)?order.indexOf(k):order.length;
+ const ids=[...new Set(allPicks.map(p=>p.user_id))];
+ const name=id=>profileNames[id]||"Neznámy hráč";
+ ids.sort((a,b)=>name(a).localeCompare(name(b),"sk"));
+ if(!ids.length)add(dlg,"p","Zatiaľ nikto netipoval (alebo sa tipy nepodarilo načítať).");
+ ids.forEach(id=>{
+  const mine=allPicks.filter(p=>p.user_id===id).sort((a,b)=>rank(a.match_key)-rank(b.match_key)||a.match_key.localeCompare(b.match_key));
+  const d=add(dlg,"details");d.style.margin="10px 0";
+  add(d,"summary",name(id)+" (tipov: "+mine.length+")").style.cursor="pointer";
+  const ul=add(d,"ul");
+  mine.forEach(p=>{
+   const m=map[p.match_key], w=m?winOfMatch(m):null;
+   add(ul,"li",label(p.match_key,map)+" → "+p.pick+(w?(w===p.pick?" ✅":" ❌"):""));
+  });
+ });
+}
+btn.onclick=async()=>{
+ if(!isAdmin())return;
+ btn.disabled=true;
+ try{await loadProfiles();await loadTipsFromServer();render();dlg.showModal()}
+ catch(e){alert("Tipy sa nepodarilo načítať: "+e.message)}
+ finally{btn.disabled=false}
+};
+setInterval(()=>{const a=isAdmin();btn.hidden=!a;if(!a&&dlg.open)dlg.close()},800);
+})();
+</script>
 </body>
 </html>
