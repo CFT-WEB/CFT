@@ -1767,7 +1767,7 @@ html.hk-nofs-scroll,html.hk-nofs-scroll body{overflow:hidden}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script>
-function hkErr(m){let d=document.getElementById('hk-err');if(!d){d=document.createElement('p');d.id='hk-err';d.style.cssText='background:#c4122f;color:#fff;padding:10px;border-radius:8px';document.getElementById('hk-stage')?.before(d)}d.textContent='Chyba hry (verzia 3): '+m}
+function hkErr(m){let d=document.getElementById('hk-err');if(!d){d=document.createElement('p');d.id='hk-err';d.style.cssText='background:#c4122f;color:#fff;padding:10px;border-radius:8px';document.getElementById('hk-stage')?.before(d)}d.textContent='Chyba hry (verzia 4): '+m}
 addEventListener('error',e=>{if(e.message)hkErr(e.message+' (riadok '+e.lineno+')')});
 document.getElementById('hk-stage')?.addEventListener('webglcontextlost',()=>hkErr('Telefón vypol 3D grafiku. Obnov stránku.'),true);
 </script>
@@ -1796,7 +1796,7 @@ function who(u){uid=u?.id||null;name=u?(u.user_metadata?.username||u.email?.spli
  S=JSON.parse(JSON.stringify(DEF));try{Object.assign(S,JSON.parse(localStorage.getItem(key)))}catch(e){}
  lineupFix();{const cb=$('auto-pass');if(cb)cb.checked=S.autoPass!==false}
  ui();arena();dress();track();loadLeaders();renderShop();renderStars();restore()}
-async function restore(){const id=uid;if(!id)return;if(S.w+S.l>0)return savePlayer();
+async function restore(){const id=uid;if(!id)return;
  try{const {data,error}=await sb.from('hockey_players').select('elo,coins,wins,losses').eq('user_id',id).maybeSingle();if(error||uid!==id)return;
   if(data){S.elo=data.elo||0;S.coins=data.coins??S.coins;S.w=data.wins||0;S.l=data.losses||0;save();ui();arena();renderShop()}savePlayer()}catch(e){}}
 function ui(){const i=lg(S.elo),n=LG[i+1];
