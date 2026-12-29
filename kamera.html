@@ -1,0 +1,29 @@
+<!doctype html><html lang="sk"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>CFT kamera</title>
+<style>body{margin:0;background:#0A2158;color:#F4F7FF;font:18px system-ui;text-align:center;padding:14px}video{width:100%;max-height:70vh;background:#000;border-radius:12px}button{font:inherit;font-weight:700;padding:14px 22px;border-radius:10px;border:0;background:#6FF0E0;color:#0A2158;margin:6px}</style></head><body>
+<h2>CFT kamera</h2><video id="v" autoplay muted playsinline></video><p id="s">Otoč mobil na šírku a spusti kameru.</p><button id="go">▶ Spustiť kameru</button>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/peerjs/1.5.4/peerjs.min.js"></script>
+<script>
+const ID='cft2026_6292c2089a',v=document.getElementById('v'),s=document.getElementById('s'),go=document.getElementById('go'),conns=new Set();
+let stream,peer,slot=1;
+function join(){
+  if(slot>4){s.textContent='Všetky 4 miesta pre kamery sú obsadené.';return}
+  peer=new Peer(ID+'_c'+slot);
+  peer.on('open',()=>s.textContent='Vysielaš ako kamera '+slot+'. Nechaj túto stránku otvorenú.');
+  peer.on('connection',c=>c.on('open',()=>{conns.add(c);const call=peer.call(c.peer,stream);c.on('close',()=>{conns.delete(c);call.close()})}));
+  peer.on('disconnected',()=>setTimeout(()=>{if(!peer.destroyed)peer.reconnect()},2000));
+  peer.on('error',e=>{if(e.type==='unavailable-id'){peer.destroy();slot++;join()}else if(e.type!=='peer-unavailable')s.textContent='Problém so spojením, skontroluj internet.'});
+}
+const cv=document.createElement('canvas');cv.width=64;cv.height=36;const cx=cv.getContext('2d',{willReadFrequently:true});let prev;
+setInterval(()=>{
+  if(!stream)return;cx.drawImage(v,0,0,64,36);const d=cx.getImageData(0,0,64,36).data;let n=0;const g=new Uint8Array(64*36);
+  for(let i=0;i<g.length;i++){g[i]=(d[i*4]+d[i*4+1]+d[i*4+2])/3;if(prev&&Math.abs(g[i]-prev[i])>25)n++}
+  prev=g;for(const c of conns)if(c.open)c.send(n/g.length);
+},500);
+go.onclick=async()=>{
+  try{stream=await navigator.mediaDevices.getUserMedia({video:{facingMode:'environment',width:{ideal:640},height:{ideal:360},frameRate:{ideal:25}},audio:true})}
+  catch(e){s.textContent='Povoľ prístup ku kamere a mikrofónu.';return}
+  v.srcObject=stream;go.hidden=true;join();
+  const awake=async()=>{try{await navigator.wakeLock.request('screen')}catch(e){}};awake();
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)awake()});
+};
+</script></body></html>

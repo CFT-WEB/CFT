@@ -8,14 +8,13 @@ document.head.append(css);
 const sec=el('section');sec.id='stream';const w=el('div','wrap');sec.append(w);
 w.append(el('h2',null,'Stream'),el('p',null,'Sleduj zápas naživo z haly.'));
 const play=el('button','b1btn','▶ Pozrieť stream'),tvb=el('button','b2btn','📺 TV režim'),send=el('a','b1btn','📹 Vysielať z tohto mobilu');
-play.type=tvb.type='button';send.href='https://vdo.ninja/?push='+ID+'&webcam&quality=1';send.target='_blank';send.rel='noopener';send.hidden=true;
+play.type=tvb.type='button';send.href='kamera.html';send.target='_blank';send.rel='noopener';send.hidden=true;
 w.append(play,' ',tvb,' ',send);
 (document.getElementById('zivo')||document.querySelector('footer')).before(sec);
-let frame=null;
+let stop=null;
 play.onclick=()=>{
-  if(frame){frame.remove();frame=null;play.textContent='▶ Pozrieť stream';return}
-  frame=el('iframe');frame.allow='autoplay; fullscreen; picture-in-picture';frame.allowFullscreen=true;frame.title='Stream zo zápasu';
-  frame.src='https://vdo.ninja/?view='+ID+'&cleanoutput&autostart';w.append(frame);play.textContent='✕ Zavrieť stream';
+  if(stop){stop();stop=null;play.textContent='▶ Pozrieť stream';return}
+  stop=cftViewer(w);play.textContent='✕ Zavrieť stream';
 };
 setInterval(()=>send.hidden=!isAdmin(),1000);
 
