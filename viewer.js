@@ -19,9 +19,9 @@ window.cftViewer=host=>{
     for(const [i,c] of Object.entries(cams))if(c.video){c.video.style.display=i===k?'block':'none';c.video.muted=!(sound&&i===k)}
     mark();
   }
-  // Roman: náhľady všetkých 4 kamier pod streamom, klik = výber pre všetkých
+  // Roman: náhľady všetkých 6 kamier pod streamom, klik = výber pre všetkých
   grid.style.cssText='display:none;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px';
-  const tiles=['1','2','3','4'].map(k=>{
+  const tiles=['1','2','3','4','5','6'].map(k=>{
     const b=el('button'),name=el('div'),box=el('div'),off=el('span','nepripojená'),m=el('video');
     b.type='button';b.onclick=()=>pick(k);b.style.padding='6px';
     box.style.cssText='aspect-ratio:16/9;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden';
@@ -75,7 +75,7 @@ window.cftViewer=host=>{
   function drop(k){const c=cams[k];if(!c)return;delete cams[k];if(c.video)c.video.remove();c.conn.close();if(manual===k)manual=null;if(active===k)active=null;buttons()}
   function connect(){
     if(!allowed)return;
-    for(const k of ['1','2','3','4']){
+    for(const k of ['1','2','3','4','5','6']){
       if(cams[k]){if(Date.now()-cams[k].seen>12000)drop(k);else continue}
       const conn=peer.connect(ID+'_c'+k);cams[k]={conn,score:0,seen:Date.now()};
       conn.on('open',()=>conn.send(secret));

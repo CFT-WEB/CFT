@@ -14,7 +14,7 @@ async function allowed(t){
   return !!(data&&data.length);
 }
 function join(){
-  if(slot>4){s.textContent='Všetky 4 miesta pre kamery sú obsadené.';return}
+  if(slot>6){s.textContent='Všetkých 6 miest pre kamery sú obsadené.';return}
   peer=new Peer(ID+'_c'+slot);
   peer.on('open',()=>s.textContent='Vysielaš ako kamera '+slot+'. Nechaj túto stránku otvorenú.');
   peer.on('connection',c=>c.on('data',async t=>{
