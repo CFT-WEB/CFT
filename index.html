@@ -2421,32 +2421,56 @@ const dlg=document.createElement("dialog");
 dlg.style.cssText="width:min(720px,94vw);max-height:85vh;overflow:auto;padding:20px;border:1px solid #555;border-radius:16px;background:#101a35;color:#fff";
 document.body.append(dlg);
 const add=(parent,tag,text)=>{const e=document.createElement(tag);if(text!==undefined)e.textContent=text;parent.append(e);return e};
-const label=(k,map)=>{
- const m=map[k]; if(m)return m.no+": "+m.a+" vs "+m.b;
- if(/^top\d+$/.test(k))return "Top strelci – "+k.slice(3)+". miesto";
- if(k.startsWith("vote_"))return "Hlasovanie – "+k.slice(5);
- return "Zmazaný zápas ("+k+")";
-};
+const css=document.createElement("style");
+css.textContent=`
+.ap-head{position:sticky;top:-20px;background:#101a35;padding:14px 0 10px;z-index:1}
+.ap-head h3{margin:0 0 10px;font-size:24px}
+.ap-tabs{display:flex;gap:8px;flex-wrap:wrap}
+.ap-tabs button{padding:9px 14px;border-radius:99px;border:1px solid #4a5578;background:none;color:#fff;cursor:pointer;font:inherit}
+.ap-tabs button[aria-pressed=true]{background:#fff;color:#101a35;font-weight:700}
+.ap-card{border:1px solid #33406a;border-radius:12px;padding:14px;margin-top:12px}
+.ap-card h4{margin:0 0 10px;font-size:16px}
+.ap-cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.ap-side{background:#1a274a;border-radius:10px;padding:10px}
+.ap-side.win{outline:2px solid #3ddc84}
+.ap-side b{display:flex;justify-content:space-between;gap:8px;margin-bottom:8px}
+.ap-chip{display:inline-block;background:#2b3b68;border-radius:99px;padding:4px 10px;margin:0 6px 6px 0;font-size:14px}`;
+document.head.append(css);
+let tab="Zápasy";
+const name=id=>profileNames[id]||"Neznámy hráč";
+function group(title,rows,options,winner){
+ const card=add(dlg,"div");card.className="ap-card";
+ add(card,"h4",title);
+ const cols=add(card,"div");cols.className="ap-cols";
+ const all=[...new Set([...options,...rows.map(r=>r.pick)])];
+ all.forEach(o=>{
+  const who=rows.filter(r=>r.pick===o).map(r=>name(r.user_id)).sort((a,b)=>a.localeCompare(b,"sk"));
+  const side=add(cols,"div");side.className="ap-side"+(winner===o?" win":"");
+  const head=add(side,"b");add(head,"span",(winner===o?"✅ ":"")+o);
+  add(head,"span",who.length+(rows.length?" ("+Math.round(who.length/rows.length*100)+" %)":""));
+  who.forEach(n=>add(side,"span",n).className="ap-chip");
+  if(!who.length)add(side,"small","nikto");
+ });
+}
 function render(){
  dlg.replaceChildren();
- const close=add(dlg,"button","Zavrieť");close.type="button";close.className="b2btn";close.onclick=()=>dlg.close();
- add(dlg,"h3","Všetky pick’emy");
- const map=Object.fromEntries(getAllMatches().map(m=>[m.key,m]));
- const order=Object.keys(map), rank=k=>order.includes(k)?order.indexOf(k):order.length;
- const ids=[...new Set(allPicks.map(p=>p.user_id))];
- const name=id=>profileNames[id]||"Neznámy hráč";
- ids.sort((a,b)=>name(a).localeCompare(name(b),"sk"));
- if(!ids.length)add(dlg,"p","Zatiaľ nikto netipoval (alebo sa tipy nepodarilo načítať).");
- ids.forEach(id=>{
-  const mine=allPicks.filter(p=>p.user_id===id).sort((a,b)=>rank(a.match_key)-rank(b.match_key)||a.match_key.localeCompare(b.match_key));
-  const d=add(dlg,"details");d.style.margin="10px 0";
-  add(d,"summary",name(id)+" (tipov: "+mine.length+")").style.cursor="pointer";
-  const ul=add(d,"ul");
-  mine.forEach(p=>{
-   const m=map[p.match_key], w=m?winOfMatch(m):null;
-   add(ul,"li",label(p.match_key,map)+" → "+p.pick+(w?(w===p.pick?" ✅":" ❌"):""));
-  });
+ const head=add(dlg,"div");head.className="ap-head";
+ add(head,"h3","Všetky pick’emy");
+ const bar=add(head,"div");bar.className="ap-tabs";
+ ["Zápasy","Top 5 strelcov","Hlasovanie"].forEach(t=>{
+  const x=add(bar,"button",t);x.type="button";x.setAttribute("aria-pressed",t===tab);
+  x.onclick=()=>{tab=t;render();dlg.scrollTop=0};
  });
+ const close=add(bar,"button","✕ Zavrieť");close.type="button";close.onclick=()=>dlg.close();
+ const of=k=>allPicks.filter(p=>p.match_key===k);
+ const keys=re=>[...new Set(allPicks.map(p=>p.match_key).filter(k=>re.test(k)))].sort();
+ if(tab==="Zápasy"){
+  getAllMatches().forEach(m=>group(m.no+" · "+m.group,of(m.key),[m.a,m.b],winOfMatch(m)));
+ }else{
+  const list=keys(tab==="Hlasovanie"?/^vote_/:/^top\d+$/);
+  list.forEach(k=>group(tab==="Hlasovanie"?(typeof CATS!=="undefined"&&CATS.find(c=>c[0]===k)?.[1])||"Kategória: "+k.slice(5):k.slice(3)+". miesto",of(k),[],null));
+  if(!list.length)add(dlg,"p","Zatiaľ nikto netipoval.");
+ }
 }
 btn.onclick=async()=>{
  if(!isAdmin())return;
