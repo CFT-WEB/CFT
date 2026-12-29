@@ -2,7 +2,7 @@
 const ID='cft2026_6292c2089a';
 const el=(t,x)=>{const e=document.createElement(t);if(x)e.textContent=x;return e};
 window.cftViewer=host=>{
-  const root=el('div'),screen=el('div'),bar=el('div'),info=el('p','Čakám na kamery…');root.append(screen,bar,info);host.append(root);
+  const root=el('div'),screen=el('div'),bar=el('div'),info=el('p','Čakám na kamery…');const grid=el('div');root.append(screen,bar,grid,info);host.append(root);
   screen.style.cssText='aspect-ratio:16/9;background:#000;border-radius:12px;overflow:hidden;margin-top:12px';
   const cams={},peer=new Peer();let active=null,manual=null,since=0,sound=false,timer,forced=null,drawn='',err='',allowed=false,busy=false;
   const secret=crypto.randomUUID()+crypto.randomUUID();
@@ -17,6 +17,28 @@ window.cftViewer=host=>{
   function show(k){
     active=k;since=Date.now();
     for(const [i,c] of Object.entries(cams))if(c.video){c.video.style.display=i===k?'block':'none';c.video.muted=!(sound&&i===k)}
+    mark();
+  }
+  // Roman: náhľady všetkých 4 kamier pod streamom, klik = výber pre všetkých
+  grid.style.cssText='display:none;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:8px;margin-top:10px';
+  const tiles=['1','2','3','4'].map(k=>{
+    const b=el('button'),name=el('div'),box=el('div'),off=el('span','nepripojená'),m=el('video');
+    b.type='button';b.onclick=()=>pick(k);b.style.padding='6px';
+    box.style.cssText='aspect-ratio:16/9;background:#000;color:#fff;display:flex;align-items:center;justify-content:center;overflow:hidden';
+    m.autoplay=m.muted=m.playsInline=true;m.style.cssText='width:100%;height:100%;object-fit:contain';
+    box.append(off,m);b.append(name,box);grid.append(b);
+    return {k,b,name,off,m};
+  });
+  function mark(){
+    const adm=isAdmin();grid.style.display=adm?'grid':'none';
+    for(const t of tiles){
+      const src=adm&&cams[t.k]&&cams[t.k].video?cams[t.k].video.srcObject:null;
+      if(t.m.srcObject!==src){t.m.srcObject=src;if(src)t.m.play().catch(()=>{})}
+      t.m.style.display=src?'block':'none';t.off.style.display=src?'none':'inline';
+      t.b.disabled=!src;t.b.style.opacity=src?'1':'.6';
+      t.b.className=forced===t.k?'b1btn':'b2btn';
+      t.name.textContent='Kamera '+t.k+(src&&active===t.k?' · 🔴 na obraze':'');
+    }
   }
   const live=k=>k!==null&&cams[k]&&cams[k].video;
   const wanted=()=>live(forced)?forced:live(manual)?manual:null;
@@ -47,15 +69,7 @@ window.cftViewer=host=>{
       if(!adm)keys.forEach(k=>add('Kamera '+k,sel===k,()=>pick(k)));
     }
     add(sound?'🔊 Zvuk':'🔇 Zvuk',false,()=>{sound=!sound;show(active);buttons()});
-    if(adm&&keys.length){
-      const grid=el('div');grid.style.cssText='display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px;margin-top:10px';
-      keys.forEach(k=>{
-        const b=el('button');b.type='button';b.className=sel===k?'b1btn':'b2btn';b.style.padding='6px';b.onclick=()=>pick(k);
-        const m=el('video');m.autoplay=m.muted=m.playsInline=true;m.srcObject=cams[k].video.srcObject;m.style.cssText='width:100%;aspect-ratio:16/9;object-fit:contain;background:#000;display:block';
-        b.append(el('div','Kamera '+k),m);grid.append(b);m.play().catch(()=>{});
-      });
-      bar.append(grid);
-    }
+    mark();
     info.textContent=err||(keys.length?'Pripojené kamery: '+keys.length+(locked?' · kameru vyberá Roman':adm?' · tvoj výber vidia všetci':''):'Čakám na kamery…');
   }
   function drop(k){const c=cams[k];if(!c)return;delete cams[k];if(c.video)c.video.remove();c.conn.close();if(manual===k)manual=null;if(active===k)active=null;buttons()}
