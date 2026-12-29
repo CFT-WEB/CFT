@@ -1658,16 +1658,16 @@ nav #nav-hk+#auth{margin-left:6px!important}
 @media(max-width:600px){#hk-cats{flex-wrap:nowrap!important;overflow-x:auto}#hokej #hk-cats button{flex:0 0 auto}#hk-shop .hk-row{display:grid!important;grid-template-columns:1fr 1fr;gap:8px;overflow:visible}#hk-shop .hk-item{min-width:0;padding:10px}#hk-preview-canvas{height:300px!important}}
 </style>
 <section id="hokej"><div class="wrap"><h2>🏒 Hockey 3 on 3</h2>
-<p class="lead">3 vs 3 · WASD or arrow keys = move, Space = shoot, Q = pass, E = auto passes on/off. On mobile, tap the ice. In online mode you look for a live opponent; both of you must have the page open.</p>
+<p class="lead">3 vs 3 · WASD or arrow keys = move, Space = shoot, E or Q = pass (or call for a pass), hold Shift = sprint. On mobile, tap the ice. In online mode you look for a live opponent; both of you must have the page open.</p>
 <div class="hc" id="hk-info"></div>
 <div class="hb"><button id="hk-bot">Play vs bots</button><button id="hk-pvp">Play vs player</button><button id="hk-tctl">📱 Touch controls</button><span id="hk-q"></span></div>
 <p class="hk-hint hk-mobile-tip">📱 On a phone: use the on-screen joystick, SHOOT and PASS buttons. Tap ⛶ (fullscreen) and rotate your phone to landscape for the best view.</p>
 <div id="hk-board"><div class="bt a"><span id="hk-bn0">You</span><b id="hk-bs0">0</b></div><div class="bm"><small id="hk-bl">TIME</small><b id="hk-bt">1:30</b><i></i></div><div class="bt b"><b id="hk-bs1">0</b><span id="hk-bn1">Bot</span></div></div>
-<div id="hk-stage"><button id="hk-fs" title="Fullscreen">⛶</button><div id="hk-touch"><div id="hk-joy"><i></i></div><button id="hk-btn-auto">🤝 AUTO</button><div class="tb"><button id="hk-btn-pass">PASS</button><button id="hk-btn-shoot">SHOOT</button></div></div><div id="hk-score">0 : 0</div><div id="hk-goal">GOOOAL!</div><div id="hk-hud"><span id="hk-hud-t"></span><div class="hb2"><i id="hk-hud-b"></i></div></div></div>
+<div id="hk-stage"><button id="hk-fs" title="Fullscreen">⛶</button><div id="hk-touch"><div id="hk-joy"><i></i></div><button id="hk-btn-auto">🤝 AUTO</button><div class="tb"><button id="hk-btn-pass">PASS</button><button id="hk-btn-sprint">⚡ SPRINT</button><button id="hk-btn-shoot">SHOOT</button></div></div><div id="hk-score">0 : 0</div><div id="hk-goal">GOOOAL!</div><div id="hk-hud"><span id="hk-hud-t"></span><div class="hb2"><i id="hk-hud-b"></i></div></div></div>
 <div class="hg" style="margin-top:16px">
  <div class="hc"><h3>🤝 Smart teammates</h3>
  <label style="display:flex;gap:10px;align-items:center"><input type="checkbox" id="hk-auto-pass" checked style="width:auto"> Teammate auto passes</label>
- <p class="hk-hint">When you hold the puck, the game passes to the best-positioned teammate (outside the shooting zone). The toggle works during a match too. Shortcut: E.</p></div>
+ <p class="hk-hint">When you hold the puck, the game passes to the best-positioned teammate (outside the shooting zone). The toggle works during a match too. </p></div>
  <div class="hc"><h3>🧑‍🤝‍🧑 My 3v3 lineup</h3><p class="hk-hint">Put your bought stars into three slots. You control slot 1; slots 2 and 3 are played by teammates. Their skills really change the game. You can change the lineup between matches.</p><div id="hk-lineup"></div></div>
 </div>
 <div class="hg">
@@ -1766,6 +1766,11 @@ html.hk-nofs-scroll,html.hk-nofs-scroll body{overflow:hidden}
 #hokej input[type=checkbox]{accent-color:var(--orange);width:18px;height:18px}
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+function hkErr(m){let d=document.getElementById('hk-err');if(!d){d=document.createElement('p');d.id='hk-err';d.style.cssText='background:#c4122f;color:#fff;padding:10px;border-radius:8px';document.getElementById('hk-stage')?.before(d)}d.textContent='Chyba hry (verzia 3): '+m}
+addEventListener('error',e=>{if(e.message)hkErr(e.message+' (riadok '+e.lineno+')')});
+document.getElementById('hk-stage')?.addEventListener('webglcontextlost',()=>hkErr('Telefón vypol 3D grafiku. Obnov stránku.'),true);
+</script>
 <script>
 (()=>{
 const $=i=>document.getElementById('hk-'+i), T=window.THREE;
@@ -1928,8 +1933,8 @@ async function loadLeaders(){
  try{const {data,error}=await sb.from('hockey_players').select('player_name,elo,wins,losses').order('elo',{ascending:false}).limit(20);
   if(error)throw error;el.replaceChildren();
   const pod=$('podium');if(pod)pod.replaceChildren();
-  (data||[]).forEach((r,i)=>{const nm=r.player_name||'Player',elo=r.elo||0,mk=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
-   if(i<3&&pod){const c=document.createElement('div');c.className='pd p'+(i+1)+(nm===name?' me':'');c.style.order=[2,1,3][i];
+  [...(data||[])].sort((a,b)=>Number(b.elo)-Number(a.elo)).forEach((r,i)=>{const nm=r.player_name||'Player',elo=r.elo||0,mk=(t,c,x)=>{const e=document.createElement(t);e.className=c;e.textContent=x;return e};
+   if(i<3&&pod){const c=document.createElement('div');c.className='pd p'+(i+1)+(nm===name?' me':'');c.style.order=i+1;
     c.append(mk('div','pc',i==0?'👑':''),mk('div','pav',nm.slice(0,1).toUpperCase()),mk('b','pn',nm),mk('small','ps',`${LG[lg(elo)][0]} · ${r.wins||0} V / ${r.losses||0} P`),mk('div','pe',elo+' ELO'),mk('div','pb',['1','2','3'][i]));pod.append(c);return}
    const li=document.createElement('li');li.className='lb rn'+(nm===name?' me':'');const mid=document.createElement('div');mid.className='lbm';
    mid.append(mk('b','lbn',nm+(nm===name?' (ty)':'')),mk('small','lbs',`${LG[lg(elo)][0]} · ${r.wins||0} V / ${r.losses||0} P`));
@@ -2147,7 +2152,7 @@ function board(){const g=net?.guest,n0=g?'Opponent':'You',n1=g?'You':net?'Oppone
 let hudTxt='';
 function hud(){const h=$('hud'),p=net?.guest?null:P[0];if(!h)return;
  const ap=$('auto-pass')?.checked,t=`${p?.star?p.star.n:'Basic player'}|${ap?1:0}`;
- if(t!==hudTxt){hudTxt=t;$('hud-t').textContent=`${p?.star?'⭐ '+p.star.n:'You'} · 🤝 Auto passes: ${ap?'ON':'OFF'} (E)`}
+ if(t!==hudTxt){hudTxt=t;$('hud-t').textContent=`${p?.star?'⭐ '+p.star.n:'You'} · 🤝 Auto passes: ${ap?'ON':'OFF'} `}
  const b=$('hud-b');if(b&&p)b.style.width=Math.round(p.en??100)+'%'}
 
 $('refresh').onclick=loadLeaders;$('auto-pass')?.addEventListener('change',e=>{S.autoPass=e.target.checked;save();e.target.blur()});
@@ -2174,13 +2179,15 @@ function sim(dt){
   const stF=.7+.3*p.en/100,carry=G.o==i?Math.min(1,.82+sk.puck*.003):1,spd=fk(sk.speed)*stF*(perk==='speedster'?1.05:1)*carry,
    v=((p.team&&!net)?(impossible()?19:8+5.5*dif()):11.5)*spd;
   const human=i==0?{k:keys,aim,s:shootReq,pass:passReq,auto:$('auto-pass')?.checked}:(i==3&&net)?remote:null;let manual=false;
-  if(human){const k=human.k||{},mx=clamp((k.d?1:0)-(k.a?1:0)+(k.ax||0),-1,1),mz=clamp((k.s?1:0)-(k.w?1:0)+(k.az||0),-1,1),hv=13*spd;
+  if(human){const k=human.k||{},mx=clamp((k.d?1:0)-(k.a?1:0)+(k.ax||0),-1,1),mz=clamp((k.s?1:0)-(k.w?1:0)+(k.az||0),-1,1),sprint=!!k.sp&&p.en>5,hv=13*spd*(sprint?1.45:1);if(sprint&&(mx||mz||human.aim))p.en=Math.max(0,p.en-dt*22);
    if(mx||mz){go(p,p.x+mx*5,p.z+mz*5,hv,dt);manual=true}else if(human.aim){go(p,human.aim[0],human.aim[1],hv,dt);manual=true}
    if(G.o==i){
     if(human.s)shoot(i,27*dir,(Math.random()-.5)*spr(5,p),38,'shot');
-    else if(human.pass)pass(i,P[p.team*3+(p.role+1)%3]);
-    else if(human.auto&&p.hold>.8&&p.cd<0&&27-p.x*dir>14&&performance.now()-(p.lastAuto||0)>1200){const m=autoMate(i);if(m){pass(i,m);p.lastAuto=performance.now()}}}}
+    else if(human.pass)pass(i,autoMate(i)||P[p.team*3+(p.role+1)%3]);
+    else if(human.auto&&p.hold>.8&&p.cd<0&&27-p.x*dir>14&&performance.now()-(p.lastAuto||0)>1200){const m=autoMate(i);if(m){pass(i,m);p.lastAuto=performance.now()}}}
+    else if(human.pass&&G.o>=0&&P[G.o].team===p.team)pass(G.o,p);}
   if(!manual){if(G.o==i){go(p,24*dir,p.role?6:-6,v*.85,dt);
+      const h=p.team===0?P[0]:net?P[3]:null;if(h&&h!==p&&p.hold>.6&&p.cd<0&&Math.hypot(h.x-p.x,h.z-p.z)<30&&Math.random()<dt*1.3){pass(i,h)}else
      if(p.cd<0&&27-p.x*dir<17&&Math.random()<dt*(p.team&&!net?2+6*dif():3))shoot(i,27*dir,(Math.random()-.5)*(impossible()&&p.team?0:spr(8,p)*(!net&&p.team?Math.max(.05,1-.7*dif()):1))+(impossible()&&p.team?(Math.random()<.5?-2.7:2.7):0),impossible()&&p.team?52:34+(!net&&p.team?10*dif():0),'shot');
      else if(p.cd<0&&Math.random()<dt*.5)pass(i,P[p.team*3+(p.role+1)%3])}
    else if((p===near[p.team]&&(G.o<0||P[G.o].team!=p.team))||(p.team&&!net&&p.role<2&&dif()>.8&&G.o>=0&&P[G.o].team!=p.team))go(p,G.x,G.z,v,dt);
@@ -2223,18 +2230,18 @@ function draw(now,dt){const p4=G.party>0;if(p4&&!prevParty)celebrate();if(!p4){$
  const z=cam.aspect<1.3?Math.min(2.7,1.3/cam.aspect):1;cam.position.set(p4?G.x*.5:G.x*.15,(p4?24:34)*z,(p4?28:40)*z);cam.lookAt(p4?G.x*.6:G.x*.1,0,0);R.render(sc,cam);
  if(G.on){hud();board();const s=Math.max(0,Math.ceil(G.t));$('score').textContent=`${net?.guest?'Opponent':'You'} ${G.score[0]} : ${G.score[1]} ${net?.guest?'You':net?'Opponent':'Bot'} | ${G.t>0?s+' s':'overtime'}`}}
 let seen=false,last=0,sent=0;
-new IntersectionObserver(e=>seen=e[0].isIntersecting).observe($('stage'));
+new IntersectionObserver(e=>seen=e[e.length-1].isIntersecting).observe($('stage'));
 // setInterval drží zápas v chode aj keď hostiteľ odroluje
 setInterval(()=>{const now=performance.now(),dt=Math.min(.05,(now-last)/1000);last=now;
  if(G.on&&!net?.guest){sim(dt);if(net&&G.on&&now-sent>80){sent=now;send('s',{G,P:P.map(p=>[p.x,p.z,p.g.rotation.y]),K:GOALIES.map(k=>k.g.position.z)})}}
  if(net&&now-lastG>8000)stop('Opponent disconnected');
- if(seen)draw(now,dt)},25);
+ if(seen||G.on)try{draw(now,dt)}catch(e){hkErr(e.message)}},25);
 // ---------- ovládanie ----------
 const KM={w:'w',a:'a',s:'s',d:'d',arrowup:'w',arrowleft:'a',arrowdown:'s',arrowright:'d'};
 const input=()=>{if(net?.guest){send('i',{k:keys,aim,s:shootReq,pass:passReq,auto:$('auto-pass')?.checked});shootReq=false;passReq=false}};
 addEventListener('keydown',e=>{if(!G.on||!seen||/INPUT|SELECT|TEXTAREA/.test(e.target.tagName))return;const k=KM[e.key.toLowerCase()];
- if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else if(e.key.toLowerCase()==='q')passReq=true;else if(e.key.toLowerCase()==='e'){const cb=$('auto-pass');if(cb){cb.checked=!cb.checked;S.autoPass=cb.checked;save()}}else return;e.preventDefault();input()});
-addEventListener('keyup',e=>{const k=KM[e.key.toLowerCase()];if(k){delete keys[k];input()}});
+ if(k){keys[k]=1;aim=null}else if(e.key==' ')shootReq=true;else if(e.key.toLowerCase()==='q')passReq=true;else if(e.key.toLowerCase()==='e')passReq=true;else if(e.key==='Shift')keys.sp=1;else return;e.preventDefault();input()});
+addEventListener('keyup',e=>{if(e.key==='Shift'){delete keys.sp;input()}const k=KM[e.key.toLowerCase()];if(k){delete keys[k];input()}});
 const ray=new T.Raycaster(),floor=new T.Plane(new T.Vector3(0,1,0),0);
 R.domElement.onpointerdown=e=>{if(!G.on||$('stage').classList.contains('tc-on'))return;const r=R.domElement.getBoundingClientRect(),v=new T.Vector3();
  ray.setFromCamera({x:(e.clientX-r.left)/r.width*2-1,y:1-(e.clientY-r.top)/r.height*2},cam);
@@ -2287,6 +2294,7 @@ document.addEventListener('fullscreenchange',()=>{if(!document.fullscreenElement
  const press=(id,fn)=>{const b=$(id);b.addEventListener('pointerdown',e=>{e.preventDefault();if(G.on)fn();b.classList.add('down');buzz(25)});['pointerup','pointercancel','pointerleave'].forEach(ev=>b.addEventListener(ev,()=>b.classList.remove('down')))};
  press('btn-shoot',()=>{shootReq=true;input()});
  press('btn-pass',()=>{passReq=true;input()});
+  press('btn-sprint',()=>{keys.sp=1;input()});['pointerup','pointercancel','pointerleave'].forEach(ev=>$('btn-sprint').addEventListener(ev,()=>{delete keys.sp;input()}));
  press('btn-auto',()=>{const cb=$('auto-pass');if(cb){cb.checked=!cb.checked;S.autoPass=cb.checked;save();$('btn-auto').classList.toggle('off',!cb.checked)}});
  stg.addEventListener('contextmenu',e=>e.preventDefault())})();
 // ---------- own players: create, rename, sell, trade ----------
@@ -2298,38 +2306,38 @@ const call=async(f,a)=>{const {data,error}=await sb.rpc(f,a);if(error){msg.textC
 const pay=d=>{S.coins+=d;save();savePlayer();ui();renderShop()};
 const valid=(n,v)=>{if(n.value.trim()&&v.value>=1&&v.value<=99)return true;msg.textContent='Enter a name and a number from 1 to 99.';return false};
 const price=r=>Math.max(30,(r-50)*6);
-async function load(){const id=uid;if(!id){cards=[];offers=[];return draw()}
+async function loadCards(){const id=uid;if(!id){cards=[];offers=[];return drawCards()}
  const [a,b]=await Promise.all([sb.from('hk_cards').select('*').order('rating',{ascending:false}).limit(300),sb.from('hk_offers').select('*')]);
- if(id!==uid)return;if(a.error||b.error){msg.textContent='Run hraci.sql in Supabase first.';return draw()}
- cards=a.data;offers=b.data;S.mine=cards.filter(c=>c.owner===uid);save();lineupFix();renderStars();dress();draw()}
+ if(id!==uid)return;if(a.error||b.error){msg.textContent='Run hraci.sql in Supabase first.';return drawCards()}
+ cards=a.data;offers=b.data;S.mine=cards.filter(c=>c.owner===uid);save();lineupFix();renderStars();dress();drawCards()}
 const tile=c=>{const d=el('div','hc');d.append(el('b',null,`${c.name} #${c.num}`),el('div',null,`Rating ${c.rating} · ${c.owner===uid?'sells for '+price(c.rating)+' 🪙':c.owner_name}`));return d};
-function draw(){box.replaceChildren(el('h3',null,'👤 My players and trades'),msg);
+function drawCards(){box.replaceChildren(el('h3',null,'👤 My players and trades'),msg);
  if(!uid){box.append(el('p','hk-hint','Log in to create and trade players.'));return}
  const nn=inp('','text','Name'),nv=inp('','number','No.'),row=el('div','hb');
- row.append(nn,nv,btn('New player · 200 🪙',async()=>{if(!valid(nn,nv))return;if(S.coins<200){msg.textContent='You need 200 coins.';return}if(await call('hk_new',{p_name:nn.value.trim(),p_num:+nv.value,p_owner:name})){msg.textContent='';pay(-200);await load()}}),btn('🔄 Refresh',load));
+ row.append(nn,nv,btn('New player · 200 🪙',async()=>{if(!valid(nn,nv))return;if(S.coins<200){msg.textContent='You need 200 coins.';return}if(await call('hk_new',{p_name:nn.value.trim(),p_num:+nv.value,p_owner:name})){msg.textContent='';pay(-200);await loadCards()}}),btn('🔄 Refresh',loadCards));
  const g=el('div','hg'),mine=cards.filter(c=>c.owner===uid),others=cards.filter(c=>c.owner!==uid);
  mine.forEach(c=>{const d=tile(c),n=inp(c.name,'text','Name'),v=inp(c.num,'number','No.'),r=el('div','hb');
-  r.append(n,v,btn('Save',async()=>{if(valid(n,v)&&await call('hk_edit',{p_id:c.id,p_name:n.value.trim(),p_num:+v.value}))await load()}));
+  r.append(n,v,btn('Save',async()=>{if(valid(n,v)&&await call('hk_edit',{p_id:c.id,p_name:n.value.trim(),p_num:+v.value}))await loadCards()}));
   [0,1,2].forEach(i=>r.append(btn(`Slot ${i+1}`,()=>{setSlot('c-'+c.id,i);msg.textContent=`${c.name} is in slot ${i+1}.`})));
-  r.append(btn('Sell',async b=>{if(b.textContent==='Sell'){b.textContent='Really sell?';return}if(await call('hk_sell',{p_id:c.id})){pay(price(c.rating));await load()}}));d.append(r);g.append(d)});
+  r.append(btn('Sell',async b=>{if(b.textContent==='Sell'){b.textContent='Really sell?';return}if(await call('hk_sell',{p_id:c.id})){pay(price(c.rating));await loadCards()}}));d.append(r);g.append(d)});
  box.append(row,g,el('h3',null,'📨 Offers'));
  const by=Object.fromEntries(cards.map(c=>[c.id,c]));
  offers.forEach(o=>{const a=by[o.give],w=by[o.want];if(!a||!w)return;const inc=w.owner===uid,r=el('div','hb');
   r.append(el('span',null,inc?`${a.owner_name} gives ${a.name} (${a.rating}) for your ${w.name} (${w.rating})`:`You offer ${a.name} (${a.rating}) for ${w.name} (${w.rating})`));
-  if(inc)r.append(btn('Accept',async()=>{if(await call('hk_accept',{p_offer:o.id,p_owner:name}))await load()}));
-  r.append(btn(inc?'Decline':'Cancel',async()=>{if(await call('hk_decline',{p_offer:o.id}))await load()}));box.append(r)});
+  if(inc)r.append(btn('Accept',async()=>{if(await call('hk_accept',{p_offer:o.id,p_owner:name}))await loadCards()}));
+  r.append(btn(inc?'Decline':'Cancel',async()=>{if(await call('hk_decline',{p_offer:o.id}))await loadCards()}));box.append(r)});
  box.append(el('h3',null,'🔁 Trade market'));
  const pick=el('select');mine.forEach(c=>{const o=el('option',null,`${c.name} (${c.rating})`);o.value=c.id;pick.append(o)});
- const m=el('div','hg');others.slice(0,30).forEach(c=>{const d=tile(c);d.append(btn('Offer trade',async()=>{if(!pick.value){msg.textContent='Create a player first.';return}if(await call('hk_offer',{p_give:pick.value,p_want:c.id})){msg.textContent='Offer sent.';await load()}}));m.append(d)});
+ const m=el('div','hg');others.slice(0,30).forEach(c=>{const d=tile(c);d.append(btn('Offer trade',async()=>{if(!pick.value){msg.textContent='Create a player first.';return}if(await call('hk_offer',{p_give:pick.value,p_want:c.id})){msg.textContent='Offer sent.';await loadCards()}}));m.append(d)});
  const pr=el('div','hb');pr.append(el('span',null,'I offer:'),pick);box.append(pr,m)}
-let last;setInterval(()=>{if(uid!==last){last=uid;load()}},1000);draw()}
+let last;setInterval(()=>{if(uid!==last){last=uid;loadCards()}},1000);drawCards()}
 faceoff();initShopPreview();renderShop();loadLeaders();
 let cur;sb.auth.getSession().then(({data})=>{cur=data.session?.user?.id;who(data.session?.user)});
 sb.auth.onAuthStateChange((_,s)=>{if(s?.user?.id!==cur){cur=s?.user?.id;setTimeout(()=>who(s?.user))}});
 })();
 </script>
 <style id="shiny">
-body::after{content:"";position:fixed;inset:-20%;z-index:9998;pointer-events:none;mix-blend-mode:screen;opacity:.5;background:radial-gradient(35% 30% at 15% 20%,#00e5ff33,transparent 70%),radial-gradient(35% 30% at 85% 30%,#ff2fd033,transparent 70%),radial-gradient(40% 30% at 50% 90%,#ffd44722,transparent 70%);animation:sh-aur 18s ease-in-out infinite alternate}
+body::after{content:"";position:fixed;inset:-20%;z-index:9998;pointer-events:none;opacity:.3;background:radial-gradient(35% 30% at 15% 20%,#00e5ff33,transparent 70%),radial-gradient(35% 30% at 85% 30%,#ff2fd033,transparent 70%),radial-gradient(40% 30% at 50% 90%,#ffd44722,transparent 70%);animation:sh-aur 18s ease-in-out infinite alternate}
 @keyframes sh-aur{to{transform:translate3d(6%,-4%,0) scale(1.1)}}
 section>.wrap>h2,#hokej>.wrap>h2,.hero h1{background:linear-gradient(100deg,#fff 0 30%,#4DE3FF 40%,#ff5ad1 50%,#ffd447 60%,#fff 70% 100%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;-webkit-text-fill-color:transparent;text-shadow:none!important;filter:drop-shadow(0 0 14px #4de3ff66);animation:sh-txt 7s linear infinite}
 @keyframes sh-txt{from{background-position:100% 0}to{background-position:-150% 0}}
@@ -2401,5 +2409,6 @@ bot.parentNode.prepend(play,modes);modes.append(bot,pvp);bot.addEventListener('c
 play.onclick=()=>modes.hidden=!modes.hidden;
 new MutationObserver(()=>{play.disabled=pvp.disabled;if(pvp.disabled)modes.hidden=true}).observe(pvp,{attributes:true,attributeFilter:['disabled']})})();
 </script>
+<style>#hk-btn-sprint{width:clamp(64px,14vw,96px);height:clamp(64px,14vw,96px);background:radial-gradient(circle at 35% 30%,#7dffb0,#0e9e4a)!important;margin-bottom:10px}</style>
 </body>
 </html>
