@@ -990,6 +990,8 @@ const score=(L,side)=>L.goals.filter(g=>g.s===side).length;
 const penLeft=(L,x)=>Math.max(0,x.left-(L.end&&PH[L.ph][2]?L.left-liveLeft(L):0));
 function stop(L){const now=liveLeft(L);if(L.end&&PH[L.ph][2])L.pens.forEach(x=>x.left=Math.max(0,x.left-(L.left-now)));L.left=now;L.end=null}
 
+/* sprístupnenie pre tv.js (TV režim) */
+Object.defineProperties(window,{ac:{get:()=>ac,set:v=>{ac=v}},loadHorn:{get:()=>loadHorn},horn:{get:()=>horn},hornStop:{get:()=>hornStop},match:{get:()=>match},score:{get:()=>score},mmss:{get:()=>mmss},liveLeft:{get:()=>liveLeft},PH:{get:()=>PH}});
 /* klaksón: nahrávka od organizátora, vložená priamo v stránke */
 const HORN_S=3; /* dĺžka klaksónu v sekundách */
 let ac=null,hornBuf=null,hornWait=null,hornNow=null,prevG=null;
