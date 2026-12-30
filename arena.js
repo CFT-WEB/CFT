@@ -1,45 +1,45 @@
-/* Svetlá aréna: vzhľad a animácie. Vypnutie: odstrániť <script src="arena.js"> z index.html */
+/* Neónová aréna: vzhľad, animácie, sneh. Vypnutie: odstrániť <script src="arena.js"> z index.html */
 addEventListener('load',()=>{
 const css=document.createElement('style');
 css.textContent=`
-body{background:linear-gradient(180deg,#eaf7ff,#cfe8fb 50%,#eef9ff) fixed!important}
-section>.wrap>h2,#prehlad h2{background:linear-gradient(100deg,#0a2158 30%,#1677d9 45%,#d7263d 55%,#0a2158 70%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-section>.wrap>h3,section>.wrap>p,section>.wrap>.lead,section>.wrap>.note,#odpocet .wrap>div{color:#0a2158!important}
-#odpocet strong{color:#d7263d!important}
-.card{color:#f4f7ff;border-radius:20px!important;box-shadow:0 0 0 4px #fff,0 16px 34px #0a215840!important;transition:transform .25s}
-.card:hover{transform:translateY(-6px)}
+:root,:root[data-theme]{--bg:#160a33!important;--band:#21104a!important;--surf:#2a1660!important;--tint:#3d2388!important;--line:#6b46c9!important;--muted:#cfc0f5!important;--orange:#3df5e0!important}
+body{background:radial-gradient(ellipse 60% 45% at 10% 0,#ff2e9355,transparent 70%),radial-gradient(ellipse 60% 45% at 90% 0,#19d3ff55,transparent 70%),radial-gradient(ellipse at 50% 110%,#7b3cff66,transparent 60%),#160a33 fixed!important}
+body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;background:repeating-linear-gradient(90deg,#ffffff07 0 2px,transparent 2px 70px),repeating-linear-gradient(0deg,#ffffff07 0 2px,transparent 2px 70px)}
+.hero{background:radial-gradient(ellipse at 50% 120%,#7b3cff,transparent 65%),linear-gradient(160deg,#3b0f5e,#160a33 55%,#0b3a5c)!important;border-bottom:6px solid #3df5e0!important;box-shadow:0 0 30px #3df5e0aa!important}
+.hero h1{text-shadow:none;filter:drop-shadow(0 0 18px #ff2e93aa)}
+.hero .stats>div,.hero .cd{background:#ffffff14!important;border:1px solid #3df5e077;border-radius:16px;padding:10px;backdrop-filter:blur(8px)}
+.hero .ball{animation:skok 2.4s ease-in-out infinite;filter:drop-shadow(0 0 24px #3df5e0)}
+@keyframes skok{50%{transform:translateY(-22px) rotate(160deg)}}
+.hero .b1{background:linear-gradient(90deg,#ff2e93,#ff8a3d)!important;color:#fff!important;border-color:transparent!important;animation:pulz 1.8s infinite}
+@keyframes pulz{50%{transform:scale(1.07);box-shadow:0 0 28px #ff2e93}}
+nav{background:#160a33dd!important;box-shadow:0 2px 0 #ff2e93,0 8px 30px #ff2e9355!important}
+section>.wrap>h2{filter:drop-shadow(0 0 12px #19d3ff88)}
+.card{border:2px solid transparent!important;border-radius:22px!important;background:linear-gradient(150deg,#35197a,#1d0f48) padding-box,linear-gradient(135deg,#3df5e0,#7b3cff 50%,#ff2e93) border-box!important;box-shadow:0 14px 34px #0008,0 0 24px #7b3cff55!important;transition:transform .25s,box-shadow .25s}
+.card:hover{transform:translateY(-6px);box-shadow:0 20px 40px #000a,0 0 34px #3df5e088!important}
 #all-players .card:hover{transform:translateY(-10px) rotate(-2deg) scale(1.03)}
-#all-players .card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff45 50%,transparent 60%);transform:translateX(-120%);animation:lesk 4s infinite;pointer-events:none}
+#all-players .card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff35 50%,transparent 60%);transform:translateX(-120%);animation:lesk 4s infinite;pointer-events:none}
 @keyframes lesk{45%,100%{transform:translateX(120%)}}
 #tables tbody tr{transition:background .2s,transform .2s}#tables tbody tr:hover{background:#ffffff1f;transform:translateX(5px)}
 #tables tr.first td:first-child::after{content:" 👑"}
-.hero{background:radial-gradient(ellipse at 50% 0,#fff,#bfe3ff)!important;border-bottom:10px solid #d7263d!important;box-shadow:0 6px 0 #1677d9!important}
-.hero .rink g{stroke:#1677d9!important;opacity:.6}
-.hero h1{background:linear-gradient(100deg,#0a2158 30%,#d7263d 45%,#1677d9 55%,#0a2158 70%)!important;background-size:250% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important}
-.hero small,.hero .tag{color:#0a2158!important}
-.hero .b2{color:#0a2158!important;border-color:#0a2158!important}
-.hero .stats>div,.hero .cd{background:#0a2158!important;color:#fff;border-radius:14px;padding:10px}
-.hero .ball{animation:skok 2.4s ease-in-out infinite}
-@keyframes skok{50%{transform:translateY(-22px) rotate(160deg)}}
-.hero .b1{animation:pulz 1.8s infinite}
-@keyframes pulz{50%{transform:scale(1.07)}}
-nav{background:#0a2158ee!important}
 @media(max-width:760px){
-#dock{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:24px;background:#fff!important;box-shadow:0 8px 26px #0a215855}
-#dock a,#dock button{color:#0a2158!important}
-#dock .on{background:#0a2158!important;color:#fff!important}
-#dock .on span{animation:skok2 .8s ease-in-out infinite alternate;display:inline-block}
+#dock{left:10px!important;right:10px!important;bottom:calc(8px + env(safe-area-inset-bottom,0px))!important;border-radius:24px;background:#21104aee!important;border:1px solid #3df5e0!important;box-shadow:0 0 24px #3df5e066}
+#dock .on{background:linear-gradient(135deg,#7b3cff,#ff2e93)!important;color:#fff!important}
 }
-@keyframes skok2{to{transform:translateY(-5px)}}
 #sneh{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-#sneh i{position:absolute;top:-20px;font-style:normal;color:#5aaee8;animation:pad linear infinite}
+#sneh i{position:absolute;top:-20px;font-style:normal;color:#dff6ff;animation:pad linear infinite}
 @keyframes pad{to{transform:translate(40px,110vh) rotate(360deg)}}
-@media(prefers-reduced-motion:reduce){#sneh{display:none}.card::before,.hero .ball,.hero .b1,#dock span,section h2,.hero h1{animation:none!important}}`;
+#sneh-btn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid #3df5e0;background:#21104a;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
+@media(prefers-reduced-motion:reduce){.card::before,.hero .ball,.hero .b1{animation:none!important}}`;
 document.head.append(css);
-if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+const calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
 const snow=document.createElement('div');snow.id='sneh';snow.setAttribute('aria-hidden','true');
 for(let k=0;k<28;k++){const i=document.createElement('i');i.textContent='❄';i.style.cssText=`left:${Math.random()*100}%;font-size:${8+Math.random()*14}px;animation-duration:${8+Math.random()*10}s;animation-delay:-${Math.random()*18}s`;snow.append(i)}
-document.body.append(snow);
+const btn=document.createElement('button');btn.id='sneh-btn';btn.type='button';
+let on=!calm;try{const v=localStorage.getItem('cft_sneh');if(v)on=v==='1'}catch{}
+const set=()=>{snow.hidden=!on;snow.style.display=on?'':'none';btn.textContent=on?'❄ Vypnúť sneh':'❄ Zapnúť sneh'};
+btn.onclick=()=>{on=!on;try{localStorage.setItem('cft_sneh',on?'1':'0')}catch{}set()};
+set();document.body.append(snow,btn);
+if(calm)return;
 const io=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;io.unobserve(e.target);e.target.animate([{opacity:0,transform:'translateY(40px) scale(.95)'},{opacity:1,transform:'none'}],{duration:600,easing:'cubic-bezier(.2,.8,.2,1)'})}),{threshold:.1});
 document.querySelectorAll('.card,section>.wrap>h2').forEach(e=>io.observe(e));
 });
