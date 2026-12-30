@@ -1109,8 +1109,36 @@ setTimeout(()=>{[["zivo","🔴 Naživo"],["hlasovanie","🗳️ Hlasovanie"]].fo
  document.querySelector('nav a[href="#timy"]').insertAdjacentHTML("beforebegin",`<a href="#${id}">${n}</a>`);q("sheet")?.insertAdjacentHTML("afterbegin",`<a href="#${id}">${n}</a>`)})});
 
 const ua=updateAuth;updateAuth=function(){ua();q("adm-open").hidden=!isAdmin()};
+/* Roman: úprava priamo pri veciach – ťuknutím na zápas, tím, hráča alebo tlačidlom v sekcii */
+document.head.insertAdjacentHTML("beforeend",`<style>
+.ed-btn{display:none!important}body.cftadm .ed-btn{display:inline-block!important;margin:0 0 16px}
+body.cftadm .match-card,body.cftadm #tables tbody td:nth-child(2),body.cftadm #all-players .card,body.cftadm #stats li,body.cftadm #hraci .grid:first-of-type .card{cursor:pointer}
+body.cftadm .match-card::after{content:"✏️ Upraviť výsledok";font-weight:700;color:var(--orange)}
+body.cftadm #all-players .card::after,body.cftadm #hraci .grid:first-of-type .card::after{content:"✏️ Upraviť";font-weight:700;color:var(--orange)}
+body.cftadm #tables tbody td:nth-child(2)::after,body.cftadm #stats li>span:nth-child(2)::after{content:" ✏️"}
+</style>`);
+function edit(title,set){
+ q("adm-open").click();
+ const d=[...q("adm").querySelectorAll("details")];d.forEach(x=>x.open=false);
+ const t=d.find(x=>x.querySelector("summary").textContent.startsWith(title));
+ Object.entries(set||{}).forEach(([id,v])=>q(id).value=v);fill();
+ if(t){t.open=true;t.scrollIntoView({block:"nearest"})}
+}
+[["zapasy","Vyhlásiť","➕ Pridať / zmazať zápas"],["zapasy","Časy","🕒 Časy zápasov"],["playoff","Play-off","✏️ Upraviť pavúka"],["tabulka","Tabuľka","✏️ Upraviť tabuľku"],["statistiky","Štatistiky","✏️ Upraviť góly a asistencie"],["rules","Pravidlá","✏️ Upraviť pravidlá"],["contests","Súťaže","✏️ Upraviť súťaže"]].forEach(([id,title,label])=>{
+ const el0=q(id),sec=el0&&el0.closest("section"),h=sec&&sec.querySelector("h2");if(!h)return;
+ const b=document.createElement("button");b.type="button";b.className="b2btn ed-btn";b.textContent=label;b.onclick=()=>{if(isAdmin())edit(title)};h.after(b)});
+document.addEventListener("click",e=>{
+ if(!isAdmin()||e.target.closest("button,a,input,select,dialog"))return;
+ let x;
+ if(x=e.target.closest("#matches .match-card")){const m=getAllMatches()[[...document.querySelectorAll("#matches .match-card")].indexOf(x)];if(m)edit("Výsledok",{"r-m":m.key})}
+ else if(x=e.target.closest("#tables tbody td:nth-child(2)"))edit("Tabuľka",{"t-n":x.textContent});
+ else if(x=e.target.closest("#all-players .card")){const p=players[[...x.parentNode.children].indexOf(x)];if(p)edit("Štatistiky",{"p-n":p.n})}
+ else if(x=e.target.closest("#stats li")){const n=x.children[1]?.firstChild?.textContent.trim();if(n)edit("Štatistiky",{"p-n":n})}
+ else if(e.target.closest("#hraci .grid:first-of-type .card"))edit("Brankári");
+});
+setInterval(()=>document.body.classList.toggle("cftadm",isAdmin()),500);
 updateAuth();draw();load();
-setInterval(async()=>{if(q("adm").open||busy)return;await loadCustomMatches();await loadTournamentData();load()},30000);
+setInterval(async()=>{if(q("adm").open||busy||document.hidden)return;await loadCustomMatches();await loadTournamentData();load()},10000);
 })();
 </script>
 <style>
