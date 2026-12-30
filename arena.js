@@ -17,7 +17,7 @@ section>.wrap>h2{filter:drop-shadow(0 0 12px #19d3ff88)}
 .card{border:2px solid transparent!important;border-radius:22px!important;background:linear-gradient(150deg,#35197a,#1d0f48) padding-box,linear-gradient(135deg,#3df5e0,#7b3cff 50%,#ff2e93) border-box!important;box-shadow:0 14px 34px #0008,0 0 24px #7b3cff55!important;transition:transform .25s,box-shadow .25s}
 .card:hover{transform:translateY(-6px);box-shadow:0 20px 40px #000a,0 0 34px #3df5e088!important}
 #all-players .card:hover{transform:translateY(-10px) rotate(-2deg) scale(1.03)}
-#all-players .card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#ffffff35 50%,transparent 60%);transform:translateX(-120%);animation:lesk 4s infinite;pointer-events:none}
+#all-players .card::before{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 40%,#3df5e035 50%,transparent 60%);transform:translateX(-120%);animation:lesk 4s infinite;pointer-events:none}
 @keyframes lesk{45%,100%{transform:translateX(120%)}}
 #tables tbody tr{transition:background .2s,transform .2s}#tables tbody tr:hover{background:#ffffff1f;transform:translateX(5px)}
 #tables tr.first td:first-child::after{content:" 👑"}
@@ -26,17 +26,21 @@ section>.wrap>h2{filter:drop-shadow(0 0 12px #19d3ff88)}
 #dock .on{background:linear-gradient(135deg,#7b3cff,#ff2e93)!important;color:#fff!important}
 }
 #sneh{position:fixed;inset:0;pointer-events:none;z-index:4;overflow:hidden}
-#sneh i{position:absolute;top:-20px;font-style:normal;color:#dff6ff;animation:pad linear infinite}
+#sneh i{position:absolute;top:-20px;font-style:normal;color:#3df5e0;animation:pad linear infinite}
 @keyframes pad{to{transform:translate(40px,110vh) rotate(360deg)}}
 #sneh-btn{position:fixed;left:12px;bottom:calc(96px + env(safe-area-inset-bottom,0px));z-index:6;min-height:44px;padding:8px 14px;border-radius:99px;border:2px solid #3df5e0;background:#21104a;color:#fff;font:600 14px Barlow,sans-serif;cursor:pointer}
 @media(prefers-reduced-motion:reduce){.card::before,.hero .ball,.hero .b1{animation:none!important}}
 /* neón a lesk */
-section>.wrap>h2,#prehlad h2,.hero h1{background:linear-gradient(100deg,#3df5e0,#fff 20%,#ff2e93 40%,#b36bff 60%,#19d3ff 80%,#3df5e0)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 10px #ff2e93aa) drop-shadow(0 0 22px #19d3ff66);animation:duha 6s linear infinite!important}
+:root,:root[data-theme]{--ink:#e3d4ff!important}
+.card{color:#e3d4ff}
+#sheet a{color:#3df5e0!important}
+section>.wrap>h2,#prehlad h2,.hero h1{background:linear-gradient(100deg,#3df5e0,#ffe14d 20%,#ff2e93 40%,#b36bff 60%,#19d3ff 80%,#3df5e0)!important;background-size:300% 100%!important;-webkit-background-clip:text!important;background-clip:text!important;color:transparent!important;text-shadow:none!important;filter:drop-shadow(0 0 10px #ff2e93aa) drop-shadow(0 0 22px #19d3ff66);animation:duha 6s linear infinite!important}
 @keyframes duha{to{background-position:-300% 0}}
-.card h3{color:#fff!important;text-shadow:0 0 8px #3df5e0,0 0 20px #3df5e088}
+.card h3{color:#3df5e0!important;text-shadow:0 0 8px #3df5e0,0 0 20px #3df5e088}
 button,.b1,.b2,.b1btn,.b2btn{position:relative;overflow:hidden;border:2px solid #3df5e0!important;box-shadow:0 0 10px #3df5e0aa,inset 0 0 10px #3df5e044!important}
 .b1,.b1btn{background:linear-gradient(90deg,#ff2e93,#7b3cff,#19d3ff)!important;color:#fff!important;text-shadow:0 1px 3px #000a}
-.b1::after,.b1btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ffffff88 50%,transparent 65%);transform:translateX(-120%);animation:lesk 3s infinite;pointer-events:none}
+.cta a:hover{background:#ff2e93!important;border-color:#ff2e93!important;color:#fff!important}
+.b1::after,.b1btn::after{content:"";position:absolute;inset:0;background:linear-gradient(115deg,transparent 35%,#ff9bd088 50%,transparent 65%);transform:translateX(-120%);animation:lesk 3s infinite;pointer-events:none}
 input,select,textarea{border:2px solid #7b3cff!important;box-shadow:0 0 10px #7b3cff77!important}
 table{box-shadow:0 0 18px #19d3ff55}th{color:#3df5e0!important;text-shadow:0 0 10px #3df5e0}
 nav a:hover,#sheet a{text-shadow:0 0 10px #ff2e93}
