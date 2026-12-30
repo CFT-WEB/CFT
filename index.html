@@ -959,7 +959,15 @@ q("adm").addEventListener("click",async e=>{
 const PH=[["1. tretina",480,1],["Prestávka",120,0],["2. tretina",480,1],["Prestávka",120,0],["3. tretina",480,1],["Predĺženie",120,1]];
 document.head.insertAdjacentHTML("beforeend",`<style>
 #zivo .lc,#hlasovanie .lc{text-align:center}
-#l-clock{font:900 clamp(72px,20vw,160px)/1 Doto,monospace;color:#FFB52E;margin:6px 0}
+#l-clock{--c:#FFB52E;--p:100%;position:relative;display:flex;justify-content:center;width:fit-content;max-width:100%;margin:12px auto;padding:18px clamp(20px,6vw,48px) 30px;border-radius:22px;background:linear-gradient(180deg,#050B1D,#0B1736);border:2px solid var(--c);box-shadow:0 0 28px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 30px #000;font:900 clamp(72px,20vw,160px)/1 Doto,monospace;color:var(--c);text-shadow:0 0 18px color-mix(in srgb,var(--c) 70%,transparent)}
+#l-clock i{font-style:normal;width:.68em;text-align:center}#l-clock i.col{width:.36em}
+#l-clock::before,#l-clock::after{content:"";position:absolute;left:18px;bottom:12px;height:6px;border-radius:6px}
+#l-clock::before{right:18px;background:#ffffff1f}
+#l-clock::after{width:calc((100% - 36px)*var(--p));background:var(--c);box-shadow:0 0 10px var(--c);transition:width .25s linear}
+#l-clock.idle{--c:#7F93C4}#l-clock.pause{--c:#6FE8FF}#l-clock.low{--c:#FF5A5A}
+#l-clock.run .col{animation:lblink 1s steps(1) infinite}#l-clock.low.run{animation:lpulse 1s ease-in-out infinite}
+@keyframes lblink{50%{opacity:.25}}@keyframes lpulse{50%{transform:scale(1.04)}}
+@media(prefers-reduced-motion:reduce){#l-clock,#l-clock .col{animation:none!important}}
 .lsc{display:grid;grid-template-columns:1fr auto 1fr;gap:10px;align-items:center;font:900 24px "Big Shoulders Display",sans-serif}
 .lsc b{font-size:64px;line-height:1;white-space:nowrap}
 #l-adm select,#v-box select{width:100%;padding:12px;margin:5px 0;border-radius:10px;border:2px solid var(--line);background:var(--bg);color:var(--ink);font:inherit}
@@ -996,10 +1004,15 @@ function horn(){if(!ac)return;ac.resume();loadHorn().then(()=>{hornStop();const 
 q("l-snd").onclick=()=>{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume();if(hornNow)hornStop();else horn();q("l-snd").textContent="🔊 Klaksón zapnutý"};
 
 let prevC=null,prevT=null;
+/* číslice v pevne širokých políčkach, aby čas pri odpočte neposkakoval */
+function showClock(s,full,cls){const e=q("l-clock"),t=mmss(s);
+ if(e.dataset.t!==t){e.dataset.t=t;e.innerHTML=[...t].map(c=>c===":"?'<i class="col">:</i>':"<i>"+c+"</i>").join("")}
+ if(e.className!==cls)e.className=cls;
+ e.style.setProperty("--p",Math.min(1,s/full))}
 function clockDraw(){
- const L=D.live;if(!L){q("l-clock").textContent="8:00";q("l-ph").textContent="Momentálne sa nehrá.";q("l-pen").textContent="";prevC=prevT=null;return}
+ const L=D.live;if(!L){showClock(480,480,"idle");q("l-ph").textContent="Momentálne sa nehrá.";q("l-pen").textContent="";prevC=prevT=null;return}
  const s=liveLeft(L),to=L.to?Math.max(0,Math.ceil((L.to-Date.now())/1000)):0,id=L.key+L.ph+"-"+L.end;
- q("l-clock").textContent=mmss(s);
+ showClock(s,PH[L.ph][1],s&&s<=10&&PH[L.ph][2]?(L.end?"low run":"low"):to||!PH[L.ph][2]?(L.end&&s?"pause run":"pause"):L.end&&s?"run":"idle");
  q("l-ph").textContent=PH[L.ph][0]+(to?" · TIME-OUT "+to+" s":L.end&&s?"":s?" · stojí":" · koniec");
  q("l-pen").textContent=L.pens.filter(x=>penLeft(L,x)>0).map(x=>"⛔ "+x.n+" "+mmss(penLeft(L,x))).join("   ");
  if(prevC&&prevC.id===id&&prevC.s>0&&s===0)beeps();
