@@ -174,7 +174,7 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <svg class="ball" id="ball" viewBox="-110 -100 220 240" role="img" aria-label="Florbalová loptička, otočíš ju ťahaním"></svg>
 </div></header>
 
-<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">Skupina A má tri a skupina B dva dvojčlenné tímy. Tímy v skupine B hrajú proti sebe dvakrát.</p><div class="grid" id="teams"></div></div></section>
+<section id="timy"><div class="wrap"><h2>Tímy</h2><p class="lead">Skupina A má tri a skupina B dva tímy. Tímy v skupine B hrajú proti sebe dvakrát.</p><div class="grid" id="teams"></div></div></section>
 
 <section id="hraci"><div class="wrap"><h2>Hráči</h2><p class="lead">Prehľad hráčov turnaja a brankárskej úspešnosti.</p><h3 style="font-size:38px;margin:0 0 18px;color:var(--orange)">Brankári</h3><div class="grid">
 <div class="card" style="border-top:5px solid #35D6C5"><div style="display:flex;align-items:center;justify-content:space-between;gap:16px;flex-wrap:wrap"><div><h3 style="font-size:34px;margin:0">David</h3><p class="note" style="margin:4px 0 0">Brankár</p></div><div style="text-align:center;min-width:110px"><strong style="display:block;font:800 48px/1 'Barlow Condensed',sans-serif;color:var(--green)">0 %</strong><span style="color:var(--muted)">% úspešnosť</span></div></div></div>
@@ -246,32 +246,32 @@ footer{background:#071847;padding:30px 0 40px;color:var(--muted);font-size:16px}
 <script>
 const groups={
  "Skupina A":[
-  {n:"Šimon + Tomo",v:0,pp:0,p:0,gf:0,ga:0},
-  {n:"Ivan + Elias",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Šimon + Tomo + Adam",v:0,pp:0,p:0,gf:0,ga:0},
+  {n:"Palcut + Elias",v:0,pp:0,p:0,gf:0,ga:0},
   {n:"Roman + Richard",v:0,pp:0,p:0,gf:0,ga:0}
  ],
  "Skupina B":[
-   {n:"Lukas + Dano",v:0,pp:0,p:0,gf:0,ga:0},
-   {n:"Adam + Palcut",v:0,pp:0,p:0,gf:0,ga:0}
+   {n:"Buco + Marko",v:0,pp:0,p:0,gf:0,ga:0},
+   {n:"Lukas + Dano",v:0,pp:0,p:0,gf:0,ga:0}
   ]
 };
 const baseMatches=[
- {key:"m0",time:"Čas zatiaľ nie je dostupný",no:"1. zápas",a:"Šimon + Tomo",b:"Ivan + Elias",group:"Skupina A",tipOpen:true,custom:false},
- {key:"m3",time:"Čas zatiaľ nie je dostupný",no:"2. zápas",a:"Lukas + Dano",b:"Adam + Palcut",group:"Skupina B",tipOpen:true,custom:false},
- {key:"m1",time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Ivan + Elias",b:"Roman + Richard",group:"Skupina A",tipOpen:true,custom:false},
- {key:"m4",time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Adam + Palcut",b:"Lukas + Dano",group:"Skupina B",tipOpen:true,custom:false},
- {key:"m2",time:"Čas zatiaľ nie je dostupný",no:"5. zápas",a:"Roman + Richard",b:"Šimon + Tomo",group:"Skupina A",tipOpen:true,custom:false}
+ {key:"m0",time:"Čas zatiaľ nie je dostupný",no:"1. zápas",a:"Šimon + Tomo + Adam",b:"Palcut + Elias",group:"Skupina A",tipOpen:true,custom:false},
+ {key:"m3",time:"Čas zatiaľ nie je dostupný",no:"2. zápas",a:"Lukas + Dano",b:"Buco + Marko",group:"Skupina B",tipOpen:true,custom:false},
+ {key:"m1",time:"Čas zatiaľ nie je dostupný",no:"3. zápas",a:"Palcut + Elias",b:"Roman + Richard",group:"Skupina A",tipOpen:true,custom:false},
+ {key:"m4",time:"Čas zatiaľ nie je dostupný",no:"4. zápas",a:"Buco + Marko",b:"Lukas + Dano",group:"Skupina B",tipOpen:true,custom:false},
+ {key:"m2",time:"Čas zatiaľ nie je dostupný",no:"5. zápas",a:"Roman + Richard",b:"Šimon + Tomo + Adam",group:"Skupina A",tipOpen:true,custom:false}
 ];
 let customMatches=[];
 const PO_TIMES={po_sf1:"14:18",po_sf2:"14:51",po_fin:"15:24"};
 const getAllMatches=()=>[...baseMatches,...customMatches.map(m=>PO_TIMES[m.key]?{...m,time:"31. 12. o "+PO_TIMES[m.key]}:m)];
 
 const players=[
- {n:"Šimon",t:"Tím 1 · Skupina A",g:0,a:0,m:0},{n:"Tomo",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
- {n:"Ivan",t:"Tím 2 · Skupina A",g:0,a:0,m:0},{n:"Elias",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
+ {n:"Šimon",t:"Tím 1 · Skupina A",g:0,a:0,m:0},{n:"Tomo",t:"Tím 1 · Skupina A",g:0,a:0,m:0},{n:"Adam",t:"Tím 1 · Skupina A",g:0,a:0,m:0},
+ {n:"Palcut",t:"Tím 2 · Skupina A",g:0,a:0,m:0},{n:"Elias",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
  {n:"Roman",t:"Tím 3 · Skupina A",g:0,a:0,m:0},{n:"Richard",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
- {n:"Lukas",t:"Tím 1 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
- {n:"Adam",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Palcut",t:"Tím 2 · Skupina B",g:0,a:0,m:0}
+ {n:"Buco",t:"Tím 1 · Skupina B",g:0,a:0,m:0},{n:"Marko",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
+ {n:"Lukas",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 2 · Skupina B",g:0,a:0,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
@@ -481,7 +481,7 @@ async function loadTipsFromServer(){
  tips={};allPicks=[];
  const {data,error}=await sb.from("pickem_picks").select("user_id,match_key,pick");
  if(error){console.error(error);return}
- allPicks=(data||[]).map(x=>x.pick==="Kata + Palcut"||x.pick==="? + Palcut"?{...x,pick:"Adam + Palcut"}:x);
+ allPicks=(data||[]).map(x=>["Kata + Palcut","? + Palcut","Buco + Marko"].includes(x.pick)?{...x,pick:"Palcut + Elias"}:x.pick==="Šimon + Tomo"?{...x,pick:"Šimon + Tomo + Adam"}:x);
  if(userId)tips=Object.fromEntries(allPicks.filter(x=>x.user_id===userId).map(x=>[x.match_key,x.pick]));
 }
 async function refreshSharedData(){
@@ -1035,7 +1035,7 @@ function liveDraw(){
  let h='<hr><select id="l-m">'+getAllMatches().map(x=>`<option value="${x.key}">${esc(x.no+": "+x.a+" vs "+x.b)}</option>`).join("")+'</select><button type="button" class="b2btn" data-l="new">Pripraviť zápas</button>';
  if(m){const names=t=>t.split(" + ");
   const btn=(i,g,as,cls)=>`<button type="button" class="${cls}" data-l="goal" data-s="${i}" data-g="${esc(g)}" data-as="${esc(as)}">${g?"🥅 "+esc(g):"Gól bez strelca / nájazd"}${g?`<small>${as?"asistencia "+esc(as):"bez asistencie"}</small>`:""}</button>`;
-  h+='<div class="lcol">'+[m.a,m.b].map((t,i)=>{const [x,y]=names(t);return `<div class="lg"><b>${esc(t)}</b>${y?btn(i,x,y,"b1btn")+btn(i,y,x,"b1btn")+btn(i,x,"","b2btn")+btn(i,y,"","b2btn"):btn(i,x,"","b1btn")}${btn(i,"","","b2btn")}<button type="button" class="b2btn" data-l="to">Time-out 30 s</button></div>`}).join("")+'</div><button type="button" class="b2btn" data-l="undo">↩ Vrátiť posledný gól</button><div><button type="button" class="b1btn" data-l="run">▶ / ⏸ Čas</button><button type="button" class="b2btn" data-l="next">Ďalšia časť ⏭</button><button type="button" class="b2btn" data-l="m1">−10 s</button><button type="button" class="b2btn" data-l="p1">+10 s</button></div><select id="l-pn">'+[...names(m.a),...names(m.b)].map(n=>`<option>${esc(n)}</option>`).join("")+'</select><select id="l-pm"><option value="1">Menší trest 1 min</option><option value="2">Väčší trest 2 min</option><option value="3">Trest za krv 3 min</option></select><button type="button" class="b2btn" data-l="pen">Udeliť trest</button><div><button type="button" class="b1btn" data-l="end">🏁 Ukončiť zápas a uložiť</button><button type="button" class="b2btn" data-l="drop">Zahodiť bez uloženia</button></div>'}
+  h+='<div class="lcol">'+[m.a,m.b].map((t,i)=>{const p=names(t);return `<div class="lg"><b>${esc(t)}</b>${p.map(x=>p.filter(y=>y!==x).map(y=>btn(i,x,y,"b1btn")).join("")).join("")+p.map(x=>btn(i,x,"",p.length>1?"b2btn":"b1btn")).join("")}${btn(i,"","","b2btn")}<button type="button" class="b2btn" data-l="to">Time-out 30 s</button></div>`}).join("")+'</div><button type="button" class="b2btn" data-l="undo">↩ Vrátiť posledný gól</button><div><button type="button" class="b1btn" data-l="run">▶ / ⏸ Čas</button><button type="button" class="b2btn" data-l="next">Ďalšia časť ⏭</button><button type="button" class="b2btn" data-l="m1">−10 s</button><button type="button" class="b2btn" data-l="p1">+10 s</button></div><select id="l-pn">'+[...names(m.a),...names(m.b)].map(n=>`<option>${esc(n)}</option>`).join("")+'</select><select id="l-pm"><option value="1">Menší trest 1 min</option><option value="2">Väčší trest 2 min</option><option value="3">Trest za krv 3 min</option></select><button type="button" class="b2btn" data-l="pen">Udeliť trest</button><div><button type="button" class="b1btn" data-l="end">🏁 Ukončiť zápas a uložiť</button><button type="button" class="b2btn" data-l="drop">Zahodiť bez uloženia</button></div>'}
  box.innerHTML=h;
  Object.entries(keep).forEach(([id,v])=>{const e=q(id);if(e&&[...e.options].some(o=>o.value===v))e.value=v});
 }
@@ -1384,7 +1384,7 @@ h1{background:linear-gradient(#fff 45%,#8FD8FF);-webkit-background-clip:text;bac
 </style>
 <script>
 (()=>{
-const C={"Šimon + Tomo":"#FF4D6D","Ivan + Elias":"#FFB52E","Roman + Richard":"#3DDC84","Adam + Palcut":"#B77BFF","Lukas + Dano":"#FF7A2F"};
+const C={"Šimon + Tomo + Adam":"#FF4D6D","Palcut + Elias":"#FFB52E","Roman + Richard":"#3DDC84","Buco + Marko":"#36C5FF","Lukas + Dano":"#FF7A2F"};
 const paint=(e,n)=>{if(C[n])e.style.setProperty("--c",C[n])};
 const all=s=>document.querySelectorAll(s);
 const tick=document.createElement("div");tick.id="tick";tick.setAttribute("aria-label","Zápasy a výsledky");
