@@ -58,4 +58,34 @@ $('rk-adm').onclick=e=>{
   if(k==='mvp')publish(x=>{x.mvp={...x.mvp,[$('rk-m').value]:$('rk-p').value}});
 };
 refresh();setInterval(refresh,20000);
+
+/* prepojenie: play-off zápasy sa vytvoria samy a pick'em sa obnovuje všetkým */
+let syncing=false;
+async function autoPlayoff(){
+  if(!isAdmin())return;
+  let made={};try{made=JSON.parse(localStorage.getItem('cft_auto_po'))||{}}catch{}
+  let changed=false;
+  for(let i=0;i<3;i++){
+    const [k,n,t]=PO[i],g=groupRank();
+    const A=i<2?g[0]&&g[1]&&g[i][0]:duel(0).win, B=i<2?g[0]&&g[1]&&g[1-i][1]:duel(1).win;
+    if(!A||!B||matchResults[k])continue;
+    const old=customMatches.find(m=>m.key===k);
+    /* ručne nastavené dvojice neprepisujeme */
+    if(old&&(made[k]!==old.a+'|'+old.b||made[k]===A+'|'+B))continue;
+    const {error}=await sb.from('cft_pickem_matches').upsert({match_key:k,no:n,team_a:A,team_b:B,group_name:'Play-off',match_time:'31. 12. o '+t,tip_open:old?old.tipOpen!==false:true,is_custom:true});
+    if(error){console.warn('play-off:',error.message);continue}
+    made[k]=A+'|'+B;changed=true;
+    try{localStorage.setItem('cft_auto_po',JSON.stringify(made))}catch{}
+    saveLocalCustomMatches(loadLocalCustomMatches().filter(m=>m.key!==k));await loadCustomMatches();
+  }
+  if(changed)drawTables();
+}
+async function syncAll(){
+  if(syncing||document.hidden||$('adm')?.open||document.activeElement?.closest('#picks,#results-admin'))return;
+  syncing=true;
+  try{await loadCustomMatches();await loadTournamentData();await autoPlayoff();await loadProfiles();await loadTipsFromServer();await drawPicks()}
+  catch(e){console.warn(e)}
+  syncing=false;
+}
+setInterval(syncAll,10000);
 });
