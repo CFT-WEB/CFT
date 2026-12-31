@@ -15,7 +15,8 @@ let X={},qs=[];
 const fill=(s,list)=>{const v=s.value;s.replaceChildren(...list.map(([val,t])=>new Option(t,val)));if(v)s.value=v};
 function draw(){
   const ms=getAllMatches(),teams=[...new Set(Object.values(groups).flat().map(t=>t.n))];
-  bar.textContent=[X.oznam&&'📣 '+X.oznam,X.delay>0&&'⏱ Program mešká '+X.delay+' min'].filter(Boolean).join(' · ');bar.hidden=!bar.textContent;
+  const oz=X.oznam||(Date.now()<new Date('2026-12-31T10:30:00+01:00')?'Všetci príďte o 10:00! Kto chce, môže prísť aj skôr.':'');
+  bar.textContent=[oz&&'📣 '+oz,X.delay>0&&'⏱ Program mešká '+X.delay+' min'].filter(Boolean).join(' · ');bar.hidden=!bar.textContent;
   const team=$('rk-team');fill(team,[['','Vyber svoj tím'],...teams.map(t=>[t,t])]);if(!team.value)team.value=store.get();
   const mine=ms.filter(m=>m.a===team.value||m.b===team.value);
   $('rk-next').textContent=team.value?mine.map(m=>m.no+': '+m.a+' vs '+m.b).join(' | '):'';
