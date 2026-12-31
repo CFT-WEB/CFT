@@ -298,7 +298,8 @@ const players=[
  {n:"Palcut",t:"Tím 2 · Skupina A",g:0,a:0,m:0},{n:"Elias",t:"Tím 2 · Skupina A",g:0,a:0,m:0},
  {n:"Roman",t:"Tím 3 · Skupina A",g:0,a:0,m:0},{n:"Richard",t:"Tím 3 · Skupina A",g:0,a:0,m:0},
  {n:"Buco",t:"Tím 1 · Skupina B",g:0,a:0,m:0},{n:"Marko",t:"Tím 1 · Skupina B",g:0,a:0,m:0},
- {n:"Lukas",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 2 · Skupina B",g:0,a:0,m:0}
+ {n:"Lukas",t:"Tím 2 · Skupina B",g:0,a:0,m:0},{n:"Dano",t:"Tím 2 · Skupina B",g:0,a:0,m:0},
+ {n:"Drimaj",t:"Bez tímu",g:0,a:2,m:0}
 ];
 const rules=[
  ["Hrací čas a prestávky",["Tretina trvá 8 minút","Prestávka trvá 2 minúty","Každý tím má nárok na 30-sekundový time-out","Formát hry: 2 + 1"]],
@@ -1556,7 +1557,7 @@ $("sheet")?.insertAdjacentHTML("beforeend",'<a href="#hry">🎮 Minihry</a>');
 const $=id=>document.getElementById(id);
 document.querySelector("footer").insertAdjacentHTML("beforebegin",'<section id="rating"><div class="wrap"><h2>Rating hráčov</h2><p class="lead">Počíta sa automaticky z gólov, asistencií, trestov a výsledkov tímu.</p><div class="card"><ol class="lb" id="rl"></ol></div><p class="note">Štart 0. Gól +3, asistencia +2, výhra tímu +5, remíza +2, prehra −2, trestná minúta −1. Najviac 99, najmenej 0.</p></div></section>');
 function rating(){
- const list=players.map((p,i)=>{const t=i<12?allTeams[i>>1].n:null;let r=3*p.g+2*p.a-p.m;
+ const list=players.map((p,i)=>{const t=Object.values(groups).flat().map(x=>x.n).find(n=>n.split(" + ").includes(p.n));let r=3*p.g+2*p.a-p.m;
   getAllMatches().forEach(m=>{const x=matchResults[m.key];if(!t||!x?.completed||(m.a!==t&&m.b!==t))return;
    const d=(x.home_score-x.away_score)*(m.a===t?1:-1);r+=d>0?5:d<0?-2:2});
   return{n:p.n,t:t||"Bez tímu",r:Math.max(0,Math.min(99,r))}}).sort((a,b)=>b.r-a.r||a.n.localeCompare(b.n));
